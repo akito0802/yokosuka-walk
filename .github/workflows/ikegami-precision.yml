@@ -54,7 +54,7 @@ jobs:
               g=g[g.geometry.intersects(area)]
               feats=[]
               for idx,row in g.iterrows():
-                  geom=row.geometry
+                  geom=row[g.geometry.name]
                   if geom is None or geom.is_empty or geom.geom_type not in ('Polygon','MultiPolygon'): continue
                   parts=[geom] if geom.geom_type=='Polygon' else list(geom.geoms)
                   p={'source':'PLATEAU via Flateau','building':'yes'}
