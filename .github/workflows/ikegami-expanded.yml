@@ -1,0 +1,99 @@
+name: Prepare expanded Ikegami map
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ikegami-expanded.yml'
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download public map and elevation
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, pathlib, xml.etree.ElementTree as ET, math, time, concurrent.futures
+          R=6371000
+          lat0,lon0=35.260478,139.6458827
+          extent=760
+          root=pathlib.Path('data/expanded'); root.mkdir(parents=True,exist_ok=True)
+          def ll(x,z):
+              return lat0-z/R*180/math.pi,lon0+x/R*180/math.pi/math.cos(math.radians(lat0))
+          def fetch(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'YOKOSUKA-WALK/0.5.0 (github.com/akito0802/yokosuka-walk)'})
+              with urllib.request.urlopen(req,timeout=35) as r: return r.read(35000000)
+          def tile(ix,iz):
+              a,b=ll(ix*760-760,iz*760-760); c,d=ll(ix*760,iz*760)
+              bbox=f'{b},{c},{d},{a}'
+              xml=ET.fromstring(fetch('https://api.openstreetmap.org/api/0.6/map?bbox='+bbox))
+              nodes={int(n.attrib['id']):{'lat':float(n.attrib['lat']),'lon':float(n.attrib['lon'])} for n in xml.findall('node')}
+              out=[]
+              for n in xml:
+                  if n.tag not in ('node','way'): continue
+                  tags={t.attrib['k']:t.attrib['v'] for t in n.findall('tag')}
+                  if not tags or not any(k in tags for k in ('highway','building','barrier','amenity','shop','leisure','power','natural','landuse','place','boundary','emergency','man_made','waterway','traffic_sign','traffic_mirror')): continue
+                  if n.tag=='node': out.append(dict(type='node',id=int(n.attrib['id']),tags=tags,**nodes[int(n.attrib['id'])]))
+                  else:
+                      refs=[int(v.attrib['ref']) for v in n.findall('nd')]
+                      if len(refs)<2 or any(r not in nodes for r in refs): continue
+                      out.append(dict(type='way',id=int(n.attrib['id']),tags=tags,geometry=[nodes[r] for r in refs]))
+              if not any(e['type']=='way' and e['tags'].get('highway') for e in out): raise ValueError('no roads')
+              filename=f'map-{ix}-{iz}.json'
+              (root/filename).write_text(json.dumps({'elements':out,'bbox':bbox,'source':'OpenStreetMap contributors','license':'ODbL'},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+              return filename,out
+          files=[]; combined={}
+          for iz in range(2):
+              for ix in range(2):
+                  filename,out=tile(ix,iz); files.append(filename)
+                  for e in out: combined[(e['type'],e['id'])]=e
+                  time.sleep(1)
+          manifest={'extent':extent,'tiles':files,'source':'OpenStreetMap contributors','license':'ODbL','roads':sum(e['type']=='way' and 'highway' in e['tags'] for e in combined.values()),'buildings':sum(e['type']=='way' and 'building' in e['tags'] for e in combined.values())}
+          def pixel(x,z,zoom):
+              lat,lon=ll(x,z); N=2**zoom*256
+              return (lon+180)/360*N,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*N
+          def demtile(key):
+              zoom,tx,ty=key
+              layers=['dem5a','dem5b','dem5c'] if zoom==15 else ['dem']
+              for layer in layers:
+                  try:
+                      raw=fetch(f'https://cyberjapandata.gsi.go.jp/xyz/{layer}/{zoom}/{tx}/{ty}.txt').decode()
+                      rows=[[float(v) if v!='e' else None for v in line.split(',')] for line in raw.strip().splitlines()]
+                      if len(rows)==256 and all(len(row)==256 for row in rows): return key,rows
+                  except Exception: pass
+              return key,None
+          try:
+              keys=[]
+              for zoom in (15,14):
+                  a,b=pixel(-extent,-extent,zoom); c,d=pixel(extent,extent,zoom)
+                  keys += [(zoom,x,y) for x in range(int(a//256),int(c//256)+1) for y in range(int(b//256),int(d//256)+1)]
+              with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool: tiles=dict(pool.map(demtile,keys))
+              n=153; step=2*extent/(n-1); heights=[]
+              for j in range(n):
+                  for i in range(n):
+                      h=None
+                      for zoom in (15,14):
+                          x,y=pixel(-extent+i*step,-extent+j*step,zoom)
+                          a=tiles.get((zoom,int(x//256),int(y//256)))
+                          if a is not None: h=a[int(y)%256][int(x)%256]
+                          if h is not None: break
+                      heights.append(h)
+              if all(h is not None and math.isfinite(h) for h in heights):
+                  (root/'dem.json').write_text(json.dumps({'n':n,'step':step,'extent':extent,'data':heights,'source':'Geospatial Information Authority of Japan'},separators=(',',':')))
+                  manifest['dem']='dem.json'
+              else: print('DEM missing samples:',sum(h is None for h in heights))
+          except Exception as e: print('DEM unavailable:',e)
+          (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          print(manifest)
+          PY
+      - name: Save expanded data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/expanded
+          git diff --cached --quiet && exit 0
+          git commit -m "Cache expanded Ikegami map and elevation"
+          git pull --rebase origin main
+          git push origin HEAD:main
