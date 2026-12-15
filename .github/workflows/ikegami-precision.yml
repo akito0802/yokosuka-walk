@@ -1,0 +1,104 @@
+name: Prepare Ikegami precision layers
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ikegami-precision.yml'
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install geopandas pyogrio pyarrow requests
+      - name: Convert boundary and building sources
+        run: |
+          python - <<'PY'
+          import geopandas as gpd, requests, tempfile, pathlib, json, datetime, zipfile, io, math
+          from shapely.geometry import box, mapping
+          from shapely.ops import unary_union
+          root=pathlib.Path('data/precision'); root.mkdir(exist_ok=True)
+          now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          report={'retrieved':now,'sources':{},'errors':{},'coverage':{},'changes':{}}
+          def save(name,obj):
+              (root/name).write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf-8')
+          def fc(features): return {'type':'FeatureCollection','features':features}
+          def feature(g,p): return {'type':'Feature','geometry':mapping(g),'properties':p}
+          area=box(139.63752,35.25364,139.65425,35.26732)
+          districts=[]
+          try:
+              url='https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=14201&coordSys=1&format=shape&downloadType=5&datum=2011'
+              r=requests.get(url,timeout=90);r.raise_for_status()
+              with tempfile.TemporaryDirectory() as tmp:
+                  with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+                      for n in z.namelist():
+                          if pathlib.Path(n).suffix.lower() in ('.shp','.shx','.dbf','.prj','.cpg'):
+                              (pathlib.Path(tmp)/pathlib.Path(n).name).write_bytes(z.read(n))
+                  g=gpd.read_file(next(pathlib.Path(tmp).glob('*.shp')),encoding='cp932').to_crs(4326)
+                  for i in range(1,8):
+                      key='1420105100'+str(i)
+                      rows=g[g['KEY_CODE'].astype(str)==key]
+                      if rows.empty: continue
+                      geom=unary_union(list(rows.geometry)).simplify(0.000001,preserve_topology=True)
+                      if not geom.is_empty:
+                          districts.append(feature(geom,{'name':'池上'+str(i)+'丁目','code':key,'year':2020}))
+              save('districts.json',fc(districts))
+              report['sources']['districts']={'url':url,'source':'総務省統計局 令和2年国勢調査 小地域境界（加工）','year':2020}
+              report['coverage']['districts']=len(districts)
+          except Exception as e: report['errors']['districts']=str(e)[:300]
+          try:
+              url='https://data.source.coop/pacificspatial/flateau-2-0/flateau-v2-by-city/yokosuka-shi-14201/yokosuka-shi-14201_building_lod0.parquet'
+              g=gpd.read_parquet(url).to_crs(4326)
+              g=g[g.geometry.intersects(area)]
+              feats=[]
+              for idx,row in g.iterrows():
+                  geom=row.geometry
+                  if geom is None or geom.is_empty or geom.geom_type not in ('Polygon','MultiPolygon'): continue
+                  parts=[geom] if geom.geom_type=='Polygon' else list(geom.geoms)
+                  p={'source':'PLATEAU via Flateau','building':'yes'}
+                  for src,dst in [('measured_height','height'),('storeys_above_ground','building:levels'),('usage','usage'),('gml_id','id')]:
+                      v=row.get(src)
+                      if v is not None and str(v) not in ('nan','<NA>','None'):
+                          try: p[dst]=float(v) if dst in ('height','building:levels') else str(v)
+                          except Exception: pass
+                  for part in parts:
+                      if not part.is_valid or part.area==0: continue
+                      feats.append(feature(part,p))
+              if not feats: raise ValueError('no matching buildings')
+              save('buildings.json',fc(feats))
+              report['sources']['buildings']={'url':url,'source':'国土交通省 Project PLATEAU / Pacific Spatial Solutions Flateau v2 (CC BY 4.0)'}
+              report['coverage']['buildingPolygons']=len(feats)
+          except Exception as e: report['errors']['buildings']=str(e)[:300]
+          from shapely.geometry import shape
+          for d in districts:
+              poly=shape(d['geometry']); code=d['properties']['code']; subset=[]
+              for p in pathlib.Path('data/expanded').glob('map-*.json'):
+                  for e in json.loads(p.read_text())['elements']:
+                      if e['type']=='node':
+                          from shapely.geometry import Point
+                          geo=Point(e['lon'],e['lat'])
+                      elif len(e.get('geometry',[]))>1:
+                          from shapely.geometry import LineString
+                          geo=LineString([(v['lon'],v['lat']) for v in e['geometry']])
+                      else: continue
+                      if poly.intersects(geo): subset.append(e)
+              unique={(e['type'],e['id']):e for e in subset}
+              save(code+'.json',{'elements':list(unique.values()),'district':d['properties'],'source':'OpenStreetMap contributors (ODbL)'})
+              report['coverage'][code]={'osmElements':len(unique),'insideGameExtent':area.covers(poly)}
+          old=root/'report.json'
+          if old.exists():
+              prev=json.loads(old.read_text())
+              report['previousRetrieved']=prev.get('retrieved')
+          save('report.json',report);print(report)
+          PY
+      - name: Save layers
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/precision
+          git diff --cached --quiet && exit 0
+          git commit -m "Cache Ikegami precision layers and coverage"
+          git pull --rebase origin main
+          git push origin HEAD:main
