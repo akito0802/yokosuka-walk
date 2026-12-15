@@ -17,7 +17,7 @@ jobs:
           python3 - <<'PY'
           import urllib.request, json, pathlib, xml.etree.ElementTree as ET
           bounds='139.6408827,35.256478,139.6508827,35.264478'
-          req=urllib.request.Request('https://api.openstreetmap.org/api/0.6/map?bbox='+bounds,headers={'User-Agent':'YOKOSUKA-WALK/0.3.0.3 (github.com/akito0802/yokosuka-walk)'})
+          req=urllib.request.Request('https://api.openstreetmap.org/api/0.6/map?bbox='+bounds,headers={'User-Agent':'YOKOSUKA-WALK/0.4.0 (github.com/akito0802/yokosuka-walk)'})
           with urllib.request.urlopen(req,timeout=50) as response:
               root=ET.fromstring(response.read(35000000))
           nodes={int(n.attrib['id']):{'lat':float(n.attrib['lat']),'lon':float(n.attrib['lon'])} for n in root.findall('node')}
@@ -27,10 +27,10 @@ jobs:
               tags={t.attrib['k']:t.attrib['v'] for t in n.findall('tag')}
               if not tags: continue
               if n.tag=='node':
-                  if not (tags.get('highway') in ('traffic_signals','bus_stop','street_lamp') or tags.get('natural')=='tree' or tags.get('place') or tags.get('barrier')=='gate'): continue
+                  if not (tags.get('highway') in ('traffic_signals','bus_stop','street_lamp') or tags.get('natural')=='tree' or tags.get('place') or tags.get('barrier') in ('gate','bollard') or tags.get('shop') or tags.get('amenity') in ('restaurant','cafe','fast_food','school','kindergarten','hospital','clinic','doctors','post_office','police','fire_station','bench','vending_machine','post_box','parking') or tags.get('highway') in ('crossing','stop','give_way','milestone') or tags.get('power')=='pole' or tags.get('emergency')=='fire_hydrant' or tags.get('man_made') in ('manhole','street_cabinet') or tags.get('traffic_sign') or tags.get('traffic_mirror') or tags.get('leisure') in ('park','playground')): continue
                   out.append(dict(type='node',id=int(n.attrib['id']),tags=tags,**nodes[int(n.attrib['id'])]))
               else:
-                  if not (tags.get('highway') or tags.get('building') or tags.get('barrier') or tags.get('amenity')=='parking' or tags.get('boundary')): continue
+                  if not (tags.get('highway') or tags.get('building') or tags.get('barrier') or tags.get('amenity') in ('parking','school','kindergarten','hospital','clinic','doctors','post_office','police','fire_station','restaurant','cafe','fast_food') or tags.get('shop') or tags.get('boundary') or tags.get('leisure') in ('park','playground') or tags.get('power') in ('line','minor_line') or tags.get('waterway')=='drain'): continue
                   refs=[int(v.attrib['ref']) for v in n.findall('nd')]
                   if any(r not in nodes for r in refs): continue
                   out.append(dict(type='way',id=int(n.attrib['id']),tags=tags,geometry=[nodes[r] for r in refs]))
