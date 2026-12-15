@@ -1,0 +1,82 @@
+name: Prepare high resolution Ikegami terrain
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ikegami-terrain.yml'
+permissions:
+  contents: write
+jobs:
+  terrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download GSI terrain and sample continuous grid
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, math, pathlib, concurrent.futures, datetime
+          extent=1440; step=5; n=577; lat0=35.260478; lon0=139.6458827; R=6371000
+          root=pathlib.Path('data/terrain'); root.mkdir(exist_ok=True,parents=True)
+          old=json.loads(pathlib.Path('data/full/dem.json').read_text())
+          def pixel(x,z,zoom):
+              lat=lat0-z/R*180/math.pi; lon=lon0+x/R*180/math.pi/math.cos(math.radians(lat0)); N=2**zoom*256
+              return (lon+180)/360*N,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*N
+          def fetch(key):
+              layer,zoom,x,y=key
+              try:
+                  req=urllib.request.Request(f'https://cyberjapandata.gsi.go.jp/xyz/{layer}/{zoom}/{x}/{y}.txt',headers={'User-Agent':'YOKOSUKA-WALK/0.5.2 (github.com/akito0802/yokosuka-walk)'})
+                  with urllib.request.urlopen(req,timeout=20) as r: raw=r.read().decode()
+                  rows=[[None if v=='e' else float(v) for v in line.split(',')] for line in raw.strip().splitlines()]
+                  if len(rows)==256 and all(len(row)==256 for row in rows): return key,rows
+              except Exception: pass
+              return key,None
+          layers=[('dem1a',17),('dem5a',15),('dem5b',15),('dem5c',15),('dem',14)]
+          # Probe 1m source at centre only; no assumption about full-area availability.
+          x,y=pixel(0,0,17); probe=fetch(('dem1a',17,int(x//256),int(y//256)))[1]
+          keys=[]
+          for layer,zoom in layers[1:]:
+              a,b=pixel(-extent-10,-extent-10,zoom); c,d=pixel(extent+10,extent+10,zoom)
+              keys.extend((layer,zoom,x,y) for x in range(int(a//256),int(c//256)+1) for y in range(int(b//256),int(d//256)+1))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool: tiles=dict(pool.map(fetch,keys))
+          def val(layer,zoom,x,y):
+              t=tiles.get((layer,zoom,x//256,y//256))
+              return None if t is None else t[y%256][x%256]
+          def sample(layer,zoom,x,z):
+              px,py=pixel(x,z,zoom); px-=.5; py-=.5; i=math.floor(px);j=math.floor(py);u=px-i;v=py-j
+              a,b,c,d=val(layer,zoom,i,j),val(layer,zoom,i+1,j),val(layer,zoom,i+1,j+1),val(layer,zoom,i,j+1)
+              if any(h is None or not math.isfinite(h) for h in (a,b,c,d)): return None
+              return (a*(1-u)+b*u)*(1-v)+(d*(1-u)+c*u)*v
+          def fallback(x,z):
+              gx=(x+extent)/10;gz=(z+extent)/10;i=min(287,int(gx));j=min(287,int(gz));u=gx-i;v=gz-j;a=old['data'];m=old['n']
+              return (a[j*m+i]*(1-u)+a[j*m+i+1]*u)*(1-v)+(a[(j+1)*m+i]*(1-u)+a[(j+1)*m+i+1]*u)*v
+          grid=[]; counts={layer:0 for layer,_ in layers[1:]};counts['cached10m']=0
+          for j in range(n):
+              for i in range(n):
+                  x=-extent+i*step;z=-extent+j*step;h=None
+                  for layer,zoom in layers[1:]:
+                      h=sample(layer,zoom,x,z)
+                      if h is not None: counts[layer]+=1;break
+                  if h is None: h=fallback(x,z);counts['cached10m']+=1
+                  grid.append(round(h,2))
+          files=[]
+          for iz in range(3):
+              for ix in range(3):
+                  size=193; x0=ix*192;z0=iz*192
+                  data=[grid[(z0+j)*n+x0+i] for j in range(size) for i in range(size)]
+                  p=f'dem-{ix}-{iz}.json';files.append(p)
+                  (root/p).write_text(json.dumps({'ix':ix,'iz':iz,'n':size,'step':step,'data':data},separators=(',',':')))
+          errors=[abs(grid[(j*2)*n+i*2]-old['data'][j*289+i]) for j in range(289) for i in range(289)]
+          manifest={'extent':extent,'n':n,'step':step,'tiles':files,'source':'Geospatial Information Authority of Japan','retrieved':datetime.datetime.now(datetime.timezone.utc).isoformat(),'samples':len(grid),'min':min(grid),'max':max(grid),'sourceCounts':counts,'oneMeterCenterTileAvailable':probe is not None,'comparison10mMAE':round(sum(errors)/len(errors),3),'comparison10mMaxDifference':round(max(errors),3)}
+          (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          print(manifest)
+          PY
+      - name: Save terrain
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/terrain
+          git diff --cached --quiet && exit 0
+          git commit -m "Cache 5m Ikegami terrain tiles"
+          git pull --rebase origin main
+          git push origin HEAD:main
