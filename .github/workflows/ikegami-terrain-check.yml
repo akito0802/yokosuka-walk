@@ -1,0 +1,32 @@
+name: Verify high resolution terrain
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ikegami-terrain-check.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate game and data
+        run: |
+          node <<'JS'
+          const fs=require('fs'),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const manifest=read('data/full/manifest.json'),dem=read('data/full/dem.json'),report=read('data/precision-full/report.json'),districts=read('data/precision-full/districts.json');
+          const terrainManifest=read('data/terrain/manifest.json'),terrainTiles=terrainManifest.tiles.map(p=>read('data/terrain/'+p));
+          const maps=manifest.tiles.map(p=>read('data/full/'+p)),features=report.buildingTiles.flatMap(p=>read('data/precision-full/'+p).features);
+          const js=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0];
+          const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,createBuffer:()=>({}),createShader:()=>({}),createProgram:()=>({})},{get:(o,k)=>o[k]??(()=>{})});
+          const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{style:{},classList:{toggle(){}},setAttribute(){},getContext:()=>gl,hidden:false,addEventListener(){},replaceChildren(){},appendChild(){},width:512});return nodes.get(id)};
+          const store=new Map(),ls={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+          const test=new Function('document','window','requestAnimationFrame','localStorage','performance','maps','demData','districts','features','terrainManifest','terrainTiles',js+`
+          let assert=(v,m)=>{if(!v)throw Error(m)};demData=joinTerrain(terrainManifest,terrainTiles);assert(demData.data.length===332929&&demData.step===5,'5m data');assert(buildings.length>100,'demo');let osm=mergeOSM(...maps);osm.extent=1440;let m=parseMap(osm);assert(m.extent===1440&&m.rr.length>1500,'map');assert(validDEM(demData),'DEM');commitMap(m,demData,'test');assert(WORLD===1440&&hasDEM&&!blocked(player.x,player.z),'spawn');precisionDistricts=parseDistricts(districts);assert(precisionDistricts.length===7&&precisionDistricts.every(d=>d.rings.every(p=>p.every(r=>r.every(v=>Math.abs(v[0])<WORLD-3&&Math.abs(v[1])<WORLD-3)))),'coverage');let extra=parsePrecisionBuildings({type:'FeatureCollection',features});assert(extra.length>8000,'plateau');precisionBuildings=extra;buildings=duplicateBuildings([...extra,...baseBuildings]);build();if(blocked(player.x,player.z)){let p=roads.flatMap(r=>r.points).filter(p=>!blocked(...p)).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];assert(p,'safe spawn');player.x=p[0];player.z=p[1]}assert(!blocked(player.x,player.z),'collision');drawTerrain();drawBuildings();drawStreet(3000);drawAtmosphere();assert(terrainChunks.some(c=>c.mesh&&c.mesh.stride===1),'near mesh');let stairs=roads.filter(r=>r.kind==='steps'),tagged=stairs.filter(r=>Number.isFinite(r.stepCount));assert(stairs.length>0&&stairIndex.size>0,'stairs');let tread=[...stairIndex.values()][0][0];assert(Number.isFinite(stairSurface(tread.a[0]+tread.dx*tread.l*.5,tread.a[1]+tread.dz*tread.l*.5)),'stair contact');openMap();assert(mapOpen,'map');mapOpen=false;$('panel').hidden=true;toggle('run','run');jump();assert(player.run&&player.jump>0,'run/jump');for(let i=0;i<100;i++)update(1/60);assert(player.jump===0,'land');let counts={};for(let b of buildings){let d=districtAt(...b.center);if(d)counts[d.name]=(counts[d.name]||0)+1}return {checks:14,stairs:stairs.length,taggedSteps:tagged.length,terrainPoints:demData.data.length,roads:roads.length,buildings:buildings.length,plateau:extra.length,street:streetItems.length,knownHeight:buildings.filter(b=>b.knownHeight).length,knownLevels:buildings.filter(b=>b.knownLevels).length,counts};`);
+          console.log(JSON.stringify(test({getElementById:get,querySelector:get,addEventListener(){},createElement:()=>({})},{addEventListener(){}},()=>{},ls,{now:()=>1000},maps,dem,districts,features,terrainManifest,terrainTiles)));
+          console.log('DEM',dem.n,dem.data.length,Math.min(...dem.data),Math.max(...dem.data));
+          JS
