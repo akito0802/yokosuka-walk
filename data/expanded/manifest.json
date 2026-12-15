@@ -1,0 +1,1 @@
+{"extent": 760, "tiles": ["map-0-0.json", "map-1-0.json", "map-0-1.json", "map-1-1.json"], "source": "OpenStreetMap contributors", "license": "ODbL", "roads": 756, "buildings": 420, "dem": "dem.json"}
