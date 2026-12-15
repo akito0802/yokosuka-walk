@@ -1,0 +1,53 @@
+name: Prepare Ikegami map
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ikegami-map.yml'
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate public OSM map
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, pathlib, xml.etree.ElementTree as ET
+          bounds='139.6408827,35.256478,139.6508827,35.264478'
+          req=urllib.request.Request('https://api.openstreetmap.org/api/0.6/map?bbox='+bounds,headers={'User-Agent':'YOKOSUKA-WALK/0.3.0.3 (github.com/akito0802/yokosuka-walk)'})
+          with urllib.request.urlopen(req,timeout=50) as response:
+              root=ET.fromstring(response.read(35000000))
+          nodes={int(n.attrib['id']):{'lat':float(n.attrib['lat']),'lon':float(n.attrib['lon'])} for n in root.findall('node')}
+          out=[]
+          for n in root:
+              if n.tag not in ('node','way'): continue
+              tags={t.attrib['k']:t.attrib['v'] for t in n.findall('tag')}
+              if not tags: continue
+              if n.tag=='node':
+                  if not (tags.get('highway') in ('traffic_signals','bus_stop','street_lamp') or tags.get('natural')=='tree' or tags.get('place') or tags.get('barrier')=='gate'): continue
+                  out.append(dict(type='node',id=int(n.attrib['id']),tags=tags,**nodes[int(n.attrib['id'])]))
+              else:
+                  if not (tags.get('highway') or tags.get('building') or tags.get('barrier') or tags.get('amenity')=='parking' or tags.get('boundary')): continue
+                  refs=[int(v.attrib['ref']) for v in n.findall('nd')]
+                  if any(r not in nodes for r in refs): continue
+                  out.append(dict(type='way',id=int(n.attrib['id']),tags=tags,geometry=[nodes[r] for r in refs]))
+          roads=sum(e['type']=='way' and 'highway' in e['tags'] for e in out)
+          buildings=sum(e['type']=='way' and 'building' in e['tags'] for e in out)
+          if roads<10 or buildings<10: raise SystemExit('Incomplete map: '+str((roads,buildings)))
+          path=pathlib.Path('data/ikegami-osm.json')
+          path.parent.mkdir(exist_ok=True)
+          path.write_text(json.dumps({'source':'OpenStreetMap contributors','license':'ODbL','bbox':bounds,'elements':out},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+          print(f'Validated {roads} roads and {buildings} buildings')
+          PY
+      - name: Save map to repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/ikegami-osm.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Cache public Ikegami OSM map"
+          git pull --rebase origin main
+          git push origin HEAD:main
