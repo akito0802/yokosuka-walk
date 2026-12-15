@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: pip install geopandas pyogrio pyarrow requests
+      - run: pip install geopandas pyogrio pyarrow requests fsspec aiohttp
       - name: Convert boundary and building sources
         run: |
           python - <<'PY'
@@ -91,6 +91,7 @@ jobs:
           if old.exists():
               prev=json.loads(old.read_text())
               report['previousRetrieved']=prev.get('retrieved')
+              report['changes']={k: {'previous':prev.get('coverage',{}).get(k),'current':v} for k,v in report['coverage'].items() if prev.get('coverage',{}).get(k)!=v}
           save('report.json',report);print(report)
           PY
       - name: Save layers
