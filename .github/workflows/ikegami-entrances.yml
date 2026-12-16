@@ -1,0 +1,41 @@
+name: Cache mapped entrances
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/ikegami-entrances.yml']
+permissions:
+  contents: write
+jobs:
+  entrances:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract mapped entrances from public OSM data
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, xml.etree.ElementTree as ET, pathlib, time
+          root=pathlib.Path('data/full')
+          manifest=json.loads((root/'manifest.json').read_text())
+          found={}
+          for filename in manifest['tiles']:
+              bbox=json.loads((root/filename).read_text())['bbox']
+              req=urllib.request.Request('https://api.openstreetmap.org/api/0.6/map?bbox='+bbox,headers={'User-Agent':'YOKOSUKA-WALK/0.5.5.3 (github.com/akito0802/yokosuka-walk)'})
+              with urllib.request.urlopen(req,timeout=40) as r: xml=ET.fromstring(r.read(35000000))
+              for node in xml.findall('node'):
+                  t={v.attrib['k']:v.attrib['v'] for v in node.findall('tag')}
+                  if 'entrance' in t or 'door' in t:
+                      found[node.attrib['id']]={'type':'node','id':int(node.attrib['id']),'lat':float(node.attrib['lat']),'lon':float(node.attrib['lon']),'tags':t}
+              time.sleep(1)
+          (root/'entrances.json').write_text(json.dumps({'source':'OpenStreetMap contributors','license':'ODbL','elements':list(found.values())},ensure_ascii=False))
+          print('Mapped entrance nodes:',len(found))
+          PY
+      - name: Save data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/full/entrances.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Cache mapped entrance nodes"
+          git pull --rebase origin main
+          git push origin HEAD:main
