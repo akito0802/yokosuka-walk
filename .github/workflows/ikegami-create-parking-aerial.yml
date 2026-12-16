@@ -1,0 +1,35 @@
+name: Review Create parking lot aerial imagery
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/ikegami-create-parking-aerial.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Render north-up aerial crops
+        run: |
+          python - <<'PY'
+          import math,urllib.request,io,base64
+          from PIL import Image,ImageDraw
+          targets=[('Esri',35.26848,139.64563)]
+          Z=19; N=2**Z*256
+          def pix(lat,lon):return (lon+180)/360*N,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*N
+          for name,lat,lon in targets:
+              x,y=pix(lat,lon); size=768; left=int(x)-size//2; top=int(y)-size//2
+              out=Image.new('RGB',(size,size))
+              try:
+                  for tx in range(left//256,(left+size)//256+1):
+                      for ty in range(top//256,(top+size)//256+1):
+                          req=urllib.request.Request(f'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{Z}/{ty}/{tx}',headers={'User-Agent':'YOKOSUKA-WALK/0.5.5.5'})
+                          with urllib.request.urlopen(req,timeout=25) as r: tile=Image.open(io.BytesIO(r.read())).convert('RGB')
+                          out.paste(tile,(tx*256-left,ty*256-top))
+                  d=ImageDraw.Draw(out);d.line((379,384,389,384),fill='red',width=1);d.line((384,379,384,389),fill='red',width=1);d.text((4,4),'N up / '+name,fill='white',stroke_width=2,stroke_fill='black')
+                  b=io.BytesIO();out.save(b,format='JPEG',quality=80)
+                  print('AERIAL '+name+' '+base64.b64encode(b.getvalue()).decode())
+              except Exception as e:print('AERIAL_FAIL',name,str(e))
+          PY
