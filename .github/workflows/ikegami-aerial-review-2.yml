@@ -1,0 +1,35 @@
+name: Review more Ikegami storefront aerial imagery
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/ikegami-aerial-review-2.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Render north-up aerial crops
+        run: |
+          python - <<'PY'
+          import math,urllib.request,io,base64
+          from PIL import Image,ImageDraw
+          targets=[('Keikyu',35.2687208,139.6440808),('Takara',35.2655196,139.6461865),('Pharmacy',35.2658081,139.6430601),('Audio',35.2655761,139.6408377),('Yai',35.26642977,139.64560131),('Perm',35.26645336,139.64567978),('Osteopath',35.26648555,139.64576529),('Ichitori',35.26658744,139.64609808),('Sorato',35.2668498,139.64577282),('Laundry',35.26792208,139.64576454),('Hara',35.26821211,139.6461623)]
+          Z=18; N=2**Z*256
+          def pix(lat,lon):return (lon+180)/360*N,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*N
+          for name,lat,lon in targets:
+              x,y=pix(lat,lon); size=200; left=int(x)-size//2; top=int(y)-size//2
+              out=Image.new('RGB',(size,size))
+              try:
+                  for tx in range(left//256,(left+size)//256+1):
+                      for ty in range(top//256,(top+size)//256+1):
+                          req=urllib.request.Request(f'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{Z}/{tx}/{ty}.jpg',headers={'User-Agent':'YOKOSUKA-WALK/0.5.5.5'})
+                          with urllib.request.urlopen(req,timeout=25) as r: tile=Image.open(io.BytesIO(r.read())).convert('RGB')
+                          out.paste(tile,(tx*256-left,ty*256-top))
+                  d=ImageDraw.Draw(out);d.line((95,100,105,100),fill='red',width=1);d.line((100,95,100,105),fill='red',width=1);d.text((4,4),'N up / '+name,fill='white',stroke_width=2,stroke_fill='black')
+                  b=io.BytesIO();out.save(b,format='JPEG',quality=80)
+                  print('AERIAL '+name+' '+base64.b64encode(b.getvalue()).decode())
+              except Exception as e:print('AERIAL_FAIL',name,str(e))
+          PY
