@@ -115,8 +115,8 @@ function parkEquipmentModel(p,detail=true){let {x,z,type}=p,y=terrain(x,z),C=rgb
  // Photo reference: green splat-like patches, small coloured holds, timber cross bars.
  if(p.largeNet)for(let i=0;i<Math.floor(l/3);i++){let v=-l/2+1.5+i*3,u=(i%2?-.23:.23)*w,rad=Math.min(.72,w*.13),poly=[];for(let j=0;j<24;j++){let a=j*Math.PI/12,r=rad*(j%3===0?1.38:.83);poly.push([u+Math.cos(a)*r,v+Math.sin(a)*r])}surface(poly,'729b76',.145)}
  for(let [a,b,v] of parkNetPanels(p)){let postH=p.largeNet?1.02:.86;for(let u of [a,b]){let pt=at(u,v,.125),base=at(u,v,.128);box(base[0],base[1],base[2],.26,.035,.26,C('96958b'));box(pt[0],pt[1],pt[2],.14,postH,.14,C('489ab8'));if(detail)box(pt[0],pt[1]+postH,pt[2],.145,.04,.145,C('70b5d0'))}
- let rows=p.largeNet?[.25,.48,.71,.94]:[.28,.53,.78],n=Math.ceil((b-a)/.42);for(let h of rows)for(let j=0;j<n;j++){let u=a+(b-a)*j/n,z=a+(b-a)*(j+1)/n,mid=(u+z)/2;beam(at(u,v,h),at(mid,v,h-.055),.045,C('8f6152'));beam(at(mid,v,h-.055),at(z,v,h),.045,C('8f6152'))}
- for(let j=1;j<n;j++){let u=a+(b-a)*j/n;for(let k=1;k<rows.length;k++)beam(at(u,v,rows[k-1]),at(u,v,rows[k]),.035,C('8f6152'));if(detail)for(let h of rows.slice(1,-1)){let t=at(u,v,h);box(t[0],t[1]-.022,t[2],.052,.045,.052,C('a69a87'))}}
+ let rows=p.largeNet?(detail?[.25,.48,.71,.94]:[.25,.6,.94]):[.28,.53,.78],n=Math.ceil((b-a)/(detail?.42:.8));for(let h of rows){if(!detail){beam(at(a,v,h),at(b,v,h),.05,C('8f6152'));continue}for(let j=0;j<n;j++){let u=a+(b-a)*j/n,z=a+(b-a)*(j+1)/n,mid=(u+z)/2;beam(at(u,v,h),at(mid,v,h-.055),.045,C('8f6152'));beam(at(mid,v,h-.055),at(z,v,h),.045,C('8f6152'))}}
+ for(let j=1;j<n;j++){let u=a+(b-a)*j/n;if(!detail)beam(at(u,v,rows[0]),at(u,v,rows.at(-1)),.04,C('8f6152'));else for(let k=1;k<rows.length;k++)beam(at(u,v,rows[k-1]),at(u,v,rows[k]),.035,C('8f6152'));if(detail)for(let h of rows.slice(1,-1)){let t=at(u,v,h);box(t[0],t[1]-.022,t[2],.052,.045,.052,C('a69a87'))}}
  let k=v+.68;if(k<l/2-.2){beam(at(a+.08,k,.22),at(b-.08,k,.22),.15,C('73624d'));if(detail)for(let u of [a+.22,b-.22]){let t=at(u,k,.125);box(t[0],t[1],t[2],.18,.065,.16,C('8d8b7b'))}}
  }
  if(p.largeNet){
