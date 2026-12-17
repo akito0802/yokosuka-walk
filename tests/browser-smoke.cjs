@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.17/);
+    assert.match(await page.title(),/v0\.5\.18/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -54,6 +54,12 @@ const server=http.createServer((req,res)=>{
     const profile=await page.evaluate(()=>({lines:terrainOverview().lines.length,stats:collectTerrainStats().samples}));
     assert(profile.lines>0&&profile.stats===332929);
     await page.locator('#contours').uncheck();
+    await page.locator('#utilityScenery').check();
+    assert((await page.locator('#utilityInfo').textContent()).includes('表示中'));
+    const utility=await page.evaluate(()=>({on:utilitySceneryOn,audit:utilityAudit}));
+    assert(utility.on&&utility.audit.illustrativePoles>0);
+    console.log(JSON.stringify({utility}));
+    await page.locator('#utilityScenery').uncheck();
     await page.locator('#closeMap').click();
     await page.screenshot({path:'browser-smoke-real.png'});
     assert.deepEqual(errors,[]);
