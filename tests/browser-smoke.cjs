@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.20\.4/);
+    assert.match(await page.title(),/v0\.5\.20\.5/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -100,6 +100,10 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>{let p=toXZ(35.26872,139.64137),q=shopList.find(q=>q.id==='node:8984666990');player.x=p[0];player.z=p[1];player.yaw=Math.atan2(q.frontX-player.x,-(q.frontZ-player.z));player.third=true;player.pitch=0});
     await page.waitForTimeout(1200);
     await page.screenshot({path:'browser-smoke-seven-user-view.png'});
+    const dedup25=await page.evaluate(()=>({input:buildingDedupAudit.input,kept:buildingDedupAudit.kept,removed:buildingDedupAudit.removed,review:buildingDedupAudit.review,actual:buildings.length}));
+    assert(dedup25.input-dedup25.removed===dedup25.kept&&dedup25.kept===dedup25.actual&&dedup25.removed>0);
+    console.log(JSON.stringify({dedup25}));
+    await page.locator('#mapButton').click();assert((await page.locator('#precisionInfo').textContent()).includes('建物重複検査'));assert(await page.locator('#buildingOverlapExport').isVisible());await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
