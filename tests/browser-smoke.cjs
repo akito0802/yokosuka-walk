@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.20\.3/);
+    assert.match(await page.title(),/v0\.5\.20\.4/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -94,6 +94,12 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>{let q=shopList.find(q=>q.id==='node:8984666990');return q.mesh&&q.mesh.count>0},{},{timeout:30000});
     console.log(JSON.stringify({seven23:await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8984666990');return {style:shopStyle21(q),vertices:q.mesh.count,delta:q.survey.locationDelta}})}));
     await page.screenshot({path:'browser-smoke-seven.png'});
+    const sevenFix24=await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8984666990');return {sourceId:q.building.record.sourceId,kind:q.building.kind,height:q.building.h,levels:q.building.levels,duplicate:buildings.some(b=>b.source==='OSM'&&Number(b.osmId)===1007844052),mesh:q.mesh.count}});
+    assert.equal(sevenFix24.sourceId,'bldg_815b7b28-3a23-40be-9bd9-b09801a7af91');assert.equal(sevenFix24.kind,'commercial');assert.equal(sevenFix24.levels,1);assert(Math.abs(sevenFix24.height-3.8)<.01);assert(!sevenFix24.duplicate&&sevenFix24.mesh>0);
+    console.log(JSON.stringify({sevenFix24}));
+    await page.evaluate(()=>{let p=toXZ(35.26872,139.64137),q=shopList.find(q=>q.id==='node:8984666990');player.x=p[0];player.z=p[1];player.yaw=Math.atan2(q.frontX-player.x,-(q.frontZ-player.z));player.third=true;player.pitch=0});
+    await page.waitForTimeout(1200);
+    await page.screenshot({path:'browser-smoke-seven-user-view.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
