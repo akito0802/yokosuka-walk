@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.20\.2/);
+    assert.match(await page.title(),/v0\.5\.20\.3/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -90,6 +90,10 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>{let q=shopList.find(q=>q.id==='node:8172770195');return q.mesh&&q.mesh.count>0},{},{timeout:30000});
     console.log(JSON.stringify({family22:await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8172770195');return {style:shopStyle21(q),vertices:q.mesh.count,terrain:shopTerrain22(q)}})}));
     await page.screenshot({path:'browser-smoke-familymart.png'});
+    await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8984666990'),f=q.face;let x=q.frontX+f.nx*8,z=q.frontZ+f.nz*8;player.x=x;player.z=z;player.yaw=Math.atan2(q.frontX-x,-(q.frontZ-z));player.third=false;player.pitch=0});
+    await page.waitForFunction(()=>{let q=shopList.find(q=>q.id==='node:8984666990');return q.mesh&&q.mesh.count>0},{},{timeout:30000});
+    console.log(JSON.stringify({seven23:await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8984666990');return {style:shopStyle21(q),vertices:q.mesh.count,delta:q.survey.locationDelta}})}));
+    await page.screenshot({path:'browser-smoke-seven.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
