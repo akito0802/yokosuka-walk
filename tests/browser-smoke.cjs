@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.18\.1/);
+    assert.match(await page.title(),/v0\.5\.19/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -67,6 +67,13 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>streetChunks.some(c=>c.utilityChunk&&c.buffer&&c.count>0&&c.items.some(p=>p.kind==='utilitySceneryPole')&&Math.hypot(c.x-player.x,c.z-player.z)<118),{},{timeout:30000});
     console.log(JSON.stringify(await page.evaluate(()=>({nearPoles:utilityPoles.filter(p=>Math.hypot(p.x-player.x,p.z-player.z)<100).length,drawnUtilityChunks:streetChunks.filter(c=>c.utilityChunk&&c.buffer&&c.count>0&&c.items.some(p=>p.kind==='utilitySceneryPole')).length,districts:utilityAudit.districts}))));
     await page.screenshot({path:'browser-smoke-real.png'});
+    assert(await page.locator('#parkingCarsToggle').isChecked());
+    const carState=await page.evaluate(()=>({on:parkingCarsOn,audit:parkingCarAudit}));
+    assert(carState.on&&carState.audit.cars>0);
+    await page.evaluate(()=>{let v=parkedCars.slice().sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];for(let a=0;a<Math.PI*2;a+=Math.PI/8){let x=v.x+Math.cos(a)*6,z=v.z+Math.sin(a)*6;if(!blocked(x,z)){player.x=x;player.z=z;player.yaw=Math.atan2(v.x-x,-(v.z-z));player.third=false;player.pitch=-.12;break}}});
+    await page.waitForFunction(()=>parkedCarChunks.some(c=>c.buffer&&c.count>0&&Math.hypot(c.x-player.x,c.z-player.z)<100),{},{timeout:30000});
+    console.log(JSON.stringify({parking:carState,drawnCarChunks:await page.evaluate(()=>parkedCarChunks.filter(c=>c.buffer&&c.count>0).length)}));
+    await page.screenshot({path:'browser-smoke-parking.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
