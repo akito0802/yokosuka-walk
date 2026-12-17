@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.19/);
+    assert.match(await page.title(),/v0\.5\.20/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -74,6 +74,14 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>parkedCarChunks.some(c=>c.buffer&&c.count>0&&Math.hypot(c.x-player.x,c.z-player.z)<100),{},{timeout:30000});
     console.log(JSON.stringify({parking:carState,drawnCarChunks:await page.evaluate(()=>parkedCarChunks.filter(c=>c.buffer&&c.count>0).length)}));
     await page.screenshot({path:'browser-smoke-parking.png'});
+    await page.locator('#mapButton').click();
+    const shopState20=await page.evaluate(()=>{const q=shopList.find(q=>q.id==='way:1010812935');document.getElementById('shopFilter').value='all';document.getElementById('shopQuery').value='';refreshShopList();document.getElementById('shopSelect').value=String(filteredShops().indexOf(q));showShopDetail();return {audit:shopSurveyAudit(),text:document.getElementById('shopEvidenceSummary').textContent,photo:document.getElementById('shopPhotoLink').href}});
+    assert(shopState20.audit.total>=44&&shopState20.text.includes('公式確認日')&&shopState20.photo.includes('ciao-net.jp'));
+    await page.locator('#closeMap').click();
+    await page.evaluate(()=>{let q=shopList.find(q=>q.id==='way:1010812935'),f=q.face;let x=q.frontX+f.nx*8,z=q.frontZ+f.nz*8;player.x=x;player.z=z;player.yaw=Math.atan2(q.frontX-x,-(q.frontZ-z));player.third=false;player.pitch=0});
+    await page.waitForFunction(()=>{let q=shopList.find(q=>q.id==='way:1010812935');return q.mesh&&q.mesh.count>0},{},{timeout:30000});
+    console.log(JSON.stringify({shopState20,renderedShop20:await page.evaluate(()=>shopList.find(q=>q.id==='way:1010812935').mesh.count)}));
+    await page.screenshot({path:'browser-smoke-shops.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
