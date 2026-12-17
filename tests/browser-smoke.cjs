@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.16/);
+    assert.match(await page.title(),/v0\.5\.17/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -49,6 +49,11 @@ const server=http.createServer((req,res)=>{
     const record=await page.evaluate(()=>{const b=buildings.find(b=>b.kind==='house');showHomeRecord(b);return document.getElementById('buildingRecord').textContent});
     assert(record.includes('ID ')&&record.includes('個別実景未照合'));
     assert(await page.locator('#buildingAerial').isVisible());
+    await page.locator('#contours').check();
+    assert((await page.locator('#terrainRecord').textContent()).includes('332929'));
+    const profile=await page.evaluate(()=>({lines:terrainOverview().lines.length,stats:collectTerrainStats().samples}));
+    assert(profile.lines>0&&profile.stats===332929);
+    await page.locator('#contours').uncheck();
     await page.locator('#closeMap').click();
     await page.screenshot({path:'browser-smoke-real.png'});
     assert.deepEqual(errors,[]);
