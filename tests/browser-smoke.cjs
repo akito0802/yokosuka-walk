@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.20/);
+    assert.match(await page.title(),/v0\.5\.20\.1/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -82,6 +82,10 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>{let q=shopList.find(q=>q.id==='way:1010812935');return q.mesh&&q.mesh.count>0},{},{timeout:30000});
     console.log(JSON.stringify({shopState20,renderedShop20:await page.evaluate(()=>shopList.find(q=>q.id==='way:1010812935').mesh.count)}));
     await page.screenshot({path:'browser-smoke-shops.png'});
+    await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8984666991'),f=q.face;let x=q.frontX+f.nx*10,z=q.frontZ+f.nz*10;player.x=x;player.z=z;player.yaw=Math.atan2(q.frontX-x,-(q.frontZ-z));player.third=false;player.pitch=0});
+    await page.waitForFunction(()=>{let q=shopList.find(q=>q.id==='node:8984666991');return q.mesh&&q.mesh.count>0},{},{timeout:30000});
+    console.log(JSON.stringify({keikyu21:await page.evaluate(()=>{let q=shopList.find(q=>q.id==='node:8984666991');return {style:shopStyle21(q),vertices:q.mesh.count,evidence:q.survey.photoUrl}})}));
+    await page.screenshot({path:'browser-smoke-keikyu.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
