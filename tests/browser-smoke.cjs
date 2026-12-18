@@ -907,6 +907,27 @@ const server=http.createServer((req,res)=>{
     });
     assert(inner56.ids.join(",")==="0,2,3"&&inner56.count>12&&inner56.bad===0,JSON.stringify(inner56));
     console.log(JSON.stringify({inner56}));
+    const foot57=await page.evaluate(()=>{
+      const old=geom,q=sevenFoot57,rows=[];
+      try{
+        for(const s of q){
+          const walk=[.15,.4,.7,.88].map(t=>{
+            const p=foot57Point(s,t,.5),h=sevenFootGround57(...p);
+            return h!==null&&!blocked(...p,.24)&&!roadContact(...p,true,true)&&
+              sevenAccessGround43(...p)===null&&Math.abs(h-walkGround(...p))<.001;
+          });
+          const p=foot57Point(s,.5,.5),h=sevenFootGround57(...p);
+          const c=terrainChunks.some(t=>t.footCuts57?.includes(s));
+          const [x0,x1,z0,z1]=s.bounds,ground=[[x0-.3,z0-.3],[x1+.3,z0-.3],[x1+.3,z1+.3],[x0-.3,z1+.3]];
+          const open=waterSubtract(ground,s.poly).every(g=>!inside(...p,g));geom=[];drawSevenFoot57(s);
+          const nominal=terrain(...p)-h;
+          rows.push({ok:walk.every(Boolean)&&c&&open&&geom.length>100&&geom.every(Number.isFinite),h,nominal});
+        }
+        return {rows,atEntries:sevenAccess43.some(s=>sevenFootGround57(...s.a)!==null)};
+      }finally{geom=old}
+    });
+    assert(foot57.rows.length===3&&foot57.rows.every(r=>r.ok)&&foot57.rows[2].h<foot57.rows[0].h-.13&&foot57.rows.some(r=>r.nominal>.10)&&!foot57.atEntries,JSON.stringify(foot57));
+    console.log(JSON.stringify({foot57}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
