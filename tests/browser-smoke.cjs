@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.20\.5/);
+    assert.match(await page.title(),/v0\.5\.20\.6/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -103,6 +103,12 @@ const server=http.createServer((req,res)=>{
     const dedup25=await page.evaluate(()=>({input:buildingDedupAudit.input,kept:buildingDedupAudit.kept,removed:buildingDedupAudit.removed,review:buildingDedupAudit.review,actual:buildings.length}));
     assert(dedup25.input-dedup25.removed===dedup25.kept&&dedup25.kept===dedup25.actual&&dedup25.removed>0);
     console.log(JSON.stringify({dedup25}));
+    const checked26=await page.evaluate(()=>({removed:buildingDedupAudit.removedRecords.filter(r=>r.reviewed26),groups:buildingDedupAudit.reviewGroups26,review:buildingDedupAudit.review,source:baseBuildings.map(b=>b.record.id)}));
+    assert.equal(checked26.removed.length,2);
+    assert.deepEqual(checked26.removed.map(r=>r.other).sort(),["OSM-way:1010364116:c86f305a","OSM-way:1019048369:c0a66b18"]);
+    assert(checked26.removed.every(r=>r.centerDistance<=2&&r.overlapSmall>=.82&&r.overlapLarge>=.80&&checked26.source.includes(r.other)));
+    assert.equal(Object.values(checked26.groups).reduce((a,b)=>a+b,0),checked26.review);
+    console.log(JSON.stringify({reviewed26:checked26.removed.length,groups:checked26.groups}));
     await page.locator('#mapButton').click();assert((await page.locator('#precisionInfo').textContent()).includes('建物重複検査'));assert(await page.locator('#buildingOverlapExport').isVisible());await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
