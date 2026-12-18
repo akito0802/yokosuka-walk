@@ -716,6 +716,52 @@ const server=http.createServer((req,res)=>{
     assert(entryDrain67?.n>=2&&entryDrain67.paint>20&&entryDrain67.bad===0&&entryDrain67.onlyEntry&&
       entryDrain67.span>3.5&&entryDrain67.span<6.3,JSON.stringify(entryDrain67));
     console.log(JSON.stringify({entryDrain67}));
+    const northApron68=await page.evaluate(()=>{
+      const saved=geom,entry=sevenAccess43.find(q=>q.kind==='entry'),exit=sevenAccess43.find(q=>q.kind==='exit'),a=entry?.apron68;
+      if(!a||!exit)return null;
+      const c=centroid(a.poly);
+      let verified=0,outside=true,dz=0,n=0,bad=0;
+      for(const p of a.poly){
+        const i=p.map((v,j)=>v+(c[j]-v)*.22),o=p.map((v,j)=>v+(v-c[j])*.32),h=sevenNorthApron68(...i);
+        if(h!==null&&Math.abs(walkGround(...i)-h)<.001&&!blocked(...i,.12)&&
+         !roadContact(...i,false,true)&&sevenAccessGround43(...i)===null)verified++;
+        outside&&=sevenNorthApron68(...o)===null;
+      }
+      for(let i=0;i<a.poly.length;i++)dz=Math.max(dz,Math.abs(sevenApronHeight68(...a.poly[i])-SEVEN_NORTH_APRON68[i][2]));
+      try{
+        geom=[];drawSevenNorthApron68(entry);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z]=geom.slice(i,i+3);
+          n++;if(Math.abs(y-sevenApronHeight68(x,z))>.001)bad++;
+        }
+        geom=[];drawSevenNorthApron68(exit);
+        return {verified,outside,dz,n,bad,onlyEntry:geom.length===0,area:Math.abs(area(a.poly))};
+      }finally{geom=saved;}
+    });
+    assert(northApron68?.verified===4&&northApron68.outside&&northApron68.dz<.10&&northApron68.n>=6&&
+      northApron68.bad===0&&northApron68.onlyEntry&&northApron68.area>.8&&northApron68.area<1.3,JSON.stringify(northApron68));
+    console.log(JSON.stringify({northApron68}));
+    const mouthGrade68=await page.evaluate(()=>{
+      const q=sevenAccess43.find(q=>q.kind==='entry');
+      if(!q?.apron68)return null;
+      const point=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
+      let oldError=0,newError=0,n=0,worse=0,clear=true;
+      for(let i=0;i<SEVEN_MOUTH_GRADE68.length;i++)for(const off of [2.7,3.149]){
+        const k=off<3?1:2,p=point(4+i*.6,off),target=SEVEN_MOUTH_GRADE68[i][k],
+         old=sevenAccessBase43(q,...p,true),now=sevenAccessHeight43(q,...p);
+        oldError+=Math.abs(old-target);newError+=Math.abs(now-target);n++;
+        if(Math.abs(now-target)>Math.abs(old-target)+.04)worse++;
+        clear&&=now>=terrain(...p)+.008;
+      }
+      const unaffected=[[3,2.8],[8,2.8],[5.8,0],[5.8,-3]].every(([u,v])=>{
+        const p=point(u,v);
+        return Math.abs(sevenAccessHeight43(q,...p)-sevenAccessBase43(q,...p,true))<.001;
+      });
+      return {old:oldError/n,now:newError/n,n,worse,clear,unaffected};
+    });
+    assert(mouthGrade68?.n===12&&mouthGrade68.now<mouthGrade68.old*.80&&mouthGrade68.worse<=3&&
+      mouthGrade68.clear&&mouthGrade68.unaffected,JSON.stringify(mouthGrade68));
+    console.log(JSON.stringify({mouthGrade68}));
     const entryPlayer66=await page.evaluate(()=>{
       const old={...player},q=sevenAccess43.find(v=>v.kind==='entry'),u=q.len-.42;
       Object.assign(player,{x:q.a[0]+q.ux*u,z:q.a[1]+q.uz*u,yaw:Math.atan2(q.ux,-q.uz),
