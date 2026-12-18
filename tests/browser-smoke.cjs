@@ -799,6 +799,23 @@ const server=http.createServer((req,res)=>{
     });
     assert(stop50.sizes[0].paint===0&&stop50.sizes[1].paint>15&&stop50.sizes[1].bad===0&&stop50.span>5.3&&stop50.span<5.9,JSON.stringify(stop50));
     console.log(JSON.stringify({stop50}));
+    const retaining51=await page.evaluate(()=>{
+      const old=geom, lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43);
+      if(!lot)return null;
+      const tests=sevenRetaining51.map(q=>{
+        const mid=q.mid,nx=(q.a.nx+q.b.nx)/2,nz=(q.a.nz+q.b.nz)/2,
+          near=[mid[0]+nx*.6,mid[1]+nz*.6],away=[mid[0]-nx*.9,mid[1]-nz*.9];
+        const h=sevenRetainingGround51(...near);
+        geom=[];drawSevenRetaining51(q);
+        return {walk:!sevenRetainingHit51(...away,.33)&&sevenRetainingGround51(...away)===null,
+          blocked:blocked(...mid,.22),height:h!==null&&Math.abs(walkGround(...near)-h)<.001,
+          lot:inside(...mid,lot.points)&&sevenAccessGround43(...mid)===null,
+          mesh:geom.length>72&&geom.every(Number.isFinite)};
+      });
+      geom=old;
+      return {tests,entries:sevenAccess43.every(q=>!sevenRetainingHit51(...q.a,.3))};
+    });
+    assert(retaining51?.tests.length>=3&&retaining51.entries&&retaining51.tests.every(t=>Object.values(t).every(Boolean)),JSON.stringify(retaining51));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
