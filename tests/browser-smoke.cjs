@@ -889,6 +889,24 @@ const server=http.createServer((req,res)=>{
     });
     assert(fence55.lod0.length===4&&fence55.lod1.every((p,i)=>p.n>fence55.lod0[i].n&&p.hi>1.22&&p.hi<1.44&&!p.bad&&!fence55.lod0[i].bad),JSON.stringify(fence55));
     console.log(JSON.stringify({fence55}));
+    const inner56=await page.evaluate(()=>{
+      const old=geom,q=sevenInnerPaint56;
+      try{
+        let count=0,bad=0;
+        for(const s of q){
+          geom=[];drawSevenInner56(s);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6),contact=storeEdgeRoad52([x,z]);
+            if(!contact||Math.abs(contact.y+.021-y)>.001||![x,y,z,r,g,b].every(Number.isFinite)||
+              sevenStoreDashes54.some(p=>segmentDist(x,z,p.a,p.b)<.87))bad++;
+            count++;
+          }
+        }
+        return {ids:q.map(s=>s.id),count,bad};
+      }finally{geom=old}
+    });
+    assert(inner56.ids.join(",")==="0,2,3"&&inner56.count>12&&inner56.bad===0,JSON.stringify(inner56));
+    console.log(JSON.stringify({inner56}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
