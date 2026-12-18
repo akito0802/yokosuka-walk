@@ -1020,6 +1020,61 @@ const server=http.createServer((req,res)=>{
       exitWall71.solid===15&&exitWall71.safe&&exitWall71.above>12,JSON.stringify(exitWall71));
     console.log(JSON.stringify({exitWall71}));
 
+    const exitGrade73=await page.evaluate(()=>{
+      const a=sevenExitFloor73,saved=geom;
+      if(!a)return null;
+      const q=a.q;
+      let yBefore=0,yNow=0,m=0,edgeGap=0,safe=true,n=0,cut=true,paint=0,base=0,bad=0;
+      for(const [u,v,want] of [[8.6,4.1,47.030],[8.6,4.5,46.980],[9.5,3.7,47.125],[9.5,4.1,47.110],
+        [9.5,4.5,47.060],[10.4,3.7,47.200],[10.4,4.1,47.170],[10.4,4.5,47.140]]){
+        const p=exitPos73(q,u,v),h=sevenExitFloorGround73(...p);
+        if(h===null)continue;
+        m++;yBefore+=Math.abs(terrain(...p)-want);yNow+=Math.abs(h-want);
+        safe&&=!blocked(...p,.16)&&Math.abs(walkGround(...p)-h)<.001;
+      }
+      for(const c of a.cells){
+        const u=(c.u+c.v)/2,e=sevenExitSide49(q,u)[0],p=exitPos73(q,u,e-.002),r=exitPos73(q,u,e+.002),
+          stop=exitWallToe73(a,u).v,d=exitPos73(q,u,stop+.32);
+        cut&&=terrainChunks.some(t=>t.footCuts57?.includes(c))&&sevenExitFloorGround73(...d)===null&&
+          sevenAccessGround43(...d)===null&&!roadContact(...d,false,true);
+        edgeGap=Math.max(edgeGap,Math.abs(walkGround(...r)-walkGround(...p)));
+        safe&&=!blocked(...p,.18)&&!blocked(...r,.18);
+      }
+      try{
+        geom=[];drawSevenExitFloor73(a);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z,r,g,b]=geom.slice(i,i+6),[u,v]=sevenAccessLocal43(q,x,z),
+           w=exitWallToe73(a,u),col=[r,g,b].map(k=>Math.round(k*255)).join(',');
+          n++;if(!w||v>w.v+.002||Math.abs(y-exitFloorSkin73(a,u,v,x,z))>.001)bad++;
+          if(col==='106,106,98')paint++;
+          if(col==='119,116,107')base++;
+        }
+        return {m,old:yBefore/m,now:yNow/m,edgeGap,safe,cut,n,paint,base,bad};
+      }finally{geom=saved}
+    });
+    assert(exitGrade73?.m===8&&exitGrade73.old>.4&&exitGrade73.now<.08&&exitGrade73.edgeGap<.04&&
+      exitGrade73.safe&&exitGrade73.cut&&exitGrade73.n>120&&exitGrade73.paint>30&&exitGrade73.base>30&&exitGrade73.bad===0,
+      JSON.stringify(exitGrade73));
+    console.log(JSON.stringify({exitGrade73}));
+    const beforeExitWalk73=await page.evaluate(()=>{
+      const old={...player},q=sevenExitFloor73.q;
+      const [x,z]=exitPos73(q,9.6,3.10);
+      Object.assign(player,{x,z,yaw:Math.atan2(-q.uz,-q.ux),pitch:-.23,third:false,jump:0,vy:0,
+        bridgeId:null,run:false,crouch:false});
+      cameraGround21=null;
+      return old;
+    });
+    try{
+      await page.keyboard.down('KeyW');
+      try{await page.waitForFunction(()=>{
+        const a=sevenExitFloor73,q=a.q,[u,v]=sevenAccessLocal43(q,player.x,player.z);
+        return u>9.3&&u<9.9&&v>3.75&&sevenExitFloorGround73(player.x,player.z)!==null&&!renderFailed;
+      },{},{timeout:10000});}
+      finally{await page.keyboard.up('KeyW');}
+      await page.screenshot({path:'browser-smoke-seven-south-exit-floor.png'});
+    }finally{await page.evaluate(old=>{Object.assign(player,old);cameraGround21=null;},beforeExitWalk73);}
+
+
     const storeEdge52=await page.evaluate(()=>{
       const old=geom,refs=sevenStoreEdge52;
       try{
