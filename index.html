@@ -682,7 +682,7 @@ function roadGroup(p){let key=roadKey(...p);if(!roadGroups.has(key)){let x=Math.
 var sideAccessIndex=new Map(),sidewalkAudit={};
 function prepareSideAccess(){sideAccessIndex=new Map();for(let p of props||[]){if(p.points||!['crossing','kerb','entrance','gate'].includes(p.kind)||!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;let k=roadKey(p.x,p.z);if(!sideAccessIndex.has(k))sideAccessIndex.set(k,[]);sideAccessIndex.get(k).push(p)}}
 function sideAccessHeight(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell),h=null;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of sideAccessIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p.x,z-p.z),k=p.tags?.kerb;if(p.kind==='kerb'&&!['lowered','flush','rolled'].includes(k))continue;if(d<2.6){let low=k==='flush'?.005:.035;let v=low+(.15-low)*clamp((d-.7)/1.9,0,1);h=h===null?v:Math.min(h,v)}}return h}
-function prepareRoads(){roadReview25=null;roadWidthChanges25=[];beginSurvey24();prepareSideAccess();bridgeIndex=new Map();bridgeAudit={mapped:0,walkable:0,restricted:0,boardwalk:0,meters:0};player.bridgeId=null;for(let c of roadChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);roadGroups=new Map();roadIndex=new Map();junctionIndex=new Map();drivewayIndex=new Map();stairIndex=new Map();stairAudit={ways:0,tagged:0,steps:0};for(let r of roads){if(r.tags?.service==='driveway'&&r.points.length>1){for(let p of [r.points[0],r.points.at(-1)]){let k=roadKey(...p);if(!drivewayIndex.has(k))drivewayIndex.set(k,[]);drivewayIndex.get(k).push(p)}}road(r)}junctionCells=new Map();roadJointCells=new Map();for(let j of junctionIndex.values()){roadGroup(j.p).joints.push(j);j.pieces=jointPieces(j)||[];if(j.pieces.length){let k=roadKey(...j.p);if(!roadJointCells.has(k))roadJointCells.set(k,[]);roadJointCells.get(k).push(j)}if(j.arms.length>=3){let k=roadKey(...j.p);if(!junctionCells.has(k))junctionCells.set(k,[]);junctionCells.get(k).push(j)}}surveyPaint24();initSevenAccess43();prepareSevenOuter46();prepareSevenRetaining51();prepareSevenStoreEdge52();roadChunks=[...roadGroups.values()];sidewalkAudit={mapped:roads.filter(mappedSidewalk).length,crossings:roads.filter(r=>r.tags?.footway==='crossing').length,widthTagged:roads.filter(r=>mappedSidewalk(r)&&r.widthSource==='OSM width').length,surfaceTagged:roads.filter(r=>mappedSidewalk(r)&&r.surface).length,attached:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>hasSide(r,sign))).length,unknown:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>sidewalkState(r,sign)==='unknown')).length};roadAudit={roads:roads.length,surfaceTagged:roads.filter(r=>!!r.surface).length,widthRange:roads.filter(r=>r.widthSource==='OSM est_width range').length,oneway:roads.filter(r=>roadLaneLayout(r).oneway).length,widthTagged:roads.filter(r=>r.widthSource==='OSM width').length,markingTagged:roads.filter(r=>{let m=centreMark(r);return m&&!m.estimated}).length,markingEstimated:roads.filter(r=>centreMark(r)?.estimated).length,junctions:[...junctionIndex.values()].filter(j=>j.arms.length>=3).length};}
+function prepareRoads(){roadReview25=null;roadWidthChanges25=[];beginSurvey24();prepareSideAccess();bridgeIndex=new Map();bridgeAudit={mapped:0,walkable:0,restricted:0,boardwalk:0,meters:0};player.bridgeId=null;for(let c of roadChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);roadGroups=new Map();roadIndex=new Map();junctionIndex=new Map();drivewayIndex=new Map();stairIndex=new Map();stairAudit={ways:0,tagged:0,steps:0};for(let r of roads){if(r.tags?.service==='driveway'&&r.points.length>1){for(let p of [r.points[0],r.points.at(-1)]){let k=roadKey(...p);if(!drivewayIndex.has(k))drivewayIndex.set(k,[]);drivewayIndex.get(k).push(p)}}road(r)}junctionCells=new Map();roadJointCells=new Map();for(let j of junctionIndex.values()){roadGroup(j.p).joints.push(j);j.pieces=jointPieces(j)||[];if(j.pieces.length){let k=roadKey(...j.p);if(!roadJointCells.has(k))roadJointCells.set(k,[]);roadJointCells.get(k).push(j)}if(j.arms.length>=3){let k=roadKey(...j.p);if(!junctionCells.has(k))junctionCells.set(k,[]);junctionCells.get(k).push(j)}}surveyPaint24();initSevenAccess43();prepareSevenOuter46();prepareSevenRetaining51();prepareSevenStoreEdge52();prepareSevenStoreDashes54();roadChunks=[...roadGroups.values()];sidewalkAudit={mapped:roads.filter(mappedSidewalk).length,crossings:roads.filter(r=>r.tags?.footway==='crossing').length,widthTagged:roads.filter(r=>mappedSidewalk(r)&&r.widthSource==='OSM width').length,surfaceTagged:roads.filter(r=>mappedSidewalk(r)&&r.surface).length,attached:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>hasSide(r,sign))).length,unknown:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>sidewalkState(r,sign)==='unknown')).length};roadAudit={roads:roads.length,surfaceTagged:roads.filter(r=>!!r.surface).length,widthRange:roads.filter(r=>r.widthSource==='OSM est_width range').length,oneway:roads.filter(r=>roadLaneLayout(r).oneway).length,widthTagged:roads.filter(r=>r.widthSource==='OSM width').length,markingTagged:roads.filter(r=>{let m=centreMark(r);return m&&!m.estimated}).length,markingEstimated:roads.filter(r=>centreMark(r)?.estimated).length,junctions:[...junctionIndex.values()].filter(j=>j.arms.length>=3).length};}
 function nearJunction(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of junctionCells.get((ix+i)+','+(iz+j))||[]){if(Math.hypot(x-p.p[0],z-p.p[1])<p.w*.68+1)return true}return false}
 // Seven-front strict reconstruction staging. Existing OSM axes/parking footprint are independent data.
 // Exact marking survey has not been obtained; do not invent line intervals, arrows or hatch geometry.
@@ -1057,6 +1057,38 @@ function prepareSevenStoreEdge52(){
 }
 function drawSevenStoreEdge52(q){
  roadDrape(q.poly,rgb('e4e2d9'),p=>(storeEdgeRoad52(p)?.y??terrain(...p)+.145)+.021);
+}
+// Independently visible dash cores from one row on the inlet-side carriageway. No inferred continuation.
+const SEVEN_STORE_DASH54=[
+ [35.268710192,139.641268151,35.268704565,139.641272973,.43],
+ [35.268694430,139.641276432,35.268687677,139.641281256,.45],
+ [35.268677540,139.641284028,35.268669660,139.641288856,.46],
+ [35.268661217,139.641293684,35.268651645,139.641297142,.50],
+ [35.268643763,139.641300595,35.268637008,139.641304733,.51],
+ [35.268627437,139.641308877,35.268620682,139.641312328,.48],
+ [35.268609981,139.641314414,35.268603226,139.641317865,.46]
+].map(([lat,lon,nlat,nlon,w])=>({a:toXZ(lat,lon),b:toXZ(nlat,nlon),w}));
+let sevenStoreDashes54=[];
+function prepareSevenStoreDashes54(){
+ sevenStoreDashes54=[];
+ if(mode!=='real')return;
+ SEVEN_STORE_DASH54.forEach(({a,b,w},id)=>{
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+  const at=(t,d)=>[a[0]+dx*t+nx*d,a[1]+dz*t+nz*d];
+  let clear=true;
+  for(let i=0;i<=Math.ceil(l/.14);i++)for(const k of [-1,0,1]){
+   const q=at(i/Math.ceil(l/.14),k);
+   if(!storeEdgeRoad52(q)||nearJunction(...q)||sevenStoreEdge52.some(p=>segmentDist(...q,p.a,p.b)<.68)||
+     SEVEN_OBSERVED_HATCH45.some(p=>segmentDist(...q,p.a,p.b)<.7)){clear=false;break;}
+  }
+  if(!clear)return;
+  const q={id,a,b,poly:[at(0,-1),at(1,-1),at(1,1),at(0,1)]};
+  sevenStoreDashes54.push(q);
+  (roadGroup(at(.5,0)).paint24??=[]).push(()=>drawSevenStoreDash54(q));
+ });
+}
+function drawSevenStoreDash54(q){
+ roadDrape(q.poly,rgb('deddd3'),p=>(storeEdgeRoad52(p)?.y??terrain(...p)+.145)+.021);
 }
 function sevenDetails40(seg,detail){
  if(mode!=='real'||seg.r.bridge||![SEVEN_FRONT_ROAD38,SEVEN_OPPOSITE39].includes(+seg.r.id)||!roadLaneLayout(seg.r).oneway)return;

@@ -853,6 +853,25 @@ const server=http.createServer((req,res)=>{
     });
     assert(entryInk53.pieces===4&&entryInk53.runs.length===2&&entryInk53.gap&&entryInk53.exit===0&&entryInk53.paint>15&&entryInk53.bad===0,JSON.stringify(entryInk53));
     console.log(JSON.stringify({entryInk53}));
+    const storeDashes54=await page.evaluate(()=>{
+      const old=geom,d=sevenStoreDashes54;
+      let paint=0,bad=0,gaps=0;
+      try{
+        d.forEach((q,i)=>{
+          geom=[];drawSevenStoreDash54(q);
+          for(let j=0;j<geom.length;j+=6){
+            const [x,y,z,r,g,b]=geom.slice(j,j+6),road=storeEdgeRoad52([x,z]);
+            paint++;
+            if(!road||Math.abs(y-road.y-.021)>.001||![x,y,z,r,g,b].every(Number.isFinite)||
+                sevenStoreEdge52.some(p=>segmentDist(x,z,p.a,p.b)<.50))bad++;
+          }
+          if(i&&d.every(p=>!inside(...q.a.map((v,k)=>(v+d[i-1].b[k])/2),p.poly)))gaps++;
+        });
+        return {ids:d.map(x=>x.id),paint,bad,gaps};
+      }finally{geom=old;}
+    });
+    assert(storeDashes54.ids.length>=5&&storeDashes54.paint>42&&storeDashes54.bad===0&&storeDashes54.gaps===storeDashes54.ids.length-1,JSON.stringify(storeDashes54));
+    console.log(JSON.stringify({storeDashes54}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
