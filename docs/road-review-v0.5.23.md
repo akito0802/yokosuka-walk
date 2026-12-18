@@ -1,0 +1,3 @@
+# v0.5.23 道路・歩道の個別再現強化
+80項目採用。部分実装：v0.5.22.4の写真参照プロファイル・交差点・信号・柵を維持。保存OSM道路中心線は変更せず、明示幅・幅範囲・写真参照のない生活道路のみ、複数点で建物輪郭への食い込みを確認した場合に最大0.8mの幅縮小（推定）を行う。橋・歩道・写真比較地点近く・既存写真柵道路は除外。幅、歩道側、舗装、勾配、路肩、干渉候補を全道路台帳とCSVに集計。個別座標の航空写真・Street View・OSMリンク、町丁目集計、地図オーバーレイを追加。未舗装候補は草地の実在を判定するものではない。
+参考資料：横須賀市の幅員確認方法 https://www.city.yokosuka.kanagawa.jp/faq/sangyo/toshiseibi/doro/0641.html 、市道境界確認 https://www.city.yokosuka.kanagawa.jp/faq/sangyo/toshiseibi/doro/0643.html 。地域整備記録 https://www.komei.or.jp/km/t-hironobu/%E5%9C%B0%E5%9F%9F%E3%81%AE%E5%AE%9F%E7%B8%BE/%E6%B1%A0%E4%B8%8A%E3%82%A8%E3%83%AA%E3%82%A2/ 。既存7比較地点の写真記録は維持。新規全域航空写真・Street View画像の直接照合、道路台帳幅の個別取得、実測幅・境界、個別舗装劣化・全設備調整、iPhone実機確認は未実施。80項目全完了ではない。
