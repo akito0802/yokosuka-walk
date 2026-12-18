@@ -752,9 +752,9 @@ const server=http.createServer((req,res)=>{
         return {count,bad};
       });
       geom=old;
-      return {lines:marks.length,other:other.length,touches,both};
+      return {lines:marks.length,other:other.length,touches,both,lengths:marks.map((q)=>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]))};
     });
-    assert(parking48?.lines===2&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
+    assert(parking48?.lines===3&&parking48.lengths.filter(l=>l>9&&l<10).length===1&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
     console.log(JSON.stringify({parking48}));
 
     const exit49=await page.evaluate(()=>{
@@ -1030,6 +1030,31 @@ const server=http.createServer((req,res)=>{
     });
     assert(apron61.matched===9&&apron61.err<.075,JSON.stringify(apron61));
     console.log(JSON.stringify({apron61}));
+    const marks62=await page.evaluate(()=>{
+      const old=geom,ink=sevenNbMarks62,curb=sevenCurb62;
+      let points=0,bad=0,length=0;
+      try{
+        for(const q of ink){
+          geom=[];drawNorthboundMark62(q);length+=Math.hypot(q.a[0]-q.b[0],q.a[1]-q.b[1]);
+          for(let i=0;i<geom.length;i+=6){
+           const [x,y,z]=geom.slice(i,i+3),hit=roadContact(x,z,true,true);
+           if(+hit?.road.id!==675827190||Math.abs(y-hit?.y-.020)>.001)bad++;
+           points++;
+          }
+        }
+        let rim=0,rimOk=true;
+        for(const q of curb){
+          geom=[];drawSevenCurb62(q);
+          const mid=q.a.p.map((v,j)=>(v+q.b.p[j])/2),g=sevenCurbStep62(...mid);
+          rim+=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+          if(g===null||Math.abs(walkGround(...mid)-g)>.001||geom.length<36||!geom.every(Number.isFinite))rimOk=false;
+        }
+        return {lines:ink.length,length,points,bad,curbs:curb.length,rim,rimOk};
+      }finally{geom=old}
+    });
+    assert(marks62.lines===2&&marks62.length>7.4&&marks62.length<8.5&&marks62.points>18&&marks62.bad===0&&
+      marks62.curbs===3&&marks62.rim>6.8&&marks62.rim<7.6&&marks62.rimOk,JSON.stringify(marks62));
+    console.log(JSON.stringify({marks62}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
