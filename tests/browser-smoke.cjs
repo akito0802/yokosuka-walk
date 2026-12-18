@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.33/);
+    assert.match(await page.title(),/v0\.5\.34/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -362,6 +362,23 @@ const server=http.createServer((req,res)=>{
     });
     await page.waitForFunction(()=>{let q=shopById.get(ICHITORI33);return q.mesh?.count>0&&!renderFailed});
     await page.screenshot({path:'browser-smoke-ichitori33.png'});
+    await page.evaluate(()=>{history.replaceState(null,'','#ikegami7');startRoute24()});
+    await page.waitForFunction(()=>Math.hypot(player.x+348.16,player.z+887.38)<8&&!renderFailed);
+    const west734=await page.evaluate(()=>({x:player.x,z:player.z,road:roadContact(player.x,player.z,true,true)?.road.id,clear:!blocked(player.x,player.z,.35),p:facilityList.some(f=>f.id==='way:1007844056'),extent:WORLD}));
+    assert(west734.clear&&west734.road===207693467&&west734.p&&west734.extent===1440);
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.35,[west734.x,west734.z]);
+    await page.keyboard.up('KeyW');
+    await page.screenshot({path:'browser-smoke-ikegami7-west34.png'});
+    await page.locator('#menu').click();
+    if(!await page.locator('#route24').isVisible())await page.locator('#roadScenes24 summary').click();
+    await page.locator('#route24').selectOption('8');
+    assert.match(await page.locator('#sceneNote24').textContent(),/直行する案内ではありません/);
+    await page.locator('#visit24').click();
+    await page.waitForFunction(()=>Math.hypot(player.x+208.72,player.z+876.99)<8&&!renderFailed);
+    const east734=await page.evaluate(()=>({road:roadContact(player.x,player.z,true,true)?.road.id,clear:!blocked(player.x,player.z,.35)}));
+    assert(east734.clear&&east734.road===72240549);
+    await page.screenshot({path:'browser-smoke-ikegami7-east34.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
