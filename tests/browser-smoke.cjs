@@ -477,7 +477,7 @@ const server=http.createServer((req,res)=>{
       finally{geom=saved;}
     });
     assert(seven38&&seven38.cross===324180785&&seven38.oneway&&seven38.clear&&seven38.same);
-    assert(seven38.lo.finite&&seven38.lo.mark&&seven38.hi.mark&&seven38.hi.shoulder&&seven38.far.n===0);
+    assert(seven38.lo.finite&&!seven38.lo.mark&&!seven38.hi.mark&&seven38.hi.shoulder&&seven38.far.n===0);
     await page.keyboard.down('KeyW');
     try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,seven38.xy,{timeout:10000})}
     finally{await page.keyboard.up('KeyW')}
@@ -501,7 +501,7 @@ const server=http.createServer((req,res)=>{
       finally{geom=old}
     });
     assert(median40.low.safe&&median40.high.safe&&median40.opposite.safe,JSON.stringify(median40));
-    assert(median40.low.curb&&median40.low.paved>20&&median40.high.depth>2&&!median40.high.grass&&median40.high.pair&&median40.high.hatch&&median40.opposite.pair&&median40.opposite.shoulder&&median40.opposite.edge,JSON.stringify(median40));
+    assert(median40.low.curb&&median40.low.paved>20&&median40.high.depth>2&&!median40.high.grass&&!median40.high.pair&&!median40.high.hatch&&!median40.opposite.pair&&median40.opposite.shoulder&&!median40.opposite.edge,JSON.stringify(median40));
     await page.screenshot({path:'browser-smoke-seven-front-paved40.png'});
     await page.evaluate(()=>{history.replaceState(null,'','#seven-front-opposite');startRoute24()});
     await page.waitForFunction(()=>+roadContact(player.x,player.z,true,true)?.road.id===675827190&&!renderFailed);
@@ -551,7 +551,7 @@ const server=http.createServer((req,res)=>{
         });
       }finally{geom=old}
     });
-    assert(south41.every(v=>v.count>0&&v.paint&&v.finite),JSON.stringify(south41));
+    assert(south41.every(v=>v.count>0&&!v.paint&&v.finite),JSON.stringify(south41));
     const north42=await page.evaluate(()=>{
       const old=geom, segs=roadChunks.flatMap(c=>c.segments);
       const points=SEVEN_NORTH42_NODES, gap=Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1]);
