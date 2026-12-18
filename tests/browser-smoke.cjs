@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.32/);
+    assert.match(await page.title(),/v0\.5\.33/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -331,6 +331,37 @@ const server=http.createServer((req,res)=>{
     await page.keyboard.up('KeyW');
 
 
+    await page.locator('#mapButton').click();
+    await page.locator('#shopQuery').fill('一鳥');
+    await page.locator('#shopFilter').selectOption('all');
+    assert.equal(await page.locator('#shopSelect option').count(),1);
+    assert.match(await page.locator('#shopSelect option').textContent(),/^やきとり一鳥/);
+    await page.locator('#shopSelect').selectOption('0');
+    await page.locator('#shopGoal').click();
+    const shop33=await page.evaluate(()=>{
+      const q=selectedShop(),p=availablePOI().find(p=>p.shop?.id===ICHITORI33),pin=shopPoiPoint33(p), [lat,lon]=toLL(q.entrance.x,q.entrance.z);
+      const b=q.building;
+      let rejected=0, accepted=0;
+      for(let i=0;i<b.poly.length;i++){
+        const a=b.poly[i],c=b.poly[(i+1)%b.poly.length],manual={x:(a[0]+c[0])/2,z:(a[1]+c[1])/2};
+        if(i===q.entrance.face)accepted+=chooseShopEntrance(q,b,[],manual).source==='手動地図補正';
+        else rejected+=chooseShopEntrance(q,b,[],manual).photoReviewed;
+      }
+      return {id:q.id,b:b.record.sourceId,lat,lon,nx:q.face.nx,pin:[pin.x,pin.z],front:[q.entrance.x,q.entrance.z],goal,along:(goal.x-q.entrance.x)*q.face.nx+(goal.z-q.entrance.z)*q.face.nz,clear:!blocked(goal.x,goal.z,.4),rejected,accepted,source:q.entrance.source};
+    });
+    assert.equal(shop33.id,'way:1010812896');
+    assert.equal(shop33.b,'bldg_5bf3a0bb-47ba-43fd-bab7-398e9bfeacf1');
+    assert(shop33.nx<-.85&&shop33.lon<139.646065&&shop33.lon>139.646000&&shop33.lat>35.26654&&shop33.lat<35.26663,JSON.stringify(shop33));
+    assert.equal(shop33.source,'西側の道路面（ストリートビュー照合）');
+    assert.deepEqual(shop33.pin,shop33.front);
+    assert(shop33.clear&&shop33.along>.5&&shop33.goal.shopId===shop33.id&&shop33.rejected>=3&&shop33.accepted===1,JSON.stringify(shop33));
+    await page.locator('#closeMap').click();
+    await page.evaluate(()=>{
+      const q=shopById.get(ICHITORI33);
+      player.x=goal.x;player.z=goal.z;player.yaw=Math.atan2(q.entrance.x-player.x,-(q.entrance.z-player.z));player.third=false;player.pitch=0;
+    });
+    await page.waitForFunction(()=>{let q=shopById.get(ICHITORI33);return q.mesh?.count>0&&!renderFailed});
+    await page.screenshot({path:'browser-smoke-ichitori33.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
