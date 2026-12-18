@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.21/);
+    assert.match(await page.title(),/v0\.5\.22/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -114,6 +114,10 @@ const server=http.createServer((req,res)=>{
     assert.equal(contact21.summary.buildings,contact21.buildingCount);assert.equal(contact21.summary.roads,contact21.roadCount);assert(contact21.finite&&contact21.delta>=-1e-6&&contact21.edgeCount>=4&&contact21.csv.includes('緯度'));
     console.log(JSON.stringify({contact21}));
     await page.locator('#mapButton').click();await page.evaluate(()=>{document.getElementById('contactOverlay21').checked=true;refreshContact21();fillMap()});await page.screenshot({path:'browser-smoke-contact21.png'});await page.locator('#closeMap').click();
+    const boundary22=await page.evaluate(()=>{let a=collectBoundary22(),old=geom;geom=[];let kinds=['chain_link','mesh','horizontal','vertical','privacy','wood'];let meshes=kinds.map(fenceType=>{geom=[];boundaryMesh22({kind:'fence',fenceType,points:[[0,0],[4,0]],height:1.2},true);return geom.length});geom=old;return {count:a.items.length,kinds:a.items.map(p=>p.kind),meshes,locked:boundaryGateDenied22({locked:'yes'}),open:boundaryGateOpen22({foot:'yes'}),unknown:boundaryGateOpen22({}),dedup:boundaryDedup22([{kind:'wall',points:[[0,0],[1,1]]},{kind:'wall',points:[[1,1],[0,0]]}]).length}});
+    assert(boundary22.count>=9&&boundary22.kinds.includes('retaining_wall')&&boundary22.meshes.every(n=>n>0));assert(boundary22.locked&&boundary22.open&&!boundary22.unknown&&boundary22.dedup===1);
+    console.log(JSON.stringify({boundary22}));
+    await page.locator('#mapButton').click();await page.evaluate(()=>{refreshBoundary22();document.getElementById('boundaryOverlay22').checked=true;fillMap()});await page.screenshot({path:'browser-smoke-boundary22.png'});await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
