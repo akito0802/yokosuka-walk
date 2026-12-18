@@ -1038,6 +1038,11 @@ const SEVEN_ACCESS43_REF=[
  {kind:'exit',edge:[35.2685922,139.6413937],inside:[35.2685864349,139.6415655552],half:3.25,
   profile:[46.86,46.92,46.98,47.07,47.20,47.39,47.55,47.73,47.97,48.20],cross:[.065,.08,.05,.035,.015,.02,.03,.015,.035,.035]}
 ];
+// South exit: independently visible paving margin and ground-return medians near its inner edge.
+const SEVEN_EXIT_SIDE49=[
+ [35.268544780,139.641410743,46.63],[35.268551583,139.641437518,46.83],
+ [35.268556708,139.641471855,47.13],[35.268559016,139.641506197,47.50]
+];
 let sevenAccess43=[];
 function initSevenAccess43(){
  sevenAccess43=[];
@@ -1058,6 +1063,12 @@ function initSevenAccess43(){
   const {k,s}=fit,dx=b[0]-k[0],dz=b[1]-k[1],len=Math.hypot(dx,dz),reach=dx*s.nx+dz*s.nz;
   if(len<5||len>20||reach<4)continue;
   const q={...r,a:k,b,len,ux:dx/len,uz:dz/len,seg:s};
+  if(q.kind==='exit'){
+   const shape=SEVEN_EXIT_SIDE49.map(([lat,lon,h])=>[...sevenAccessLocal43(q,...toXZ(lat,lon)),h]);
+   if(shape.every(([u,v],i)=>u>1&&u<q.len-1&&v>2.7&&v<5&&(!i||u>shape[i-1][0]))){
+    q.side49=[[1,q.half,shape[0][2]],...shape];
+   }
+  }
   sevenAccess43.push(q);
   const mid=[(k[0]+b[0])/2,(k[1]+b[1])/2];
   (roadGroup(mid).paint24??=[]).push(()=>drawSevenAccess43(q));
@@ -1081,7 +1092,16 @@ function sevenAccessSurvey44(q,u,v){
  // Cross-fall is constrained to the surveyed ±1.8 m band.
  return mix(q.profile)-clamp(v,-1.8,1.8)*mix(q.cross);
 }
-function sevenAccessHeight43(q,x,z){
+function sevenExitSide49(q,u){
+ const knots=q.side49;
+ if(!knots||u<=knots[0][0]||u>=knots.at(-1)[0])return [q.half,null];
+ for(let i=1;i<knots.length;i++)if(u<=knots[i][0]){
+  const [a,b]=[knots[i-1],knots[i]],t=(u-a[0])/(b[0]-a[0]);
+  return [Math.max(q.half,a[1]+(b[1]-a[1])*t),a[2]+(b[2]-a[2])*t];
+ }
+ return [q.half,null];
+}
+function sevenAccessBase43(q,x,z){
  const [u,v]=sevenAccessLocal43(q,x,z),w=clamp(u/q.len,0,1),fade=w*w*(3-2*w);
  const outer=clamp((Math.abs(v)-q.half+.65)/.65,0,1);
  const smooth=t=>{const a=clamp(t,0,1);return a*a*(3-2*a)};
@@ -1089,10 +1109,19 @@ function sevenAccessHeight43(q,x,z){
  const baseline=terrain(x,z)+(1-fade)*(.173+outer*.109);
  return baseline+(sevenAccessSurvey44(q,u,v)-baseline)*join;
 }
+function sevenAccessHeight43(q,x,z){
+ const [u,v]=sevenAccessLocal43(q,x,z);
+ const [limit,field]=sevenExitSide49(q,u);
+ if(v<=q.half||limit-q.half<.001||field===null)return sevenAccessBase43(q,x,z);
+ const d=v-q.half,near=[x+q.uz*d,z-q.ux*d],t=clamp(d/(limit-q.half),0,1),
+  nearY=sevenAccessBase43(q,...near),edgeTerrain=terrain(x,z)+.08,
+  confidence=clamp((limit-q.half)/.9,0,1),edgeY=edgeTerrain+(field-edgeTerrain)*confidence;
+ return nearY+(edgeY-nearY)*t;
+}
 function sevenAccessGround43(x,z){
  for(const q of sevenAccess43){
   const [u,v]=sevenAccessLocal43(q,x,z);
-  if(u<0||u>q.len||Math.abs(v)>q.half)continue;
+  if(u<0||u>q.len||v< -q.half||v>sevenExitSide49(q,u)[0])continue;
   if(roadContact(x,z,true,true))return null;
   return sevenAccessHeight43(q,x,z);
  }
@@ -1106,7 +1135,16 @@ function drawSevenAccess43(q){
   if(poly.length>=3)roadDrape(poly,rgb(col),p=>sevenAccessHeight43(q,...p)+lift);
  }
  for(let u=0;u<q.len;u+=.9)band(u,Math.min(q.len,u+.9),-q.half,q.half,'676762');
- // Do not infer stop-bar coordinates from the panorama.
+ if(q.side49){
+  const color=rgb('676762');
+  for(let u=1;u<q.side49.at(-1)[0];u+=.34){
+   const v=Math.min(q.side49.at(-1)[0],u+.34),w0=sevenExitSide49(q,u)[0],w1=sevenExitSide49(q,v)[0];
+   if(Math.max(w0,w1)-q.half<.001)continue;
+   const p=clipRoadPoly([at(u,q.half),at(v,q.half),at(v,w1),at(u,w0)],edge);
+   roadDrape(p,color,w=>sevenAccessHeight43(q,...w)+.009);
+  }
+ }
+ // Stop line follows in a later step, after checking the surface and the measured paint width.
 }
 function sevenRailAccessGap43(p){
  return sevenAccess43.some(q=>segmentDist(...q.a,p.a,p.b)<q.half+.45);

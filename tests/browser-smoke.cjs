@@ -757,6 +757,28 @@ const server=http.createServer((req,res)=>{
     assert(parking48?.lines===2&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
     console.log(JSON.stringify({parking48}));
 
+    const exit49=await page.evaluate(()=>{
+      const q=sevenAccess43.find(r=>r.kind==='exit'),entry=sevenAccess43.find(r=>r.kind==='entry'),old=geom;
+      if(!q?.side49||!entry)return null;
+      const at=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
+      const checks=[3.6,4.5,6,8].map(u=>{
+        const [w]=sevenExitSide49(q,u),inside=at(u,(q.half+w)/2),outside=at(u,w+.16);
+        const y=sevenAccessGround43(...inside);
+        return {width:w>q.half,clear:!blocked(...inside,.22),match:y!==null&&Math.abs(walkGround(...inside)-y)<.001,
+          outside:sevenAccessGround43(...outside)===null,
+          seam:Math.abs(sevenAccessHeight43(q,...at(u,q.half+.001))-sevenAccessHeight43(q,...at(u,q.half-.001)))<.01};
+      });
+      try{
+        geom=[];drawSevenAccess43(q);
+        let expanded=0;
+        for(let i=0;i<geom.length;i+=6){const [u,v]=sevenAccessLocal43(q,geom[i],geom[i+2]);if(u>3&&u<8&&v>q.half+.09)expanded++;}
+        return {checks,expanded,entryStable:sevenExitSide49(entry,4)[0]===entry.half,
+          startEndStable:sevenExitSide49(q,0)[0]===q.half&&sevenExitSide49(q,q.len)[0]===q.half};
+      }finally{geom=old}
+    });
+    assert(exit49?.expanded>0&&exit49.entryStable&&exit49.startEndStable&&exit49.checks.every(o=>Object.values(o).every(Boolean)),JSON.stringify(exit49));
+    console.log(JSON.stringify({exit49}));
+
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
