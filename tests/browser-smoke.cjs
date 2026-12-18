@@ -158,6 +158,29 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
     assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
     const roads25=await page.evaluate(()=>{let a=reviewRoads25();return {summary:a.summary,actual:roads.length,valid:a.items.every(p=>Number.isFinite(p.min)&&p.min>0&&p.max>=p.min),changes:roadWidthChanges25.length,protected:roadWidthChanges25.every(p=>!profiles24.has(p.id)&&p.after<p.before&&p.before-p.after<=.81),unique:new Set(a.items.map(p=>p.id)).size}});console.log(JSON.stringify({roads25}));assert.equal(roads25.summary.roads,roads25.actual);assert(roads25.valid&&roads25.protected&&roads25.summary.photoRoads>0&&roads25.summary.apronLength>0);await page.locator('#mapButton').click();await page.evaluate(()=>{refreshRoadReview25();document.getElementById('roadOverlay25').checked=true;fillMap()});await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
+    const integrated27=await page.evaluate(()=>{
+      const a={id:11,kind:'residential',w:4},b={id:12,kind:'residential',w:6},foot={id:13,kind:'footway',w:2};
+      const first=roadSeg(a,[0,0],[20,0],100),parallel=roadSeg(b,[0,4],[20,4],0),walk=roadSeg(foot,[0,1],[20,1],0);
+      const nearest=nearestEquipmentRoad27(10,1,[first,walk]);
+      const ambiguous=nearestEquipmentRoad27(10,2,[first,parallel]);
+      const explicit=nearestEquipmentRoad27(10,2,[first,parallel],12);
+      const missing=nearestEquipmentRoad27(10,2,[first,parallel],99);
+      const far=nearestEquipmentRoad27(10,80,[first,parallel]);
+      const rows=buildEquip26(),ids=new Set(roads.map(r=>String(r.id)));
+      return {nearest:nearest.match?.id,chainage:nearest.match?.chainage,side:nearest.match?.side,
+        ambiguous:!ambiguous.match&&ambiguous.candidates.length===2,explicit:explicit.match?.id,missing:!missing.match,far:!far.match,
+        count:rows.length,linked:rows.filter(p=>p.roadId!=='').length,
+        known:rows.every(p=>p.roadId===''||ids.has(String(p.roadId))),
+        valid:rows.every(p=>typeof p.roadLink==='string'&&typeof p.roadCandidates==='string'&&(p.roadId===''||Number.isFinite(Number(p.roadDistance))&&Number(p.roadDistance)<=25.001))};
+    });
+    console.log(JSON.stringify({integrated27}));
+    assert.equal(integrated27.nearest,'11');assert.equal(integrated27.chainage,110);assert.equal(integrated27.side,-1);
+    assert(integrated27.ambiguous&&integrated27.explicit==='12'&&integrated27.missing&&integrated27.far);
+    assert(integrated27.count>0&&integrated27.linked>0&&integrated27.known&&integrated27.valid);
+    await page.locator('#mapButton').click();
+    await page.evaluate(()=>{refreshRoadReview25();showIntegratedRoad27()});
+    assert((await page.locator('#roadEquipRecord27').textContent()).includes('関連設備全種'));
+    await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
