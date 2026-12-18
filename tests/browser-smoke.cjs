@@ -778,6 +778,27 @@ const server=http.createServer((req,res)=>{
     });
     assert(exit49?.expanded>0&&exit49.entryStable&&exit49.startEndStable&&exit49.checks.every(o=>Object.values(o).every(Boolean)),JSON.stringify(exit49));
     console.log(JSON.stringify({exit49}));
+    const stop50=await page.evaluate(()=>{
+      const q=sevenAccess43.find(r=>r.kind==='exit'),entry=sevenAccess43.find(r=>r.kind==='entry'),old=geom;
+      try{
+        const lengths=[entry,q].map(access=>{
+          geom=[];drawSevenAccess43(access);
+          let paint=0,bad=0;
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='231,229,219')continue;
+            paint++;
+            const h=sevenAccessGround43(x,z);
+            if(h===null||roadContact(x,z,true,true)||Math.abs(y-h-.020)>.001)bad++;
+          }
+          return {paint,bad};
+        });
+        const p=sevenSouthStopPoly50(q);
+        return {sizes:lengths,span:p?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0};
+      }finally{geom=old}
+    });
+    assert(stop50.sizes[0].paint===0&&stop50.sizes[1].paint>15&&stop50.sizes[1].bad===0&&stop50.span>5.3&&stop50.span<5.9,JSON.stringify(stop50));
+    console.log(JSON.stringify({stop50}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');

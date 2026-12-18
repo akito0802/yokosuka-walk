@@ -1127,6 +1127,21 @@ function sevenAccessGround43(x,z){
  }
  return null;
 }
+// Only the segment of the stop bar whose white core is legible in the independent aerial image.
+const SEVEN_SOUTH_STOP50={a:toXZ(35.268597712,139.641393444),b:toXZ(35.268548719,139.641407642),w:.32};
+function sevenSouthStopPoly50(q){
+ if(mode!=='real'||q.kind!=='exit'||!q.side49)return null;
+ const {a,b,w}=SEVEN_SOUTH_STOP50,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),
+  nx=-dz/l*w/2,nz=dx/l*w/2,at=(t,s)=>[a[0]+dx*t+nx*s,a[1]+dz*t+nz*s];
+ // Paint cannot be placed on the carriageway or beyond the modeled asphalt ramp.
+ const n=Math.ceil(l/.22);
+ for(let i=0;i<=n;i++)for(const side of [-1,0,1]){
+  const p=at(i/n,side),[u,v]=sevenAccessLocal43(q,...p);
+  if(u<.4||u>q.len-.4||v< -q.half||v>sevenExitSide49(q,u)[0]||
+   sevenAccessGround43(...p)===null||roadContact(...p,true,true))return null;
+ }
+ return [at(0,-1),at(1,-1),at(1,1),at(0,1)];
+}
 function drawSevenAccess43(q){
  const at=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
  const s=q.seg,edge=p=>(p[0]-s.a[0])*s.nx+(p[1]-s.a[1])*s.nz-s.r.w/2;
@@ -1144,7 +1159,8 @@ function drawSevenAccess43(q){
    roadDrape(p,color,w=>sevenAccessHeight43(q,...w)+.009);
   }
  }
- // Stop line follows in a later step, after checking the surface and the measured paint width.
+ const bar=sevenSouthStopPoly50(q);
+ if(bar)roadDrape(bar,rgb('e7e5db'),p=>sevenAccessHeight43(q,...p)+.020);
 }
 function sevenRailAccessGap43(p){
  return sevenAccess43.some(q=>segmentDist(...q.a,p.a,p.b)<q.half+.45);
