@@ -883,7 +883,7 @@ const server=http.createServer((req,res)=>{
         return {ids:d.map(x=>x.id),paint,bad,gaps};
       }finally{geom=old;}
     });
-    assert(storeDashes54.ids.length>=5&&storeDashes54.paint>42&&storeDashes54.bad===0&&storeDashes54.gaps===storeDashes54.ids.length-1,JSON.stringify(storeDashes54));
+    assert(storeDashes54.ids.length===13&&storeDashes54.paint>70&&storeDashes54.bad===0&&storeDashes54.gaps===storeDashes54.ids.length-1,JSON.stringify(storeDashes54));
     console.log(JSON.stringify({storeDashes54}));
     const fence55=await page.evaluate(()=>{
       const old=geom,runs=sevenRetaining51;
@@ -967,6 +967,24 @@ const server=http.createServer((req,res)=>{
     finally{await page.keyboard.up('KeyW')}
     await page.screenshot({path:'browser-smoke-seven-footway-connection.png'});
     console.log(JSON.stringify({foot58}));
+    const junction60=await page.evaluate(()=>{
+      const points=[[35.269192369,139.640680684],[35.269185621,139.640688944],[35.269178847,139.640680716]].map(p=>toXZ(...p)),
+       saved=geom,p=northAsphalt60;
+      if(!p)return null;
+      const covered=points.every(([x,z])=>{
+        const g=northAsphaltGround60(x,z);
+        return g!==null&&Math.abs(walkGround(x,z)-g)<.001&&!roadContact(x,z,true,true)&&
+           roadJointGround(x,z)===null&&!blocked(x,z,.24);
+      });
+      const [x,z]=toXZ(35.269207,139.640635);
+      try{
+        geom=[];drawNorthAsphalt60();
+        return {covered,outside:northAsphaltGround60(x,z)===null,area:Math.abs(area(p.poly)),
+          n:geom.length,finite:geom.every(Number.isFinite),paintOnKnownVertices:geom[1]>terrain(geom[0],geom[2])+.15};
+      }finally{geom=saved;}
+    });
+    assert(junction60?.covered&&junction60.outside&&junction60.area>10&&junction60.area<25&&junction60.n>30&&junction60.finite&&junction60.paintOnKnownVertices,JSON.stringify(junction60));
+    console.log(JSON.stringify({junction60}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
