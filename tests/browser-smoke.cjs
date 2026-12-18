@@ -990,6 +990,36 @@ const server=http.createServer((req,res)=>{
       retainingGrade63.draw>150&&retainingGrade63.accurate&&retainingGrade63.peak<.75,JSON.stringify(retainingGrade63));
     console.log(JSON.stringify({retainingGrade63}));
 
+    const exitWall71=await page.evaluate(()=>{
+      const saved=geom,q=sevenAccess43.find(v=>v.kind==='exit');
+      if(!q)return null;
+      let len=0,draw=0,bad=0,solid=0,safe=true,above=0;
+      try{
+        for(const s of sevenExitWall71){
+          len+=Math.hypot(s.b.p[0]-s.a.p[0],s.b.p[1]-s.a.p[1]);
+          geom=[];drawSevenExitWall71(s);
+          for(let i=0;i<geom.length;i+=6){
+            const p=geom.slice(i,i+6);
+            draw++;if(!p.every(Number.isFinite)||sevenAccessGround43(p[0],p[2])!==null||
+              roadContact(p[0],p[2],false,true))bad++;
+            if(p[1]>terrain(p[0],p[2])+.17)above++;
+          }
+          for(const t of [.15,.5,.85]){
+            const p=s.at(t,s.w/2),[u]=sevenAccessLocal43(q,...p);
+            if(sevenExitWallHit71(...p,.08)&&blocked(...p,.18))solid++;
+            for(const v of [0,2.4]){
+              const lane=[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
+              safe&&=sevenAccessGround43(...lane)!==null&&!sevenExitWallHit71(...lane,.32)&&!blocked(...lane,.22);
+            }
+          }
+        }
+        return {n:sevenExitWall71.length,len,draw,bad,solid,safe,above};
+      }finally{geom=saved;}
+    });
+    assert(exitWall71?.n===3&&exitWall71.len>2.9&&exitWall71.len<3.3&&exitWall71.draw>55&&exitWall71.bad===0&&
+      exitWall71.solid===9&&exitWall71.safe&&exitWall71.above>12,JSON.stringify(exitWall71));
+    console.log(JSON.stringify({exitWall71}));
+
     const storeEdge52=await page.evaluate(()=>{
       const old=geom,refs=sevenStoreEdge52;
       try{
