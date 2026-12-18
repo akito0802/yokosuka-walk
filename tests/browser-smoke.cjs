@@ -908,7 +908,7 @@ const server=http.createServer((req,res)=>{
     assert(inner56.ids.join(",")==="0,2,3"&&inner56.count>12&&inner56.bad===0,JSON.stringify(inner56));
     console.log(JSON.stringify({inner56}));
     const foot57=await page.evaluate(()=>{
-      const old=geom,q=sevenFoot57,rows=[];
+      const old=geom,q=sevenFoot57.filter(s=>s.i>=4),rows=[];
       try{
         for(const s of q){
           const walk=[.15,.4,.7,.88].map(t=>{
@@ -928,6 +928,32 @@ const server=http.createServer((req,res)=>{
     });
     assert(foot57.rows.length===3&&foot57.rows.every(r=>r.ok)&&foot57.rows[2].h<foot57.rows[0].h-.13&&foot57.rows.some(r=>r.nominal>.10)&&!foot57.atEntries,JSON.stringify(foot57));
     console.log(JSON.stringify({foot57}));
+    const foot58=await page.evaluate(()=>{
+      const q=sevenFoot57;
+      if(q.length!==6)return {count:q.length};
+      const cap=q[0],join=q[2],old=q[3];
+      const n=q.slice(0,3),path=n.every(s=>[.2,.5,.8].every(t=>{
+        const p=foot57Point(s,t,.5),g=sevenFootGround57(...p);
+        return g!==null&&!blocked(...p,.30)&&!roadContact(...p,true,true)&&
+           Math.abs(walkGround(...p)-g)<.001;
+      }));
+      const p=foot57Point(join,.38,.5),last=foot57Point(old,.53,.5),
+       a=foot57Point(join,1,.5),b=foot57Point(old,0,.5),
+       yaw=Math.atan2(last[0]-p[0],-(last[1]-p[1]));
+      return {count:q.length,path,gap:Math.hypot(a[0]-b[0],a[1]-b[1]),
+        heightGap:Math.abs(foot57Height(join,...a)-foot57Height(old,...b)),
+        p,last,yaw,boundaryZ:a[1],clipped:terrainChunks.some(c=>c.footCuts57?.includes(cap))};
+    });
+    assert(foot58.count===6&&foot58.path&&foot58.clipped&&foot58.gap<.02&&foot58.heightGap<.015,JSON.stringify(foot58));
+    await page.evaluate(({p,yaw})=>{
+      Object.assign(player,{x:p[0],z:p[1],yaw,pitch:-.27,third:false,jump:0,vy:0,bridgeId:null,run:false,crouch:false});
+      cameraGround21=null;
+    },foot58);
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(({boundaryZ})=>player.z>boundaryZ+.16&&sevenFootGround57(player.x,player.z)!==null,foot58,{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
+    await page.screenshot({path:'browser-smoke-seven-footway-connection.png'});
+    console.log(JSON.stringify({foot58}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
