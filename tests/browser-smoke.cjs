@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.40/);
+    assert.match(await page.title(),/v0\.5\.41/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -510,6 +510,48 @@ const server=http.createServer((req,res)=>{
     try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,opp40,{timeout:10000})}
     finally{await page.keyboard.up('KeyW')}
     await page.screenshot({path:'browser-smoke-seven-opposite40.png'});
+    const walk41=await page.evaluate(()=>{
+      const segs=roadChunks.flatMap(c=>c.segments).filter(s=>s.r.sevenWalk41),old=geom;
+      const roadBase=roads.find(r=>+r.id===324180785);
+      let picked;
+      for(const s of segs){
+        const side=s.r.w/2+sideWidth(s.r,1)*.56;
+        for(const t of [.25,.42,.58,.71]){
+         let clear=true;for(let i=0;i<=6;i++){
+          const p=roadPoint(s,t+i*.25/s.l,side);const r=roadContact(p[0],p[2],false,true);
+          if(r?.surface!=='sidewalk'||r.road.id!==s.r.id||blocked(p[0],p[2],.32)){clear=false;break}
+         }
+         if(clear){picked={s,t,side};break}
+        }
+        if(picked)break;
+      }
+      if(!picked)return null;
+      const {s,t,side}=picked,p=roadPoint(s,t,side),v=roadPoint(s,t,0);
+      function stats(detail){geom=[];sevenWalkFinish41(s,0,1,detail);const cols=new Set();for(let i=0;i<geom.length;i+=6)cols.add(geom.slice(i+3,i+6).map(n=>Math.round(n*255)).join(','));return {n:geom.length,curb:cols.has('168,165,152'),joints:cols.has('141,136,122'),finite:geom.every(Number.isFinite)}}
+      try{return {count:segs.length,lo:stats(0),hi:stats(1),vehicle:roadContact(v[0],v[2],true,true)?.road.id,sideRoad:roadContact(p[0],p[2])?.surface,insideCar:!!roadContact(p[0],p[2],true,true),sameWidth:segs.every(v=>v.r.w===roadBase.w),pos:[p[0],p[2]],yaw:Math.atan2(s.ux,-s.uz)}}
+      finally{geom=old}
+    });
+    assert(walk41&&walk41.sameWidth&&walk41.vehicle===324180785&&walk41.sideRoad==='sidewalk'&&!walk41.insideCar,JSON.stringify(walk41));
+    assert(walk41.lo.finite&&walk41.hi.finite&&walk41.lo.curb&&!walk41.lo.joints&&walk41.hi.joints,JSON.stringify(walk41));
+    await page.evaluate(({pos,yaw})=>{Object.assign(player,{x:pos[0],z:pos[1],yaw,pitch:-.24,third:false,jump:0,vy:0,bridgeId:null});cameraGround21=null},walk41);
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.60&&roadContact(player.x,player.z)?.surface==='sidewalk',walk41.pos,{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
+    await page.screenshot({path:'browser-smoke-seven-sidewalk41.png'});
+    const south41=await page.evaluate(()=>{
+      const old=geom,roads=roadChunks.flatMap(c=>c.segments);
+      try{
+        return [SEVEN_FRONT_ROAD38,SEVEN_OPPOSITE39].map(id=>{
+          const segments=roads.filter(s=>+s.r.id===id&&Math.max(s.a[1],s.b[1])>SEVEN_FRONT_ANCHOR38[1]+60);
+          let count=0,paint=false,finite=true;
+          for(const s of segments){geom=[];sevenSouthRoad41(s,1);count+=geom.length;
+            for(let i=0;i<geom.length;i+=6){const p=geom.slice(i,i+6);if(p.slice(3).map(n=>Math.round(n*255)).join(',')==='216,216,207')paint=true;if(!p.every(Number.isFinite))finite=false}
+          }
+          return {id,count,paint,finite};
+        });
+      }finally{geom=old}
+    });
+    assert(south41.every(v=>v.count>0&&v.paint&&v.finite),JSON.stringify(south41));
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
