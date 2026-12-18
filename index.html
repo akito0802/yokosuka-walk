@@ -888,7 +888,12 @@ const SEVEN_OUTER46_REF=[
  [35.2686973,139.6411050,.24],[35.2686635,139.6411243,.20],
  [35.2686297,139.6411409,.22],[35.2685959,139.6411547,.26],
  [35.2685621,139.6411658,.27],[35.2685284,139.6411769,.27],
- [35.2684946,139.6411852,.30],[35.2684608,139.6411963,.32]
+ [35.2684946,139.6411852,.30],[35.2684608,139.6411963,.32],
+ // Southern continuation independently visible in 09MD7521, not a guessed extension.
+ [35.268449512,139.641199039,.31],[35.268431492,139.641204578,.29],
+ [35.268413472,139.641210116,.28],[35.268395452,139.641215654,.29],
+ [35.268377432,139.641221192,.30],[35.268359414,139.641227555,.30],
+ [35.268350403,139.641229500,.29],[35.268330129,139.641235043,.29]
 ].map(([lat,lon,w])=>({p:toXZ(lat,lon),w}));
 let sevenOuter46=[];
 function sevenOuterAnchor46(p){
@@ -1230,22 +1235,33 @@ const NORTH_ASPHALT60=[
  [35.269193700,139.640667491],[35.269205007,139.640692195],
  [35.269183867,139.640719724],[35.269166258,139.640699981],[35.269169372,139.640674144]
 ].map(p=>toXZ(...p));
-let northAsphalt60=null;
+const NORTH_EAST_ASPHALT61=[
+ [35.269206161,139.640851020],[35.269203934,139.640867513],
+ [35.269190395,139.640856553],[35.269190369,139.640840066]
+].map(p=>toXZ(...p));
+let northAsphalt60=null,northEastAsphalt61=null;
 function prepareNorthAsphalt60(){
- northAsphalt60=null;
+ northAsphalt60=null;northEastAsphalt61=null;
  if(mode!=='real'||!roads.some(r=>+r.id===72240549)||!roads.some(r=>+r.id===SEVEN_FRONT_ROAD38))return;
  const poly=NORTH_ASPHALT60,mid=poly[0].map((_,j)=>poly.reduce((s,p)=>s+p[j],0)/poly.length);
  if(poly.some(p=>urbanBuildingDist23(...p,1)<.4||urbanCoverKind23(...p)==='green'))return;
  northAsphalt60={poly,bounds:waterBounds(poly),mid};
  (roadGroup(mid).paint24??=[]).push(()=>drawNorthAsphalt60());
+ const east=NORTH_EAST_ASPHALT61,m=east[0].map((_,i)=>east.reduce((v,p)=>v+p[i],0)/east.length);
+ if(!roadContact(...m,false,true)&&roadJointGround(...m)===null&&east.every(p=>
+   urbanBuildingDist23(...p,1)>.35&&urbanCoverKind23(...p)!=='green')){
+  northEastAsphalt61={poly:east,bounds:waterBounds(east),mid:m};
+  (roadGroup(m).paint24??=[]).push(()=>drawNorthAsphalt60(northEastAsphalt61));
+ }
 }
 function northAsphaltGround60(x,z){
- const p=northAsphalt60;
- return p&&x>=p.bounds[0]&&x<=p.bounds[1]&&z>=p.bounds[2]&&z<=p.bounds[3]&&inside(x,z,p.poly)?
-  terrain(x,z)+.154:null;
+ for(const p of [northAsphalt60,northEastAsphalt61]){
+  if(p&&x>=p.bounds[0]&&x<=p.bounds[1]&&z>=p.bounds[2]&&z<=p.bounds[3]&&inside(x,z,p.poly))return terrain(x,z)+.154;
+ }
+ return null;
 }
-function drawNorthAsphalt60(){
- if(northAsphalt60)roadDrape(northAsphalt60.poly,rgb('686965'),p=>terrain(...p)+.154);
+function drawNorthAsphalt60(p=northAsphalt60){
+ if(p)roadDrape(p.poly,rgb('686965'),v=>terrain(...v)+.154);
 }
 function sevenDetails40(seg,detail){
  if(mode!=='real'||seg.r.bridge||![SEVEN_FRONT_ROAD38,SEVEN_OPPOSITE39].includes(+seg.r.id)||!roadLaneLayout(seg.r).oneway)return;

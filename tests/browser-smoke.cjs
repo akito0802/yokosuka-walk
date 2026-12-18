@@ -707,7 +707,7 @@ const server=http.createServer((req,res)=>{
     const outside46=await page.evaluate(()=>{
       const old=geom;let drawn=0,bad=0,ground=0,oldRoad=0,newEdge=0,forbidden=0;
       try{
-        for(const q of sevenOuter46){
+        for(const q of sevenOuter46.filter(v=>v.key<=7)){
           geom=[];drawSevenOuter46(q);
           for(let i=0;i<geom.length;i+=6){
             const [x,y,z,r,g,b]=geom.slice(i,i+6);
@@ -728,7 +728,7 @@ const server=http.createServer((req,res)=>{
             if(sevenOuterGround46(...outside)!==null)forbidden++;
           }
         }
-        return {pieces:sevenOuter46.length,drawn,bad,ground,oldRoad,newEdge,forbidden};
+        return {pieces:sevenOuter46.filter(v=>v.key<=7).length,drawn,bad,ground,oldRoad,newEdge,forbidden};
       }finally{geom=old;}
     });
     assert(outside46.pieces===7&&outside46.drawn>80&&outside46.bad===0&&outside46.oldRoad>=25&&outside46.ground===28&&outside46.newEdge>=20&&outside46.forbidden===0,JSON.stringify(outside46));
@@ -985,6 +985,51 @@ const server=http.createServer((req,res)=>{
     });
     assert(junction60?.covered&&junction60.outside&&junction60.area>10&&junction60.area<25&&junction60.n>30&&junction60.finite&&junction60.paintOnKnownVertices,JSON.stringify(junction60));
     console.log(JSON.stringify({junction60}));
+    const ground61=await page.evaluate(()=>{
+      const old=geom,extension=sevenOuter46.filter(q=>q.key>7),p=northEastAsphalt61;
+      try{
+        let n=0,gap=0,bad=0,paint=0,m=0;
+        for(const q of extension){
+          m+=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+          geom=[];drawSevenOuter46(q);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(255*c)).join(',')==='230,229,220'){
+              paint++;if(!Number.isFinite(y)||Math.abs(y-terrain(x,z)-.181)>.001)bad++;
+            }
+          }
+          for(const t of [.20,.40,.60,.80]){
+            const at=(a,b)=>a.map((v,j)=>v+(b[j]-v)*t),p=at(q.a.p,q.b.p),edge=at(q.a.out,q.b.out);
+            const outside=p.map((v,j)=>v+(edge[j]-v)*3);
+            n++;if(sevenOuterGround46(...p)===null||sevenOuterGround46(...outside)!==null)gap++;
+          }
+        }
+        const east=p?.mid,existing=east&&!!(roadContact(...east,false,true)||roadJointGround(...east)!==null),
+          low=east&&northAsphaltGround60(...east);
+        geom=[];if(p)drawNorthAsphalt60(p);
+        const patch=!!(p&&!existing&&low!==null&&!blocked(...east,.28)&&Math.abs(walkGround(...east)-low)<.001&&geom.length>20&&
+          northAsphaltGround60(...toXZ(35.269217,139.640886))===null);
+        return {pieces:extension.length,m,n,gap,bad,paint,patch,area:p?Math.abs(area(p.poly)):0};
+      }finally{geom=old;}
+    });
+    assert(ground61.pieces>=7&&ground61.m>13.5&&ground61.m<17&&ground61.n>=28&&ground61.gap===0&&ground61.bad===0&&ground61.paint>60&&
+      ground61.patch&&ground61.area>1.5&&ground61.area<4,JSON.stringify(ground61));
+    console.log(JSON.stringify({ground61}));
+    const apron61=await page.evaluate(()=>{
+      const values=[
+        [35.268599747,139.641433627,47.170],[35.268599799,139.641466601,47.265],[35.268599834,139.641488584,47.450],
+        [35.268586226,139.641433658,47.025],[35.268586278,139.641466633,47.290],[35.268586313,139.641488615,47.440],
+        [35.268577211,139.641433680,47.030],[35.268577264,139.641466653,47.230],[35.268577299,139.641488636,47.390]
+      ];
+      let matched=0,err=0;
+      for(const [lat,lon,h] of values){
+        const p=toXZ(lat,lon),g=sevenAccessGround43(...p);
+        if(g!==null&&Math.abs(walkGround(...p)-g)<.001&&!blocked(...p,.22)){matched++;err=Math.max(err,Math.abs(h-g));}
+      }
+      return {matched,err};
+    });
+    assert(apron61.matched===9&&apron61.err<.075,JSON.stringify(apron61));
+    console.log(JSON.stringify({apron61}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
