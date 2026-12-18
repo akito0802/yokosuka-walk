@@ -410,7 +410,7 @@ const server=http.createServer((req,res)=>{
       const rail=roadDividerPieces.filter(p=>p.source==='ikegami7-photo-wbeam');
       if(!p||!seg||!rail.length)return null;
       const old=geom,mid=roadPoint(seg,.5,0),snap=JSON.stringify([p.points,p.w,rail.map(r=>r.points)]),contact=roadContact(mid[0],mid[2])?.road.id;
-      function render(fn){geom=[];fn();const colors=new Set();for(let i=0;i<geom.length;i+=6)colors.add(geom.slice(i+3,i+6).map(x=>Math.round(x*255)).join(','));return {n:geom.length,finite:geom.every(Number.isFinite),edge:colors.has('146,145,138')&&colors.has('94,96,91'),brown:colors.has('70,59,52')&&colors.has('118,105,95'),fold:colors.has('136,121,107')};}
+      function render(fn){geom=[];fn();const colors=new Set();for(let i=0;i<geom.length;i+=6)colors.add(geom.slice(i+3,i+6).map(x=>Math.round(x*255)).join(','));return {n:geom.length,finite:geom.every(Number.isFinite),edge:colors.has('146,145,138')&&colors.has('94,96,91'),brown:colors.has('69,53,44')&&colors.has('130,104,89'),fold:colors.has('71,57,50')};}
       try{
         const path0=render(()=>roadDetail(seg,0)),path1=render(()=>roadDetail(seg,1)),rail0=render(()=>drawRoadDivider(rail[0],0)),rail1=render(()=>drawRoadDivider(rail[0],1));
         return {path0,path1,rail0,rail1,railCount:rail.length,contact,still:roadContact(mid[0],mid[2])?.road.id,positions:snap===JSON.stringify([p.points,p.w,rail.map(r=>r.points)])};
