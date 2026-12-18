@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.20\.6/);
+    assert.match(await page.title(),/v0\.5\.21/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -110,6 +110,10 @@ const server=http.createServer((req,res)=>{
     assert.equal(Object.values(checked26.groups).reduce((a,b)=>a+b,0),checked26.review);
     console.log(JSON.stringify({reviewed26:checked26.removed.length,groups:checked26.groups}));
     await page.locator('#mapButton').click();assert((await page.locator('#precisionInfo').textContent()).includes('建物重複検査'));assert(await page.locator('#buildingOverlapExport').isVisible());await page.locator('#closeMap').click();
+    const contact21=await page.evaluate(()=>{let a=runContactAudit21(),b=buildings[0],p=foundationProfile21(b.poly),e=edgeSamples21([-7,-6],[8,9],5,0),csv=contactCsv21(a);return {summary:a.summary,issues:a.issues.length,buildingCount:buildings.length,roadCount:roads.length,delta:p.delta,finite:Number.isFinite(p.high),edgeCount:e.length,csv:csv.slice(0,150),source:a.source};});
+    assert.equal(contact21.summary.buildings,contact21.buildingCount);assert.equal(contact21.summary.roads,contact21.roadCount);assert(contact21.finite&&contact21.delta>=-1e-6&&contact21.edgeCount>=4&&contact21.csv.includes('緯度'));
+    console.log(JSON.stringify({contact21}));
+    await page.locator('#mapButton').click();await page.evaluate(()=>{document.getElementById('contactOverlay21').checked=true;refreshContact21();fillMap()});await page.screenshot({path:'browser-smoke-contact21.png'});await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
