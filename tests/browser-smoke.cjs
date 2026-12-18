@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.31/);
+    assert.match(await page.title(),/v0\.5\.32/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -301,6 +301,34 @@ const server=http.createServer((req,res)=>{
     });
     assert(school30.roads>0&&school30.counts[0]>0&&school30.counts[1]>school30.counts[0]&&school30.low&&school30.edges&&school30.clear);
     await page.screenshot({path:'browser-smoke-school-road30.png'});
+    await page.locator('#menu').click();
+    if(!await page.locator('#route24').isVisible())await page.locator('#roadScenes24 summary').click();
+    await page.locator('#route24').selectOption('2');
+    await page.locator('#visit24').click();
+    await page.waitForFunction(()=>Math.hypot(player.x-39,player.z-59)<8&&!renderFailed);
+    const rail32=await page.evaluate(()=>{
+      const rails=surveyRails24.filter(p=>schoolCurveRail32(p)&&Math.hypot(player.x-(p.a[0]+p.b[0])/2,player.z-(p.a[1]+p.b[1])/2)<50);
+      if(!rails.length)return null;
+      const old=geom;
+      try{
+        const parts=rails.map(p=>{
+          const pieces=[];
+          for(let [detail,rail] of [[0,p],[1,p],[1,{...p,schoolCurve32:false}]]){
+            geom=[];railMesh24(rail,detail);
+            const colors=new Set();
+            for(let j=0;j<geom.length;j+=6)colors.add(geom.slice(j+3,j+6).map(n=>Math.round(n*255)).join(','));
+            pieces.push({len:geom.length,finite:geom.every(Number.isFinite),lips:['156,165,163','238,241,233','192,200,196'].every(c=>colors.has(c))});
+          }
+          return [pieces[0].finite&&pieces[1].finite,!pieces[0].lips&&pieces[1].lips&&!pieces[2].lips,pieces[1].len===pieces[2].len+18*6];
+        });
+        return {sides:[...new Set(surveyRails24.filter(schoolCurveRail32).map(r=>r.sign))],parts,clear:!blocked(player.x,player.z),before:[player.x,player.z]};
+      }finally{geom=old;}
+    });
+    assert(rail32&&rail32.sides.length===2&&rail32.clear&&rail32.parts.every(row=>row.every(Boolean)),rail32);
+    await page.screenshot({path:'browser-smoke-school-curve32.png'});
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.2,rail32.before);
+    await page.keyboard.up('KeyW');
 
 
     assert.deepEqual(errors,[]);
