@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.42/);
+    assert.match(await page.title(),/v0\.5\.43/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -602,6 +602,45 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(pos=>{Object.assign(player,pos,{third:false,pitch:-.11,jump:0,vy:0,bridgeId:null});cameraGround21=null},north42.shot);
     await page.waitForFunction(()=>roadChunks.some(c=>Math.hypot(c.x-player.x,c.z-player.z)<96&&c.mesh?.count>0)&&!renderFailed,{},{timeout:20000});
     await page.screenshot({path:'browser-smoke-seven-north42.png'});
+    const retrofit43=await page.evaluate(()=>{
+      const old=geom;
+      try{
+        const stats=Array.from(SEVEN_ZEBRA43.ways,id=>{
+          let n=0,bounds=true,space=true;
+          for(const s of roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===id)){
+            const shapes=sevenZebra43(s,false);
+            n+=shapes.length;
+            for(const p of shapes.flat()){
+              const dx=p[0]-s.a[0],dz=p[1]-s.a[1],o=dx*s.nx+dz*s.nz;
+              if(!p.every(Number.isFinite)||Math.abs(o)>s.r.w/2+.001)bounds=false;
+            }
+            if(shapes.length){
+              geom=[];sevenZebra43(s,true);
+              if(!geom.length||!geom.every(Number.isFinite))space=false;
+            }
+          }
+          return {id,n,bounds,space};
+        });
+        const rails=roadDividerPieces.filter(p=>p.source==='ikegami7-photo-wbeam'),terminal=rails.filter(p=>p.terminal43).length;
+        geom=[];for(const p of rails)sevenRail43(p,true);
+        const hi={n:geom.length,finite:geom.every(Number.isFinite)};
+        geom=[];for(const p of rails)sevenRail43(p,false);
+        const lo={n:geom.length,finite:geom.every(Number.isFinite)};
+        const paths=sevenAccess43.map(q=>{
+          const sample=[.2,.4,.65,.83].map(t=>{const x=q.a[0]+(q.b[0]-q.a[0])*t,z=q.a[1]+(q.b[1]-q.a[1])*t;
+            const y=sevenAccessGround43(x,z);return {x,z,y,on:y!==null&&Math.abs(y-walkGround(x,z))<.001,clear:!blocked(x,z,.28)};
+          });
+          return {kind:q.kind,start:q.a,end:q.b,sample,curb:sevenAccessCurb43(...q.a,q.seg.r),railGap:!rails.some(p=>segmentDist(...q.a,p.a,p.b)<q.half+.43)};
+        });
+        return {stats,railParts:rails.length,terminal,hi,lo,paths};
+      }finally{geom=old}
+    });
+    assert(retrofit43.stats.every(s=>s.n>=3&&s.bounds&&s.space),JSON.stringify(retrofit43));
+    assert(retrofit43.railParts>=17&&retrofit43.railParts<27&&retrofit43.terminal>0&&retrofit43.hi.finite&&retrofit43.lo.finite&&retrofit43.hi.n>retrofit43.lo.n&&retrofit43.lo.n>0,JSON.stringify(retrofit43));
+    assert.deepEqual(retrofit43.paths.map(p=>p.kind),['entry','exit']);
+    assert(retrofit43.paths.every(p=>p.railGap&&p.curb<.05&&p.sample.every(v=>Number.isFinite(v.y)&&v.on&&v.clear)),JSON.stringify(retrofit43));
+    assert(Math.hypot(...retrofit43.paths[0].start.map((v,i)=>v-retrofit43.paths[1].start[i]))>25);
+    console.log(JSON.stringify({retrofit43}));
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
