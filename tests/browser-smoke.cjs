@@ -747,7 +747,7 @@ const server=http.createServer((req,res)=>{
           const [x,y,z,r,g,b]=geom.slice(i,i+6);
           if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='227,226,215')continue;
           count++;
-          if(!Number.isFinite(y)||Math.abs(y-terrain(x,z)-.057)>.001)bad++;
+          if(!Number.isFinite(y)||Math.abs(y-(sevenRetainingGround51(x,z)??terrain(x,z)+.043)-.014)>.001)bad++;
         }
         return {count,bad};
       });
@@ -816,6 +816,42 @@ const server=http.createServer((req,res)=>{
       return {tests,entries:sevenAccess43.every(q=>!sevenRetainingHit51(...q.a,.3))};
     });
     assert(retaining51?.tests.length>=3&&retaining51.entries&&retaining51.tests.every(t=>Object.values(t).every(Boolean)),JSON.stringify(retaining51));
+
+    const retainingGrade63=await page.evaluate(()=>{
+      const old=geom;
+      let n=0,maxError=0,coupled=true,ends=true,draw=0,accurate=true,peak=0;
+      const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43);
+      try{
+        for(const q of sevenRetaining51){
+          const at=(t,d)=>q.a.off(d).map((v,j)=>v+(q.b.off(d)[j]-v)*t);
+          for(const t of [.36,.50,.64]){
+            const p=at(t,1.5),h=sevenRetainingGround51(...p),want=q.a.grade[1]+(q.b.grade[1]-q.a.grade[1])*t;
+            if(h!==null){
+              n++;maxError=Math.max(maxError,Math.abs(h-want));
+              coupled&&=inside(...p,lot.points)&&Math.abs(walkGround(...p)-h)<.001&&
+                Math.abs(carGround({lot:{id:'OSM-way:'+SEVEN_PARKING43}},...p)-h)<.001;
+            }
+            const left=at(t,-.15),end=at(t,2.4),outside=at(t,2.42);
+            ends&&=sevenRetainingGround51(...left)===null&&Math.abs(sevenRetainingHeight51(q,...end)-terrain(...end)-.046)<.015&&
+              sevenRetainingGround51(...outside)===null;
+            for(let d=.6;d<=2.3;d+=.1){
+              const a=at(t,d),b=at(t,d+.1);
+              peak=Math.max(peak,Math.abs(sevenRetainingHeight51(q,...a)-sevenRetainingHeight51(q,...b))/.1);
+            }
+          }
+          geom=[];drawSevenRetaining51(q,false);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='115,115,110')continue;
+            draw++;accurate&&=Math.abs(y-sevenRetainingHeight51(q,x,z)-.006)<.001;
+          }
+        }
+        return {n,maxError,coupled,ends,draw,accurate,peak};
+      }finally{geom=old;}
+    });
+    assert(retainingGrade63.n===12&&retainingGrade63.maxError<.11&&retainingGrade63.coupled&&retainingGrade63.ends&&
+      retainingGrade63.draw>150&&retainingGrade63.accurate&&retainingGrade63.peak<.75,JSON.stringify(retainingGrade63));
+    console.log(JSON.stringify({retainingGrade63}));
 
     const storeEdge52=await page.evaluate(()=>{
       const old=geom,refs=sevenStoreEdge52;
@@ -986,7 +1022,7 @@ const server=http.createServer((req,res)=>{
     assert(junction60?.covered&&junction60.outside&&junction60.area>10&&junction60.area<25&&junction60.n>30&&junction60.finite&&junction60.paintOnKnownVertices,JSON.stringify(junction60));
     console.log(JSON.stringify({junction60}));
     const ground61=await page.evaluate(()=>{
-      const old=geom,extension=sevenOuter46.filter(q=>q.key>7),p=northEastAsphalt61;
+      const old=geom,extension=sevenOuter46.filter(q=>q.key>7&&q.key<=15),p=northEastAsphalt61;
       try{
         let n=0,gap=0,bad=0,paint=0,m=0;
         for(const q of extension){
@@ -1015,6 +1051,36 @@ const server=http.createServer((req,res)=>{
     assert(ground61.pieces>=7&&ground61.m>13.5&&ground61.m<17&&ground61.n>=28&&ground61.gap===0&&ground61.bad===0&&ground61.paint>60&&
       ground61.patch&&ground61.area>1.5&&ground61.area<4,JSON.stringify(ground61));
     console.log(JSON.stringify({ground61}));
+    const edge63=await page.evaluate(()=>{
+      const saved=geom,extension=sevenOuter46.filter(q=>q.key>15);
+      let length=0,bad=0,samples=0,ink=0,checks=0,seam=0;
+      try{
+        const last=sevenOuter46.find(q=>q.key===15);
+        if(last&&extension.length)seam=Math.hypot(last.b.p[0]-extension[0].a.p[0],last.b.p[1]-extension[0].a.p[1]);
+        for(const q of extension){
+          length+=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+          for(const t of [.10,.35,.65,.90]){
+            const at=(p,r)=>p.map((v,j)=>v+(r[j]-v)*t);
+            const center=at(q.a.p,q.b.p),outer=at(q.a.out,q.b.out);
+            const outside=center.map((v,j)=>v+4*(outer[j]-v));
+            const road=roadContact(...center,true,true),y=sevenOuterGround46(...center);
+            samples++;
+            if(y===null||sevenOuterGround46(...outside)!==null||blocked(...center,.18)
+              ||Math.abs(walkGround(...center)-(road?.y??y))>.015)bad++;
+          }
+          geom=[];drawSevenOuter46(q);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(255*c)).join(',')!=='230,229,220')continue;
+            ink++;if(Math.abs(y-terrain(x,z)-.181)<.001)checks++;
+          }
+        }
+        return {n:extension.length,length,bad,samples,ink,checks,seam};
+      }finally{geom=saved;}
+    });
+    assert(edge63.n===10&&edge63.length>16&&edge63.length<18&&edge63.bad===0&&edge63.samples===40&&
+      edge63.ink>65&&edge63.checks===edge63.ink&&edge63.seam<.001,JSON.stringify(edge63));
+    console.log(JSON.stringify({edge63}));
     const apron61=await page.evaluate(()=>{
       const values=[
         [35.268599747,139.641433627,47.170],[35.268599799,139.641466601,47.265],[35.268599834,139.641488584,47.450],

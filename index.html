@@ -893,9 +893,15 @@ const SEVEN_OUTER46_REF=[
  [35.268449512,139.641199039,.31],[35.268431492,139.641204578,.29],
  [35.268413472,139.641210116,.28],[35.268395452,139.641215654,.29],
  [35.268377432,139.641221192,.30],[35.268359414,139.641227555,.30],
- [35.268350403,139.641229500,.29],[35.268330129,139.641235043,.29]
+ [35.268350403,139.641229500,.29],[35.268330129,139.641235043,.29],
+ // Subsequent independently readable stretch, through the same way's vertex only.
+ [35.268307602,139.641240592,.27],[35.268294090,139.641246120,.28],
+ [35.268280572,139.641248899,.28],[35.268267055,139.641251679,.27],
+ [35.268253543,139.641257207,.28],[35.268240026,139.641259987,.28],
+ [35.268226513,139.641265514,.27],[35.268212996,139.641268294,.28],
+ [35.268199483,139.641273821,.26],[35.268181459,139.641276612,.27]
 ].map(([lat,lon,w])=>({p:toXZ(lat,lon),w}));
-let sevenOuter46=[];
+let sevenOuter46=[],sevenOuterBounds63=null;
 function sevenOuterAnchor46(p){
  let best=null;
  for(const s of roadIndex.get(roadKey(...p))||[]){
@@ -909,7 +915,7 @@ function sevenOuterAnchor46(p){
  return best;
 }
 function prepareSevenOuter46(){
- sevenOuter46=[];
+ sevenOuter46=[];sevenOuterBounds63=null;
  if(mode!=='real')return;
  const ref=SEVEN_OUTER46_REF;
  const joins=ref.map(({p,w},i)=>{
@@ -933,14 +939,30 @@ function prepareSevenOuter46(){
   const surf=[a.road,b.road,b.out,a.out],ink=[a.inn,b.inn,b.out,a.out];
   if(Math.abs(area(surf))<.07||Math.abs(area(ink))<.03)continue;
   const mid=a.p.map((v,k)=>(v+b.p[k])/2);
+  if(i>15){
+   // Do not bridge a walkway, a building edge, or a different vehicle surface.
+   let valid=true;
+   for(const t of [.1,.35,.65,.9]){
+    const at=(p,q)=>p.map((v,j)=>v+(q[j]-v)*t);
+    const center=at(a.p,b.p),insideRoad=at(a.road,b.road),contact=roadContact(...insideRoad,true,true);
+    if((+contact?.road.id!==SEVEN_OPPOSITE39&&storeEdgeJoin59(insideRoad,SEVEN_OPPOSITE39)===null)||
+      urbanBuildingDist23(...center,.8)<.50||sevenAccessGround43(...center)!==null||
+      [center,at(a.out,b.out)].some(p=>roadContact(...p,false,true)?.surface==='sidewalk')){
+     valid=false;break;
+    }
+   }
+   if(!valid)continue;
+  }
   const section={key:i,surf,ink,a,b,mid};
   sevenOuter46.push(section);
   (roadGroup(mid).paint24??=[]).push(()=>drawSevenOuter46(section));
  }
+ if(sevenOuter46.length)sevenOuterBounds63=waterBounds(sevenOuter46.flatMap(q=>q.surf));
 }
 function sevenOuterGround46(x,z){
  // Kept out of vehicle routing and the underlying OSM lane model.
- if(mode!=='real'||!sevenOuter46.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>62)return null;
+ const b=sevenOuterBounds63;
+ if(mode!=='real'||!b||x<b[0]||x>b[1]||z<b[2]||z>b[3])return null;
  for(const q of sevenOuter46)if(Math.hypot(x-q.mid[0],z-q.mid[1])<5&&inside(x,z,q.surf))return terrain(x,z)+.154;
  return null;
 }
@@ -954,6 +976,10 @@ const SEVEN_RETAIN51=[
  [35.268745559,139.641351506,48.95],[35.268723032,139.641357055,48.87],
  [35.268700516,139.641369529,48.78]
 ].map(([lat,lon,h])=>({p:toXZ(lat,lon),h}));
+// Independent ground-return medians inside the existing shoulder, 2021 09MD7521.
+const SEVEN_RETAIN_GRADE63=[
+ [49.06,49.115],[null,49.040],[48.945,49.010],[48.870,48.870],[48.775,48.830]
+];
 let sevenRetaining51=[];
 function prepareSevenRetaining51(){
  sevenRetaining51=[];
@@ -970,7 +996,7 @@ function prepareSevenRetaining51(){
   // Retain the lot height and meet current terrain at the exposed face without floating.
   const under=terrain(...row.p)-.035;
   if(row.h-under<.28||row.h-under>1.30||urbanBuildingDist23(...off(limit),4)<.35)return null;
-  return {...row,nx,nz,off,under};
+  return {...row,nx,nz,off,under,i,grade:SEVEN_RETAIN_GRADE63[i]};
  });
  for(let i=1;i<cuts.length;i++){
   const a=cuts[i-1],b=cuts[i];
@@ -995,7 +1021,26 @@ function sevenRetainingHeight51(q,x,z){
   px=a.p[0]+dx*t,pz=a.p[1]+dz*t,nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t,
   d=(x-px)*nx+(z-pz)*nz,fit=clamp((d-.74)/(limit-.74),0,1),f=fit*fit*(3-2*fit),
   h=a.h+(b.h-a.h)*t,ground=terrain(x,z)+.046;
- return h+(ground-h)*f;
+ const old=h+(ground-h)*f;
+ if(d<=.12||d>=limit)return old;
+ const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+ // Do not raise an unverified edge, the wall, or the unmodified adjacent lot.
+ const along=smooth((a.i===0?t:a.i===SEVEN_RETAIN51.length-2?1-t:1)/.34);
+ const at=j=>{
+  const shift=v=>{
+   if(v.grade[j]===null)return 0;
+   const cross=j===0?.5:1.5,local=smooth((cross-.74)/(limit-.74)),
+    before=v.h+(terrain(...v.off(cross))+.046-v.h)*local;
+   return clamp(v.grade[j]-before,-.12,.24);
+  };
+  const h0=shift(a),h1=shift(b);
+  return h0+(h1-h0)*t;
+ };
+ const left=at(0),right=at(1);
+ const dh=d<.5?left*smooth((d-.12)/.38):
+  d<=1.5?left+(right-left)*smooth(d-.5):
+  right*(1-smooth((d-1.5)/(limit-1.5)));
+ return Math.max(ground,old+along*dh);
 }
 function sevenRetainingGround51(x,z){
  if(!sevenRetaining51.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>45)return null;
@@ -1029,7 +1074,12 @@ function drawSevenRetaining51(q,detail=false){
  quad(v(a.p,a.h-.065),v(b.p,b.h-.065),v(b.p,b.h),v(a.p,a.h),col('aead9e'));
  quad(v(a.p,a.h),v(b.p,b.h),v(b.off(.12),b.h),v(a.off(.12),a.h),col('b4b1a5'));
  // Tie the measured raised shoulder back into the existing lot mesh, never across the public sidewalk.
- roadDrape(q.geo,col('73736e'),p=>sevenRetainingHeight51(q,...p)+.006);
+ const parts=[.12,.30,.50,.75,1,1.25,1.50,1.72,1.94,2.17,q.limit],
+  at=(t,d)=>a.off(d).map((v,j)=>v+(b.off(d)[j]-v)*t);
+ for(let j=0;j<6;j++)for(let i=1;i<parts.length;i++){
+  const l=parts[i-1],r=parts[i],u=j/6,w=(j+1)/6;
+  roadDrape([at(u,l),at(w,l),at(w,r),at(u,r)],col('73736e'),p=>sevenRetainingHeight51(q,...p)+.006);
+ }
  sevenLotFence55(q,detail);
 }
 // Store-side solid white core, independently read from the Kanagawa 25 cm ortho.
@@ -1051,11 +1101,11 @@ function storeEdgeRoad52(p){
  return k?.road.id===SEVEN_FRONT_ROAD38?k:null;
 }
 // A same-road bend can have a visible asphalt joint even where a straight segment has no contact.
-function storeEdgeJoin59(p){
+function storeEdgeJoin59(p,way=SEVEN_FRONT_ROAD38){
  const [x,z]=p;if(nearJunction(x,z))return null;
  const ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const q of roadJointCells.get((ix+i)+','+(iz+j))||[]){
-  if(q.approaches?.length!==2||!q.approaches.every(a=>+a.r.id===SEVEN_FRONT_ROAD38)||
+  if(q.approaches?.length!==2||!q.approaches.every(a=>+a.r.id===way)||
    Math.hypot(x-q.p[0],z-q.p[1])>q.w/2+.02)continue;
   if(q.pieces.some(quad=>inside(x,z,quad)))return terrain(x,z)+.172;
  }
@@ -1731,7 +1781,7 @@ function sevenLotMarkings48(p,poly=cleanPoly(p.points||[])){
   return [[at(0,-1),at(1,-1),at(1,1),at(0,1)]];
  });
 }
-function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(+p.osmId===SEVEN_PARKING43){for(const ink of sevenLotMarkings48(p,poly))roadDrape(ink,rgb('e3e2d7'),v=>terrain(...v)+.057);return}if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
+function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(+p.osmId===SEVEN_PARKING43){for(const ink of sevenLotMarkings48(p,poly))roadDrape(ink,rgb('e3e2d7'),v=>(sevenRetainingGround51(...v)??terrain(...v)+.043)+.014);return}if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
 // No invented parking-space counts or stall positions. Surface pattern is illustrative.
 if(['concrete','paving_stones'].includes(p.surface)){let [x0,x1,z0,z1]=waterBounds(poly);for(let x=Math.ceil(x0/2)*2;x<x1;x+=2)for(let z=Math.ceil(z0/2)*2;z<z1;z+=2){if([ [x,z],[x,z+1.6] ].every(v=>inside(...v,poly)))strip([x,z],[x,z+1.6],.025,rgb('8f9289'),.060)}}}
 // v0.5.19: public parking footprints, inferred stall layout and fictional parked vehicles.
@@ -1742,7 +1792,7 @@ function carHash(x,z){return utilityHash(x,z)}
 function carXZ(v,u,t){let cs=Math.cos(v.yaw),sn=Math.sin(v.yaw);return [v.x+u*cs+t*sn,v.z-u*sn+t*cs]}
 function carFoot(v,pad=0){let w=v.spec.w/2+pad,l=v.spec.l/2+pad;return [[-w,-l],[w,-l],[w,l],[-w,l]].map(q=>carXZ(v,...q))}
 function parkedCarBlocked(x,z,r=.33){for(let v of parkedCarIndex.get(yardKey(x,z))||[])if(polygonDist(x,z,v.foot)<r)return true;return false}
-function carGround(v,x,z){return terrain(x,z)+(v.lot.photo?.085:v.lot.inferred?.025:.043)}
+function carGround(v,x,z){return (v.lot.id==='OSM-way:'+SEVEN_PARKING43?sevenRetainingGround51(x,z):null)??(terrain(x,z)+(v.lot.photo?.085:v.lot.inferred?.025:.043))}
 function carPlacementClear(v){let poly=carFoot(v,.16),lot=v.lot,heights=[];for(let u of [-1,-.5,0,.5,1])for(let t of [-1,-.5,0,.5,1]){let [x,z]=carXZ(v,u*(v.spec.w/2+.16),t*(v.spec.l/2+.16));if(!inside(x,z,lot.poly)||sevenAccessGround43(x,z)!==null||Math.abs(x)>WORLD-4||Math.abs(z)>WORLD-4||roadContact(x,z)||waterHit(x,z)||stairSurface(x,z)!==null||slopeWallBlocked(x,z,.15)||yardBoundaryBlocked(x,z,.15)||vegetationBlocked(x,z,.25)||parkedCarBlocked(x,z,.22))return false;for(let ix=Math.floor((x-.15)/32);ix<=Math.floor((x+.15)/32);ix++)for(let iz=Math.floor((z-.15)/32);iz<=Math.floor((z+.15)/32);iz++)for(let b of geoIndex.get(ix+','+iz)||[])if(b!==lot.shelter&&polygonDist(x,z,b.poly)<.15)return false;for(let p of streetIndex.get(yardKey(x,z))||[])if(Math.hypot(x-p.x,z-p.z)<streetRadius(p)+.18)return false;for(let p of parkingPoleIndex.get(yardKey(x,z))||[])if(Math.hypot(x-p.x,z-p.z)<.45)return false;heights.push(carGround(v,x,z))}return Math.max(...heights)-Math.min(...heights)<.75}
 let parkingPoleIndex=new Map();
 function carModel(v,lod=2){let s=v.spec,w=s.w/2,l=s.l/2,h=s.h,C=rgb,col=C(v.color),dark=C('293235'),glass=C('536e7e'),tyre=C('303338'),base=carGround(v,v.x,v.z),P=(u,t,y)=>{let q=carXZ(v,u,t);return[q[0],base+y,q[1]]},section=(t0,t1,w0,w1,y0,y1,c)=>{let a=P(-w0,t0,y0),b=P(w0,t0,y0),d=P(-w1,t1,y0),e=P(w1,t1,y0),A=P(-w0,t0,y1),B=P(w0,t0,y1),D=P(-w1,t1,y1),E=P(w1,t1,y1);quad(a,b,B,A,shade(c,.75));quad(b,e,E,B,shade(c,.87));quad(e,d,D,E,shade(c,.68));quad(d,a,A,D,shade(c,.93));quad(A,B,E,D,c)},panel=(u,t,y,ww,hh,c,front)=>{let a=P(u-ww/2,t,y),b=P(u+ww/2,t,y);quad(a,b,P(u+ww/2,t,y+hh),P(u-ww/2,t,y+hh),C(c))};
