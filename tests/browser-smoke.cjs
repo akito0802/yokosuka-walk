@@ -21,10 +21,27 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.30/);
+    assert.match(await page.title(),/v0\.5\.31/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
+    const miniMode=page.locator('#miniMode31');
+    assert.equal(await miniMode.getAttribute('aria-pressed'),'false');
+    await miniMode.tap();
+    assert.equal(await miniMode.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#miniModeLabel31').textContent(),'進行方向が上');
+    const miniCheck=await page.evaluate(()=>{
+      const yaw=Math.PI/2;
+      const eastUp=miniProjection31(yaw,true)([100,0]),north=miniProjection31(yaw,false)([100,0]);
+      const off=miniGoalMarker31(eastUp),near=miniGoalMarker31([88,90]);
+      return {eastUp,north,off,near};
+    });
+    assert.deepEqual(miniCheck.eastUp,[80,10]);
+    assert.deepEqual(miniCheck.north,[150,80]);
+    assert(miniCheck.off.out&&miniCheck.off.x===80&&miniCheck.off.y===25);
+    assert.deepEqual(miniCheck.near,{x:88,y:90,out:false});
+    await miniMode.tap();
+    assert.equal(await miniMode.getAttribute('aria-pressed'),'false');
     await page.locator('#run').click();
     assert.equal(await page.locator('#run').getAttribute('aria-pressed'),'true');
     await page.locator('#crouch').click();
@@ -42,6 +59,20 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify(state));
     assert(state.roads>1500&&state.shops>=44&&state.facilities>50&&state.dem===5&&state.precision>8000);
     assert(!state.renderFailed);
+    await miniMode.tap();
+    const mapHeading=await page.evaluate(()=>{
+      const c=document.getElementById('mini'),ctx=c.getContext('2d'),prior={goal,yaw:player.yaw};
+      let pixels;
+      try{
+        player.yaw=Math.PI/2;
+        goal={x:player.x+500,z:player.z,name:'東側のテスト地点'};
+        minimap();
+        pixels=Array.from(ctx.getImageData(80,25,1,1).data);
+      }finally{goal=prior.goal;player.yaw=prior.yaw;minimap()}
+      return pixels;
+    });
+    assert(mapHeading[0]>200&&mapHeading[1]>100&&mapHeading[2]<100&&mapHeading[3]===255,mapHeading);
+    await miniMode.tap();
     await page.locator('#mapButton').click();
     assert(await page.locator('#mapPanel').isVisible());
     assert((await page.locator('#mapSummary').textContent()).includes('実地図'));
