@@ -676,6 +676,36 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(hatch45.ids,[1,2,3,4,5,6,7]);
     assert(hatch45.sampled>=7&&hatch45.valid&&hatch45.draw.hi>30&&hatch45.draw.lo>30&&hatch45.far===0&&!hatch45.regularized,JSON.stringify(hatch45));
     console.log(JSON.stringify({hatch45}));
+    const outside46=await page.evaluate(()=>{
+      const old=geom;let drawn=0,bad=0,ground=0,oldRoad=0,newEdge=0,forbidden=0;
+      try{
+        for(const q of sevenOuter46){
+          geom=[];drawSevenOuter46(q);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if(![x,y,z,r,g,b].every(Number.isFinite))bad++;
+            if([r,g,b].map(c=>Math.round(255*c)).join(',')==='230,229,220'){
+              drawn++;
+              if(Math.abs(y-terrain(x,z)-.181)>.001)bad++;
+            }
+          }
+          for(const t of [.2,.45,.7,.9]){
+            const mix=(a,b)=>a.map((v,i)=>v+(b[i]-v)*t),road=mix(q.a.road,q.b.road),white=mix(q.a.p,q.b.p),edge=mix(q.a.out,q.b.out);
+            const near=roadContact(...road,true,true);
+            if(near?.road.id===675827190&&near.road.w===7)oldRoad++;
+            const h=sevenOuterGround46(...white);
+            if(h!==null)ground++;
+            if(!roadContact(...white,true,true)&&h!==null&&Math.abs(walkGround(...white)-h)<.001)newEdge++;
+            const outside=white.map((v,i)=>v+4*(edge[i]-v));
+            if(sevenOuterGround46(...outside)!==null)forbidden++;
+          }
+        }
+        return {pieces:sevenOuter46.length,drawn,bad,ground,oldRoad,newEdge,forbidden};
+      }finally{geom=old;}
+    });
+    assert(outside46.pieces===7&&outside46.drawn>80&&outside46.bad===0&&outside46.oldRoad>=25&&outside46.ground===28&&outside46.newEdge>=20&&outside46.forbidden===0,JSON.stringify(outside46));
+    console.log(JSON.stringify({outside46}));
+
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
