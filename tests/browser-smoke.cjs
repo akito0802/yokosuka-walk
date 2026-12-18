@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.34/);
+    assert.match(await page.title(),/v0\.5\.35/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -181,7 +181,7 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({street24}));
     assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
-    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===9);
+    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===10);
     await page.locator('#menu').click();
     await page.locator('#roadScenes24 summary').click();
     await page.locator('#route24').selectOption('0');
@@ -379,6 +379,30 @@ const server=http.createServer((req,res)=>{
     const east734=await page.evaluate(()=>({road:roadContact(player.x,player.z,true,true)?.road.id,clear:!blocked(player.x,player.z,.35)}));
     assert(east734.clear&&east734.road===72240549);
     await page.screenshot({path:'browser-smoke-ikegami7-east34.png'});
+    await page.locator('#mapButton').click();
+    await page.locator('#facilityFilter').selectOption('park');
+    await page.locator('#facilityQuery').fill('池上７丁目第２公園');
+    assert.equal(await page.locator('#facilitySelect option').count(),1);
+    await page.locator('#facilitySelect').selectOption('0');
+    const prior35=await page.evaluate(()=>[player.x,player.z]);
+    await page.locator('#facilityGoal').click();
+    const p35=await page.evaluate(()=>{
+      const q=facilityList.find(f=>f.id===IKEGAMI_PARK2_35);
+      return {goal,expected:park2Approach35(q),inside:parkIn(q,goal.x,goal.z),clear:!blocked(goal.x,goal.z,.35),
+        boundary:parkEdgeDistance(q,...goal.gate),player:[player.x,player.z],
+        firstFallback:facilityGoalPoint(facilityList.find(f=>f.id==='way:402087095'))?.approachWay??null,
+        thirdFallback:facilityGoalPoint(facilityList.find(f=>f.id==='way:1007844056'))?.approachWay??null};
+    });
+    assert.deepEqual(p35.player,prior35);
+    assert(p35.expected&&p35.goal.approachWay===993172316&&p35.clear&&!p35.inside&&p35.boundary<.01);
+    assert.equal(p35.firstFallback,null);assert.equal(p35.thirdFallback,null);
+    await page.locator('#closeMap').click();
+    await page.evaluate(()=>{history.replaceState(null,'','#ikegami7-park2');startRoute24()});
+    await page.waitForFunction(()=>Math.hypot(player.x-goal.x,player.z-goal.z)<.15&&!renderFailed);
+    await page.screenshot({path:'browser-smoke-ikegami7-park2-35.png'});
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(()=>parkIn(facilityList.find(q=>q.id===IKEGAMI_PARK2_35),player.x,player.z),{},{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
