@@ -1029,16 +1029,36 @@ function drawSevenRetaining51(q,detail=false){
 }
 // Store-side solid white core, independently read from the Kanagawa 25 cm ortho.
 const SEVEN_STORE_EDGE52=[
+ [35.268861656,139.641212149,.21],[35.268848711,139.641220423,.21],
+ [35.268834642,139.641230074,.22],[35.268820571,139.641239038,.23],
+ [35.268806505,139.641250749,.21],
  [35.268793002,139.641262460,.22],[35.268774987,139.641271433,.23],
  [35.268756981,139.641285215,.20],[35.268738968,139.641295562,.20],
  [35.268720955,139.641305222,.22],[35.268702941,139.641314195,.18],
  [35.268684923,139.641321107,.21],[35.268666906,139.641328706,.22],
- [35.268648891,139.641336992,.22],[35.268639884,139.641341822,.21]
+ [35.268648891,139.641336992,.22],[35.268639884,139.641341822,.21],
+ [35.268628622,139.641345283,.21],[35.268616798,139.641349433,.20],
+ [35.268603846,139.641353586,.21]
 ].map(([lat,lon,w])=>({p:toXZ(lat,lon),w}));
 let sevenStoreEdge52=[];
 function storeEdgeRoad52(p){
  const k=roadContact(...p,true,true);
  return k?.road.id===SEVEN_FRONT_ROAD38?k:null;
+}
+// A same-road bend can have a visible asphalt joint even where a straight segment has no contact.
+function storeEdgeJoin59(p){
+ const [x,z]=p;if(nearJunction(x,z))return null;
+ const ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const q of roadJointCells.get((ix+i)+','+(iz+j))||[]){
+  if(q.approaches?.length!==2||!q.approaches.every(a=>+a.r.id===SEVEN_FRONT_ROAD38)||
+   Math.hypot(x-q.p[0],z-q.p[1])>q.w/2+.02)continue;
+  if(q.pieces.some(quad=>inside(x,z,quad)))return terrain(x,z)+.172;
+ }
+ return null;
+}
+function storeEdgePaintHeight59(p){
+ // Clear both asphalt skins without a height discontinuity at the seam.
+ return Math.max(terrain(...p)+.172,storeEdgeRoad52(p)?.y??-Infinity)+.012;
 }
 function prepareSevenStoreEdge52(){
  sevenStoreEdge52=[];
@@ -1056,7 +1076,7 @@ function prepareSevenStoreEdge52(){
   // Keep only continuous subruns supported by the game road, including at OSM segment joins.
   const sample=t=>['a','p','b'].every(edge=>{
    const p=mix(a[edge],b[edge],t);
-   return storeEdgeRoad52(p)&&!nearJunction(...p)&&!sevenRetainingHit51(...p,0);
+   return (storeEdgeRoad52(p)||storeEdgeJoin59(p)!==null)&&!nearJunction(...p)&&!sevenRetainingHit51(...p,0);
   });
   const emit=(st,end)=>{
    const q={i,poly:[mix(a.a,b.a,st),mix(a.a,b.a,end),mix(a.b,b.b,end),mix(a.b,b.b,st)],
@@ -1074,7 +1094,7 @@ function prepareSevenStoreEdge52(){
  }
 }
 function drawSevenStoreEdge52(q){
- roadDrape(q.poly,rgb('e4e2d9'),p=>(storeEdgeRoad52(p)?.y??terrain(...p)+.145)+.021);
+ roadDrape(q.poly,rgb('e4e2d9'),storeEdgePaintHeight59);
 }
 // Independently visible dash cores from one row on the inlet-side carriageway. No inferred continuation.
 const SEVEN_STORE_DASH54=[

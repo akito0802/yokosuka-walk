@@ -820,19 +820,32 @@ const server=http.createServer((req,res)=>{
     const storeEdge52=await page.evaluate(()=>{
       const old=geom,refs=sevenStoreEdge52;
       try{
-        let n=0,bad=0,length=0;
+        let n=0,bad=0,length=0,joined=0;
         for(const q of refs){
           geom=[];drawSevenStoreEdge52(q);length+=Math.hypot(q.a[0]-q.b[0],q.a[1]-q.b[1]);
           for(let i=0;i<geom.length;i+=6){
-            const [x,y,z,r,g,b]=geom.slice(i,i+6),hit=roadContact(x,z,true,true);
-            if(![x,y,z,r,g,b].every(Number.isFinite)||hit?.road.id!==324180785||Math.abs(y-hit?.y-.021)>.001||nearJunction(x,z))bad++;
+            const [x,y,z,r,g,b]=geom.slice(i,i+6),p=[x,z],road=storeEdgeRoad52(p),join=storeEdgeJoin59(p);
+            if(![x,y,z,r,g,b].every(Number.isFinite)||(!road&&join===null)||
+                Math.abs(y-storeEdgePaintHeight59(p))>.001||nearJunction(x,z))bad++;
+            if(!road&&join!==null&&y>join+.008)joined++;
             n++;
           }
         }
-        return {pieces:refs.length,length,n,bad};
+        const missed=SEVEN_STORE_EDGE52.slice(1).reduce((c,r,i)=>{
+          const l=SEVEN_STORE_EDGE52[i].p;
+          for(let j=1;j<12;j++){
+            const p=l.map((v,k)=>v+(r.p[k]-v)*j/12);
+            const drawn=refs.some(x=>inside(...p,x.poly));
+            if(!drawn)c++;
+            else if(!storeEdgeRoad52(p)&&storeEdgeJoin59(p)!==null&&storeEdgePaintHeight59(p)>storeEdgeJoin59(p)+.008)joined++;
+          }
+          return c;
+        },0);
+        return {pieces:refs.length,length,n,bad,joined,missed};
       }finally{geom=old;}
     });
-    assert(storeEdge52.pieces>=8&&storeEdge52.pieces<=12&&storeEdge52.length>16&&storeEdge52.length<20&&storeEdge52.n>45&&storeEdge52.bad===0,JSON.stringify(storeEdge52));
+    assert(storeEdge52.pieces>=16&&storeEdge52.length>28&&storeEdge52.length<34&&
+      storeEdge52.n>45&&storeEdge52.bad===0&&storeEdge52.joined>0&&storeEdge52.missed===0,JSON.stringify(storeEdge52));
     console.log(JSON.stringify({storeEdge52}));
     const entryInk53=await page.evaluate(()=>{
       const en=sevenAccess43.find(r=>r.kind==='entry'),ex=sevenAccess43.find(r=>r.kind==='exit'),
