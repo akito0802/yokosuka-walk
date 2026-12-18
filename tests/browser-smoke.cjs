@@ -1081,6 +1081,51 @@ const server=http.createServer((req,res)=>{
     assert(edge63.n===10&&edge63.length>16&&edge63.length<18&&edge63.bad===0&&edge63.samples===40&&
       edge63.ink>65&&edge63.checks===edge63.ink&&edge63.seam<.001,JSON.stringify(edge63));
     console.log(JSON.stringify({edge63}));
+    const streetGrade64=await page.evaluate(()=>{
+      const half=TOTAL=>Math.round((TOTAL+WORLD)/dem.step);
+      const before=(x,z)=>{
+        const i=Math.floor((x+WORLD)/5), j=Math.floor((z+WORLD)/5),
+          u=(x+WORLD)/5-i,v=(z+WORLD)/5-j,y=(p,q)=>dem.data[q*dem.n+p];
+        const a=y(i,j),b=y(i+1,j),c=y(i+1,j+1),d=y(i,j+1);
+        return u>=v?a+(b-a)*u+(c-b)*v:a+(c-d)*u+(d-a)*v;
+      };
+      const node=[46.395,46.110,45.665,45.150,44.760,44.390];
+      const mapping=node.every((h,k)=>Math.abs(terrain(-405,-890+k*5)-h)<.001&&
+        dem.data[half(-890+k*5)*dem.n+half(-405)]>h+.08);
+      let road=0,walk=0,changed=0,outside=true,jump=0;
+      for(let z=-896;z<=-860;z+=.5){
+        for(const x of [-411,-410,-400,-399])outside&&=Math.abs(terrain(x,z)-before(x,z))<1e-7;
+        for(let x=-410;x<=-400;x+=.25){
+          const y=terrain(x,z),r=roadContact(x,z,false,true),d=y-before(x,z);
+          if(d<-.03){
+            changed++;
+            if(r?.road.id===324180785&&Math.abs(walkGround(x,z)-r.y)<.001){
+              if(r.surface==='sidewalk')walk++;else road++;
+            }
+          }
+          jump=Math.max(jump,Math.abs(y-before(x,z)-terrain(x+.25,z)+before(x+.25,z)));
+        }
+      }
+      const measured=[
+        [35.268351767,139.641379254,45.09],[35.268351802,139.641401237,45.12],
+        [35.268351837,139.641423220,45.24],[35.268351854,139.641434211,45.37],
+        [35.268351872,139.641445202,45.40],[35.268387824,139.641379169,45.39],
+        [35.268387859,139.641401152,45.41],[35.268387894,139.641423135,45.64],
+        [35.268387911,139.641434126,45.67],[35.268387929,139.641445117,45.77],
+        [35.268423881,139.641379084,45.64],[35.268423916,139.641401067,45.70],
+        [35.268423951,139.641423050,45.97]
+      ];
+      let oldError=0,newError=0;
+      for(const [lat,lon,want] of measured){
+        const [x,z]=toXZ(lat,lon),newY=walkGround(x,z),oldY=newY+before(x,z)-terrain(x,z);
+        oldError+=Math.abs(oldY-want)/measured.length;newError+=Math.abs(newY-want)/measured.length;
+      }
+      return {mapping,outside,road,walk,changed,jump,oldError,newError,sampleFallback:sevenTerrainNode64(207,110,39)===39};
+    });
+    assert(streetGrade64.mapping&&streetGrade64.outside&&streetGrade64.sampleFallback&&streetGrade64.road>10&&
+      streetGrade64.walk>10&&streetGrade64.changed>200&&streetGrade64.jump<.025&&streetGrade64.newError<streetGrade64.oldError*.80,JSON.stringify(streetGrade64));
+    console.log(JSON.stringify({streetGrade64}));
+
     const apron61=await page.evaluate(()=>{
       const values=[
         [35.268599747,139.641433627,47.170],[35.268599799,139.641466601,47.265],[35.268599834,139.641488584,47.450],
