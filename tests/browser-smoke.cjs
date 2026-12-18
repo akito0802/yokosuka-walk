@@ -675,7 +675,7 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify({retrofit43}));
     const hatch45=await page.evaluate(()=>{
       const old=geom,points=SEVEN_OBSERVED_HATCH45,parts=roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===SEVEN_FRONT_ROAD38);
-      let sampled=0,valid=true,draw={lo:0,hi:0},near=0,far=0;const ids=new Set();
+      let sampled=0,valid=true,draw={lo:0,hi:0},near=0,far=0;const ids=new Set(),byLod=[new Set(),new Set()];
       try{
         for(const s of parts){
           if(!points.some(p=>segmentDist(...p.a,s.a,s.b)<14))continue;
@@ -687,6 +687,10 @@ const server=http.createServer((req,res)=>{
              if(![x,y,z].every(Number.isFinite)||roadContact(x,z,true,true))valid=false;
              if(y<terrain(x,z)+.15||y>terrain(x,z)+.22)valid=false;
              if(detail)draw.hi++;else draw.lo++;
+             if(i%18===0&&i+17<geom.length){
+               const mx=(x+geom[i+6]+geom[i+12])/3,mz=(z+geom[i+8]+geom[i+14])/3;
+               for(const p of points)if(inside(mx,mz,p.poly))byLod[detail].add(p.id);
+             }
             }
           }
           const n=Math.ceil(s.l/1.35);
@@ -698,10 +702,12 @@ const server=http.createServer((req,res)=>{
           far+=sevenObservedHatchCuts45(s,0,1,sevenMedianGap39(s,0),sevenMedianGap39(s,1)).length;
         }
         const gaps=points.slice(1).map((p,i)=>Math.hypot(p.a[0]-points[i].a[0],p.a[1]-points[i].a[1]));
-        return {sampled,valid,draw,far,ids:[...ids].sort((a,b)=>a-b),regularized:Math.max(...gaps)-Math.min(...gaps)<.25};
+        return {sampled,valid,draw,far,byLod:byLod.map(v=>[...v].sort((a,b)=>a-b)),ids:[...ids].sort((a,b)=>a-b),regularized:Math.max(...gaps)-Math.min(...gaps)<.25};
       }finally{geom=old;}
     });
-    assert.deepEqual(hatch45.ids,[1,2,3,4,5,6,7]);
+    const knownHatches=[1,2,3,4,5,6,7,8,9,10,11];
+    assert.deepEqual(hatch45.ids,knownHatches);
+    for(const ids of hatch45.byLod)assert.deepEqual(ids,knownHatches);
     assert(hatch45.sampled>=7&&hatch45.valid&&hatch45.draw.hi>30&&hatch45.draw.lo>30&&hatch45.far===0&&!hatch45.regularized,JSON.stringify(hatch45));
     console.log(JSON.stringify({hatch45}));
     const outside46=await page.evaluate(()=>{
