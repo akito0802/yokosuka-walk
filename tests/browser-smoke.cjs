@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.23/);
+    assert.equal(await page.title(),'YOKOSUKA WALK • v0.5.27');
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -158,6 +158,24 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
     assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
     const roads25=await page.evaluate(()=>{let a=reviewRoads25();return {summary:a.summary,actual:roads.length,valid:a.items.every(p=>Number.isFinite(p.min)&&p.min>0&&p.max>=p.min),changes:roadWidthChanges25.length,protected:roadWidthChanges25.every(p=>!profiles24.has(p.id)&&p.after<p.before&&p.before-p.after<=.81),unique:new Set(a.items.map(p=>p.id)).size}});console.log(JSON.stringify({roads25}));assert.equal(roads25.summary.roads,roads25.actual);assert(roads25.valid&&roads25.protected&&roads25.summary.photoRoads>0&&roads25.summary.apronLength>0);await page.locator('#mapButton').click();await page.evaluate(()=>{refreshRoadReview25();document.getElementById('roadOverlay25').checked=true;fillMap()});await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
+    // v0.5.27: exercise actual terrain geometry, not only mocked height functions.
+    const edges29=await page.evaluate(()=>{
+      const sample=roadChunks.flatMap(c=>c.segments).filter(s=>!s.r.bridge&&!roadFoot(s.r)&&[1,-1].some(sign=>hasSide(s.r,sign))&&s.l>2).slice(0,24);
+      const old=geom;let count=0,finite=true,ordered=true,maxStep=0;
+      try {
+        for(const s of sample){
+          const sign=hasSide(s.r,1)?1:-1,d=sign*s.r.w/2;
+          const a=roadPoint(s,0,d),b=roadPoint(s,1,d),cuts=edgeCuts29([a[0],a[2]],[b[0],b[2]],-WORLD,groundStep(),.5);
+          ordered=ordered&&cuts[0]===0&&cuts.at(-1)===1&&cuts.every((t,i)=>!i||t>cuts[i-1]);
+          for(let i=1;i<cuts.length;i++)maxStep=Math.max(maxStep,(cuts[i]-cuts[i-1])*s.l);
+          geom=[];pavementFace29(s,0,1,d,()=>0,p=>sidewalkHeight(s,p[0],p[2],d)+.008,rgb('94978f'),.5);
+          finite=finite&&geom.every(Number.isFinite)&&geom.length%18===0;count+=geom.length/6;
+        }
+      }finally{geom=old}
+      return {roads:sample.length,count,finite,ordered,maxStep};
+    });
+    console.log(JSON.stringify({edges29}));assert(edges29.roads>0&&edges29.count>0&&edges29.finite&&edges29.ordered&&edges29.maxStep<=.500001);
+    await page.screenshot({path:'browser-smoke-road-surface27.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
