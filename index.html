@@ -1257,6 +1257,42 @@ function sevenSouthStopPoly50(q){
  }
  return [at(0,-1),at(1,-1),at(1,1),at(0,1)];
 }
+// White portions read from the north entrance in the licensed 25 cm aerial image.
+const SEVEN_NORTH_ENTRY53=[
+ [[35.268907081,139.641285836],[35.268907820,139.641296826],[35.268907378,139.641302322]],
+ [[35.268906047,139.641316065],[35.268904438,139.641324312],[35.268900666,139.641333114]]
+].map(run=>run.map(p=>toXZ(...p)));
+function northEntryBase53(p,q,lot){
+ const [u,v]=sevenAccessLocal43(q,...p);
+ if(u<4||u>q.len+3||Math.abs(v)>q.half+.35||roadContact(...p,true,true))return null;
+ const ramp=sevenAccessGround43(...p);
+ const parking=inside(...p,lot.points)?terrain(...p)+.043:null;
+ return ramp===null?parking:parking===null?ramp:Math.max(ramp,parking);
+}
+function sevenNorthEntryInk53(q){
+ if(mode!=='real'||q.kind!=='entry')return [];
+ const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43);
+ if(!lot)return [];
+ const result=[];
+ for(let j=0;j<SEVEN_NORTH_ENTRY53.length;j++){
+  const line=SEVEN_NORTH_ENTRY53[j],w=j===0?.27:.25;
+  const edge=line.map((p,i)=>{
+   const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],
+    dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+   return [[p[0]+nx,p[1]+nz],[p[0]-nx,p[1]-nz]];
+  });
+  for(let i=1;i<edge.length;i++){
+   const [a,b]=[edge[i-1],edge[i]],n=Math.ceil(Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1])/.17);
+   let ok=true;
+   for(let k=0;k<=n;k++)for(let z=0;z<=1;z+=.5){
+    const p=a[0].map((c,d)=>c+(a[1][d]-c)*z+(b[0][d]-c+((b[1][d]-b[0][d])-(a[1][d]-c))*z)*k/n);
+    if(northEntryBase53(p,q,lot)===null){ok=false;break}
+   }
+   if(ok)result.push({run:j,poly:[a[0],b[0],b[1],a[1]],lot});
+  }
+ }
+ return result;
+}
 function drawSevenAccess43(q){
  const at=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
  const s=q.seg,edge=p=>(p[0]-s.a[0])*s.nx+(p[1]-s.a[1])*s.nz-s.r.w/2;
@@ -1276,6 +1312,9 @@ function drawSevenAccess43(q){
  }
  const bar=sevenSouthStopPoly50(q);
  if(bar)roadDrape(bar,rgb('e7e5db'),p=>sevenAccessHeight43(q,...p)+.020);
+ for(const {poly,lot} of sevenNorthEntryInk53(q)){
+  roadDrape(poly,rgb('e1dfd3'),p=>(northEntryBase53(p,q,lot)??terrain(...p)+.043)+.022);
+ }
 }
 function sevenRailAccessGap43(p){
  return sevenAccess43.some(q=>segmentDist(...q.a,p.a,p.b)<q.half+.45);

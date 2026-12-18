@@ -834,6 +834,25 @@ const server=http.createServer((req,res)=>{
     });
     assert(storeEdge52.pieces>=8&&storeEdge52.pieces<=12&&storeEdge52.length>16&&storeEdge52.length<20&&storeEdge52.n>45&&storeEdge52.bad===0,JSON.stringify(storeEdge52));
     console.log(JSON.stringify({storeEdge52}));
+    const entryInk53=await page.evaluate(()=>{
+      const en=sevenAccess43.find(r=>r.kind==='entry'),ex=sevenAccess43.find(r=>r.kind==='exit'),
+       cuts=sevenNorthEntryInk53(en),old=geom;
+      const a=SEVEN_NORTH_ENTRY53[0].at(-1),b=SEVEN_NORTH_ENTRY53[1][0],mid=a.map((v,k)=>(v+b[k])/2);
+      let paint=0,bad=0;
+      try{
+        geom=[];drawSevenAccess43(en);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z,r,g,b]=geom.slice(i,i+6);
+          if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='225,223,211')continue;
+          paint++;
+          if(!Number.isFinite(y)||roadContact(x,z,true,true))bad++;
+        }
+        return {pieces:cuts.length,runs:[...new Set(cuts.map(c=>c.run))],gap:cuts.every(c=>!inside(...mid,c.poly)),
+          exit:sevenNorthEntryInk53(ex).length,paint,bad};
+      }finally{geom=old;}
+    });
+    assert(entryInk53.pieces===4&&entryInk53.runs.length===2&&entryInk53.gap&&entryInk53.exit===0&&entryInk53.paint>15&&entryInk53.bad===0,JSON.stringify(entryInk53));
+    console.log(JSON.stringify({entryInk53}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
