@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.27/);
+    assert.match(await page.title(),/v0\.5\.28/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -208,6 +208,23 @@ const server=http.createServer((req,res)=>{
     }
     assert.deepEqual(await page.evaluate(()=>goal),newGoal.goal);
     await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
+    await page.locator('#menu').click();
+    if(!await page.locator('#route24').isVisible())await page.locator('#roadScenes24 summary').click();
+    await page.locator('#route24').selectOption('6');
+    await page.locator('#visit24').click();
+    await page.waitForFunction(()=>Math.hypot(player.x+215,player.z+605.7)<8&&!renderFailed);
+    const rail28=await page.evaluate(()=>{
+      const p=surveyRails24.find(p=>p.style==='aqua');if(!p)return null;
+      const old=geom,drawn=[];
+      try{
+        for(let detail of [0,1,2]){geom=[];railMesh24(p,detail);drawn.push([geom.length/6,geom.every(Number.isFinite)]);}
+      }finally{geom=old;}
+      return {drawn,near:surveyRails24.filter(p=>p.style==='aqua'&&Math.hypot(player.x-(p.a[0]+p.b[0])/2,player.z-(p.a[1]+p.b[1])/2)<55).length};
+    });
+    assert(rail28&&rail28.near>0&&rail28.drawn.every(x=>x[1]));
+    assert(rail28.drawn[0][0]<rail28.drawn[1][0]&&rail28.drawn[1][0]<rail28.drawn[2][0]&&rail28.drawn[2][0]<900);
+    await page.screenshot({path:'browser-smoke-west-mesh28.png'});
+
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
