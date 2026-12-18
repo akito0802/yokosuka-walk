@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.23/);
+    assert.match(await page.title(),/v0\.5\.26\.1/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -157,7 +157,16 @@ const server=http.createServer((req,res)=>{
     await page.locator('#visit24').click();
     await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
     assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
-    const roads25=await page.evaluate(()=>{let a=reviewRoads25();return {summary:a.summary,actual:roads.length,valid:a.items.every(p=>Number.isFinite(p.min)&&p.min>0&&p.max>=p.min),changes:roadWidthChanges25.length,protected:roadWidthChanges25.every(p=>!profiles24.has(p.id)&&p.after<p.before&&p.before-p.after<=.81),unique:new Set(a.items.map(p=>p.id)).size}});console.log(JSON.stringify({roads25}));assert.equal(roads25.summary.roads,roads25.actual);assert(roads25.valid&&roads25.protected&&roads25.summary.photoRoads>0&&roads25.summary.apronLength>0);await page.locator('#mapButton').click();await page.evaluate(()=>{refreshRoadReview25();document.getElementById('roadOverlay25').checked=true;fillMap()});await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
+    const roads25=await page.evaluate(()=>{let a=reviewRoads25();return {summary:a.summary,actual:roads.length,valid:a.items.every(p=>Number.isFinite(p.min)&&p.min>0&&p.max>=p.min),changes:roadWidthChanges25.length,protected:roadWidthChanges25.every(p=>!profiles24.has(p.id)&&p.after<p.before&&p.before-p.after<=.81),unique:new Set(a.items.map(p=>p.id)).size}});console.log(JSON.stringify({roads25}));assert.equal(roads25.summary.roads,roads25.actual);assert(roads25.valid&&roads25.protected&&roads25.summary.photoRoads>0&&roads25.summary.apronLength>0);await page.locator('#mapButton').click();
+    await page.locator('summary').filter({hasText:'道路・歩道の個別台帳'}).click();
+    await page.locator('#roadRun25').click();await page.locator('#roadOverlay25').check();
+    await page.locator('#roadSelect25').selectOption('328323092');
+    await page.locator('#roadEdge251').selectOption('23');
+    await page.locator('#roadOverlay25').uncheck();await page.locator('#roadOverlay25').check();
+    assert.equal(await page.locator('#roadSelect25').inputValue(),'328323092');assert.equal(await page.locator('#roadEdge251').inputValue(),'23');
+    assert.match(await page.locator('#roadEdgeNote251').textContent(),/2025年8月撮影・2026年12月18日参照/);
+    assert.match(await page.locator('#roadPano25').getAttribute('href'),/viewpoint=35\.264/);
+    await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
