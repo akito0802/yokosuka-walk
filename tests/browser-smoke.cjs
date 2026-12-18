@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.37/);
+    assert.match(await page.title(),/v0\.5\.38/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -181,7 +181,7 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({street24}));
     assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
-    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===10);
+    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===11);
     await page.locator('#menu').click();
     await page.locator('#roadScenes24 summary').click();
     await page.locator('#route24').selectOption('0');
@@ -456,6 +456,32 @@ const server=http.createServer((req,res)=>{
     try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,[west37.xx,west37.zz],{timeout:10000})}
     finally{await page.keyboard.up('KeyW')}
     await page.screenshot({path:'browser-smoke-ikegami7-west-paving37.png'});
+    await page.evaluate(()=>{history.replaceState(null,'','#seven-front');startRoute24()});
+    await page.waitForFunction(()=>Math.hypot(player.x-SEVEN_FRONT_ANCHOR38[0],player.z-SEVEN_FRONT_ANCHOR38[1])<8&&!renderFailed);
+    const seven38=await page.evaluate(()=>{
+      const R=roads.find(r=>+r.id===SEVEN_FRONT_ROAD38),l=roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===SEVEN_FRONT_ROAD38),
+        segment=l.slice().sort((a,b)=>segmentDist(...SEVEN_FRONT_ANCHOR38,a.a,a.b)-segmentDist(...SEVEN_FRONT_ANCHOR38,b.a,b.b))[0],
+        far=l.find(s=>segmentDist(...SEVEN_FRONT_ANCHOR38,s.a,s.b)>80), saved=geom;
+      if(!R||!segment||!far)return null;
+      const pos=JSON.stringify([R.points,R.w,R.tags]),cross=roadContact(player.x,player.z,true,true)?.road.id;
+      function inspect(seg,detail){
+        geom=[];sevenFrontFinish38(seg,detail);let valid=true,colors=new Set();
+        for(let i=0;i<geom.length;i+=6){
+          let dx=geom[i]-seg.a[0],dz=geom[i+2]-seg.a[1];
+          if(Math.abs(dx*seg.nx+dz*seg.nz)>seg.r.w/2+.02)valid=false;
+          colors.add(geom.slice(i+3,i+6).map(v=>Math.round(v*255)).join(','));
+        }
+        return {n:geom.length,finite:valid&&geom.every(Number.isFinite),mark:colors.has('222,222,214')&&colors.has('199,201,192'),shoulder:colors.has('133,132,124')};
+      }
+      try{return {cross,oneway:roadLaneLayout(R).oneway,clear:!blocked(player.x,player.z,.35),pos,lo:inspect(segment,0),hi:inspect(segment,1),far:inspect(far,1),same:pos===JSON.stringify([R.points,R.w,R.tags]),xy:[player.x,player.z]}}
+      finally{geom=saved;}
+    });
+    assert(seven38&&seven38.cross===324180785&&seven38.oneway&&seven38.clear&&seven38.same);
+    assert(seven38.lo.finite&&seven38.lo.mark&&seven38.hi.mark&&seven38.hi.shoulder&&seven38.far.n===0);
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,seven38.xy,{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
+    await page.screenshot({path:'browser-smoke-seven-front-road38.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
