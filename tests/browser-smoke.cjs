@@ -538,6 +538,34 @@ const server=http.createServer((req,res)=>{
     try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.60&&roadContact(player.x,player.z)?.surface==='sidewalk',walk41.pos,{timeout:10000})}
     finally{await page.keyboard.up('KeyW')}
     await page.screenshot({path:'browser-smoke-seven-sidewalk41.png'});
+    const walk47=await page.evaluate(()=>{
+      const found=roadChunks.flatMap(c=>c.segments).filter(s=>s.walkEdge47),s=found[0];
+      if(found.length!==1)return {count:found.length};
+      const edge=s.r.w/2,base=sideWidth(s.r,1),profile=s.walkEdge47,old=geom;
+      const samples=profile.slice(1,-1).map(([t,w],i)=>{
+        const pt=d=>{const [x,,z]=roadPoint(s,t,d);return [x,z]};
+        const inner=pt(edge+w-.15),outer=pt(edge+w+.20),car=pt(edge-.30),ll=SEVEN_WALK47_REF[i];
+        return {geometry:Math.hypot(...pt(edge+w).map((v,j)=>v-ll[j]))<.02,
+          inside:roadContact(...inner,false,true)?.surface==='sidewalk'&&!roadContact(...inner,true,true),
+          outside:roadContact(...outer,false,true)?.road!==s.r,
+          center:roadContact(...car,true,true)?.road===s.r,clear:!blocked(...inner,.28),
+          y:Math.abs(walkGround(...inner)-roadContact(...inner,false,true)?.y)<.001};
+      });
+      try{
+        let paved=0;
+        for(const detail of [0,1]){
+          geom=[];sevenWalkFinish41(s,0,1,detail);
+          const near=profile.slice(1,-1).every(([t,w])=>{
+            const [x,,z]=roadPoint(s,t,edge+w);
+            for(let i=0;i<geom.length;i+=6)if(Math.hypot(geom[i]-x,geom[i+2]-z)<.015)return true;
+            return false;
+          });
+          if(near&&geom.every(Number.isFinite))paved++;
+        }
+        return {count:found.length,samples,paved,baseStable:attachedWalkWidth47(s,0,1)===base&&attachedWalkWidth47(s,1,1)===base};
+      }finally{geom=old}
+    });
+    assert(walk47.count===1&&walk47.samples?.length===4&&walk47.samples.every(p=>Object.values(p).every(Boolean))&&walk47.paved===2&&walk47.baseStable,JSON.stringify(walk47));
     const south41=await page.evaluate(()=>{
       const old=geom,roads=roadChunks.flatMap(c=>c.segments);
       try{

@@ -440,7 +440,7 @@ function apronWidth23(seg,t,sign){
 }
 function prepareUrbanAprons23(){
  if(mode!=='real')return;let used=new Set();
- for(let c of roadChunks)for(let seg of c.segments){seg.apron23=[];if(!apronEligible23(seg.r))continue;let n=Math.max(1,Math.ceil(seg.l/2.5));for(let sign of [-1,1]){let edge=seg.r.w/2+(hasSide(seg.r,sign)?sideWidth(seg.r,sign):0);let widths=Array.from({length:n+1},(_,k)=>apronWidth23(seg,k/n,sign));for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2,w=Math.min(widths[k],widths[k+1],apronWidth23(seg,mid,sign));if(w<.25)continue;seg.apron23.push({t0,t1,sign,edge,w});urbanPavementAudit23.segments++;urbanPavementAudit23.length+=seg.l/n;urbanPavementAudit23.area+=seg.l/n*w;used.add(seg.r.id)}}}
+ for(let c of roadChunks)for(let seg of c.segments){seg.apron23=[];if(!apronEligible23(seg.r))continue;let n=Math.max(1,Math.ceil(seg.l/2.5));for(let sign of [-1,1]){let edge=seg.r.w/2+(hasSide(seg.r,sign)?sideWidth(seg.r,sign):0);let widths=Array.from({length:n+1},(_,k)=>apronWidth23(seg,k/n,sign));for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2;if(sign===1&&seg.walkEdge47&&t1>seg.walkEdge47[0][0]&&t0<seg.walkEdge47.at(-1)[0])continue;let w=Math.min(widths[k],widths[k+1],apronWidth23(seg,mid,sign));if(w<.25)continue;seg.apron23.push({t0,t1,sign,edge,w});urbanPavementAudit23.segments++;urbanPavementAudit23.length+=seg.l/n;urbanPavementAudit23.area+=seg.l/n*w;used.add(seg.r.id)}}}
  urbanPavementAudit23.roads=used.size;
 }
 function drawUrbanApron23(seg){for(let p of seg.apron23||[]){let {t0,t1,edge,sign,w}=p,a=apronPoint23(seg,t0,sign,edge-.025),b=apronPoint23(seg,t1,sign,edge-.025),c=apronPoint23(seg,t1,sign,edge+w),d=apronPoint23(seg,t0,sign,edge+w),col=shade(rgb('969892'),.94+.11*hashRoad(...a,23));roadDrape([a,b,c,d],col,v=>terrain(...v)+.115)}}
@@ -504,7 +504,42 @@ function junctionKey(p){return Math.round(p[0]*5)+','+Math.round(p[1]*5)}
 function registerRoadIndex(seg){let margin=seg.r.w/2+6;for(let x=Math.floor((Math.min(seg.a[0],seg.b[0])-margin)/roadCell);x<=Math.floor((Math.max(seg.a[0],seg.b[0])+margin)/roadCell);x++)for(let z=Math.floor((Math.min(seg.a[1],seg.b[1])-margin)/roadCell);z<=Math.floor((Math.max(seg.a[1],seg.b[1])+margin)/roadCell);z++){let k=x+','+z;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(seg)}}
 function curbHeight(x,z,r){if(r.tags?.service==='driveway')return 0;const entry=sevenAccessCurb43(x,z,r);if(entry!==null)return entry;let h=sideAccessHeight(x,z);if(h!==null)return h;let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of drivewayIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p[0],z-p[1]);if(d<3)return .035+.115*clamp((d-1.2)/1.8,0,1)}return .15}
 function sidewalkHeight(seg,x,z,d){if(nearJunction(x,z))return 0;if(seg.r.photo24){let h=rampHeight24(x,z);if(h!==null)return h}let sign=d>=0?1:-1,half=seg.r.w/2,edgeX=x+(sign*half-d)*seg.nx,edgeZ=z+(sign*half-d)*seg.nz;return curbHeight(edgeX,edgeZ,seg.r)}
-function roadContact(x,z,vehicleOnly=false,groundOnly=false){let best=null,dist=Infinity;for(let s of roadIndex.get(roadKey(x,z))||[]){if(s.r.bridge)continue;if(vehicleOnly&&roadFoot(s.r))continue;let d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz,t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l;if(t<0||t>1)continue;let half=s.r.w/2,sw=!vehicleOnly&&hasSide(s.r,d>=0?1:-1)?sideWidth(s.r,d>=0?1:-1):0;if(Math.abs(d)>half+sw)continue;let off=Math.abs(d)<=half?0:sidewalkHeight(s,x,z,d);let score=Math.abs(d)+(mappedCrossing(s.r)?100:0);if(score<dist){dist=score;best={y:roadHeight(s.r,x,z,d)+off,kind:s.r.kind,surface:Math.abs(d)>half?'sidewalk':mappedSidewalk(s.r)?'sidewalk':roadMat(s.r),road:s.r}}}if(!best&&!groundOnly){let score=Infinity;for(let s of bridgeIndex.get(roadKey(x,z))||[]){if(vehicleOnly&&roadFoot(s.r))continue;let t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz;if(t<0||t>1||Math.abs(d)>bridgeHalf(s.r)||Math.abs(d)>=score)continue;score=Math.abs(d);best={y:bridgeDeck(s,t),kind:s.r.kind,surface:roadMat(s.r),road:s.r}}}return best}
+// Independently visible paving/vegetation break on the south approach, not a legal lot line.
+const SEVEN_WALK47_REF=[
+ [35.268414970,139.641443680],[35.268387931,139.641446491],
+ [35.268369907,139.641449282],[35.268342864,139.641449346]
+].map(p=>toXZ(...p));
+function prepareSevenWalk47(s){
+ if(mode!=='real'||!s.r.sevenWalk41||+s.r.id!==324180785)return;
+ const half=s.r.w/2,base=sideWidth(s.r,1);
+ const k=SEVEN_WALK47_REF.map(([x,z])=>[
+  ((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,
+  (x-s.a[0])*s.nx+(z-s.a[1])*s.nz-half
+ ]);
+ if(k.some(([t,w],i)=>t<=0||t>=1||w<base+.2||w>3.2||(i&&t<=k[i-1][0])))return;
+ const start=k[0][0]-1.5/s.l,end=k.at(-1)[0]+1.5/s.l;
+ if(start<0||end>1)return;
+ // Blend only on the short approach to each observed end; keep unverified sections unchanged.
+ const q=[[start,base],...k,[end,base]];
+ for(let i=1;i<q.length;i++){
+  const [a,b]=[q[i-1],q[i]],n=Math.ceil((b[0]-a[0])*s.l/.30);
+  for(let j=0;j<=n;j++){
+   const u=j/n,t=a[0]+(b[0]-a[0])*u,w=a[1]+(b[1]-a[1])*u;
+   const p=roadPoint(s,t,half+w);
+   if(urbanBuildingDist23(p[0],p[2],1)<.35)return;
+  }
+ }
+ s.walkEdge47=q;
+}
+function attachedWalkWidth47(s,t,sign){
+ const base=sideWidth(s.r,sign),q=sign===1?s.walkEdge47:null;
+ if(!q||t<=q[0][0]||t>=q.at(-1)[0])return base;
+ for(let i=1;i<q.length;i++)if(t<=q[i][0]){
+  const [a,b]=[q[i-1],q[i]];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
+ }
+ return base;
+}
+function roadContact(x,z,vehicleOnly=false,groundOnly=false){let best=null,dist=Infinity;for(let s of roadIndex.get(roadKey(x,z))||[]){if(s.r.bridge)continue;if(vehicleOnly&&roadFoot(s.r))continue;let d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz,t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l;if(t<0||t>1)continue;let half=s.r.w/2,sw=!vehicleOnly&&hasSide(s.r,d>=0?1:-1)?attachedWalkWidth47(s,t,d>=0?1:-1):0;if(Math.abs(d)>half+sw)continue;let off=Math.abs(d)<=half?0:sidewalkHeight(s,x,z,d);let score=Math.abs(d)+(mappedCrossing(s.r)?100:0);if(score<dist){dist=score;best={y:roadHeight(s.r,x,z,d)+off,kind:s.r.kind,surface:Math.abs(d)>half?'sidewalk':mappedSidewalk(s.r)?'sidewalk':roadMat(s.r),road:s.r}}}if(!best&&!groundOnly){let score=Infinity;for(let s of bridgeIndex.get(roadKey(x,z))||[]){if(vehicleOnly&&roadFoot(s.r))continue;let t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz;if(t<0||t>1||Math.abs(d)>bridgeHalf(s.r)||Math.abs(d)>=score)continue;score=Math.abs(d);best={y:bridgeDeck(s,t),kind:s.r.kind,surface:roadMat(s.r),road:s.r}}}return best}
 function roadSeg(r,a,b,offset){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return l>.03?{r,a,b,l,ux:dx/l,uz:dz/l,nx:dz/l,nz:-dx/l,offset}:null}
 
 /* v0.5.23. Per-edge inferred widths and evidence registry. Never modify source axes. */
@@ -641,7 +676,7 @@ function drawRoadReview25(ctx,P){
  strokeRoadEdges261(ctx,P,roadEdges251(),$('roadSelect25').value,$('roadEdge251').value);
 }
 
-function road(original){let r=original;if(r.bridge){prepareBridgeRoad(r);return}if(r.kind==='steps'){makeStairs(r);return}let offset=0;for(let i=1;i<r.points.length;i++){r=section25(original,i-1);let a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/24);for(let j=0;j<n;j++){let p=a.map((v,k)=>v+(b[k]-v)*j/n),q=a.map((v,k)=>v+(b[k]-v)*(j+1)/n),sideRoad=r.sevenWalk41&&Math.max(...[p,q].map(v=>Math.hypot(v[0]-SEVEN_FRONT_ANCHOR38[0],v[1]-SEVEN_FRONT_ANCHOR38[1])))>117?original:r,seg=roadSeg(sideRoad,p,q,offset+l*j/n);if(!seg)continue;let mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];roadGroup(mid).segments.push(seg);registerRoadIndex(seg);if(r.photo24)paths24.get(r.id).push(seg)}offset+=l;for(let [p,q] of [[a,b],[b,a]]){let key=junctionKey(p),j=junctionIndex.get(key);if(!j){j={p,arms:[],approaches:[],w:0,r};junctionIndex.set(key,j)}let angle=Math.atan2(q[1]-p[1],q[0]-p[0]);if(!j.arms.some(v=>Math.abs(Math.atan2(Math.sin(v-angle),Math.cos(v-angle)))<.12)){j.arms.push(angle);j.approaches.push({angle,w:r.w,r})}if(r.w>j.w){j.w=r.w;j.r=r}}}}
+function road(original){let r=original;if(r.bridge){prepareBridgeRoad(r);return}if(r.kind==='steps'){makeStairs(r);return}let offset=0;for(let i=1;i<r.points.length;i++){r=section25(original,i-1);let a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/24);for(let j=0;j<n;j++){let p=a.map((v,k)=>v+(b[k]-v)*j/n),q=a.map((v,k)=>v+(b[k]-v)*(j+1)/n),sideRoad=r.sevenWalk41&&Math.max(...[p,q].map(v=>Math.hypot(v[0]-SEVEN_FRONT_ANCHOR38[0],v[1]-SEVEN_FRONT_ANCHOR38[1])))>117?original:r,seg=roadSeg(sideRoad,p,q,offset+l*j/n);if(!seg)continue;prepareSevenWalk47(seg);let mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];roadGroup(mid).segments.push(seg);registerRoadIndex(seg);if(r.photo24)paths24.get(r.id).push(seg)}offset+=l;for(let [p,q] of [[a,b],[b,a]]){let key=junctionKey(p),j=junctionIndex.get(key);if(!j){j={p,arms:[],approaches:[],w:0,r};junctionIndex.set(key,j)}let angle=Math.atan2(q[1]-p[1],q[0]-p[0]);if(!j.arms.some(v=>Math.abs(Math.atan2(Math.sin(v-angle),Math.cos(v-angle)))<.12)){j.arms.push(angle);j.approaches.push({angle,w:r.w,r})}if(r.w>j.w){j.w=r.w;j.r=r}}}}
 let roadGroups=new Map();
 function roadGroup(p){let key=roadKey(...p);if(!roadGroups.has(key)){let x=Math.floor(p[0]/roadCell),z=Math.floor(p[1]/roadCell);roadGroups.set(key,{x:(x+.5)*roadCell,z:(z+.5)*roadCell,segments:[],joints:[],mesh:null})}return roadGroups.get(key)}
 var sideAccessIndex=new Map(),sidewalkAudit={};
@@ -663,14 +698,23 @@ function roadVisualFinish(seg,t0,t1,base,detail){let r=seg.r,half=r.w/2;if(roadF
 // v0.5.15: mapped sidewalk geometry; finish is illustrative unless tags identify it.
 function sidewalkBand(seg,t0,t1,d0,d1,col,lift=0,attached=false){if(t1<=t0||d1<=d0)return;let pt=(t,d)=>{let p=roadPoint(seg,t,d);return[p[0],p[2]]};roadDrape([pt(t0,d0),pt(t1,d0),pt(t1,d1),pt(t0,d1)],col,v=>{let d=(v[0]-seg.a[0])*seg.nx+(v[1]-seg.a[1])*seg.nz;return roadHeight(seg.r,v[0],v[1],d)+(attached?sidewalkHeight(seg,v[0],v[1],d):0)+lift})}
 function sevenWalkFinish41(seg,t0,t1,detail){
- const edge=seg.r.w/2,sw=sideWidth(seg.r,1),hi=edge+sw,kerb=edge+.14,C=rgb;
+ const edge=seg.r.w/2,sw=attachedWalkWidth47(seg,(t0+t1)/2,1),kerb=edge+.14,C=rgb;
  const mid=roadPoint(seg,(t0+t1)/2,edge+sw*.5);
  const tone=shade(C('62635e'),.95+hashRoad(mid[0],mid[2],41)*.08);
- sidewalkBand(seg,t0,t1,edge,hi,tone,0,true);
+ const ts=[t0,...(seg.walkEdge47||[]).map(k=>k[0]).filter(t=>t>t0&&t<t1),t1];
+ const pt=(t,d)=>{const [x,,z]=roadPoint(seg,t,d);return [x,z]};
+ const height=(p,lift)=>{
+  const d=(p[0]-seg.a[0])*seg.nx+(p[1]-seg.a[1])*seg.nz;
+  return roadHeight(seg.r,...p,d)+sidewalkHeight(seg,...p,d)+lift;
+ };
+ for(let i=1;i<ts.length;i++){
+  const a=ts[i-1],b=ts[i],w0=edge+attachedWalkWidth47(seg,a,1),w1=edge+attachedWalkWidth47(seg,b,1);
+  roadDrape([pt(a,edge),pt(b,edge),pt(b,w1),pt(a,w0)],tone,p=>height(p,0));
+  roadDrape([pt(a,w0-.055),pt(b,w1-.055),pt(b,w1),pt(a,w0)],C('777367'),p=>height(p,.009));
+ }
  sidewalkBand(seg,t0,t1,edge,edge+.039,C('9d998e'),.005,true);
  sidewalkBand(seg,t0,t1,edge+.039,kerb,C('a8a598'),.009,true);
  sidewalkBand(seg,t0,t1,kerb,kerb+.055,C('747267'),.010,true);
- sidewalkBand(seg,t0,t1,hi-.055,hi,C('777367'),.009,true);
  pavementFace29(seg,t0,t1,edge,()=>0,p=>sidewalkHeight(seg,p[0],p[2],edge)+.009,C('858175'),detail?.54:1.1);
  if(!detail)return;
  const from=seg.offset+t0*seg.l,to=seg.offset+t1*seg.l;
