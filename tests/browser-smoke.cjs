@@ -181,7 +181,7 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({street24}));
     assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
-    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===7);
+    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===9);
     await page.locator('#menu').click();
     await page.locator('#roadScenes24 summary').click();
     await page.locator('#route24').selectOption('0');
