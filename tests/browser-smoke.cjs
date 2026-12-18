@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.28/);
+    assert.match(await page.title(),/v0\.5\.29/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -158,6 +158,30 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
     assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
     // v0.5.27: exercise actual terrain geometry, not only mocked height functions.
+    const signal29=await page.evaluate(()=>{
+      const heads=signals24.filter(p=>p.scramble&&p.ready24);
+      const p=heads[0];if(!p)return null;
+      const geometry=geom, lampAt=[p.axis?21:1,p.axis?36:16,p.axis?39:19],lenses=[];
+      try{
+        for(let i=0;i<3;i++){
+          geom=[];lightMesh24({...p,walks:[]},true,lampAt[i]*1000);
+          const colors=new Set();
+          for(let j=0;j<geom.length;j+=6)colors.add(geom.slice(j+3,j+6).map(x=>Math.round(x*255)).join(','));
+          lenses.push({mode:signalState24(p,lampAt[i]*1000).lamp,vertices:geom.length/6,finite:geom.every(Number.isFinite),colors:[...colors]});
+        }
+      }finally{geom=geometry;}
+      return {count:heads.length,lenses};
+    });
+    assert.equal(signal29?.count,4);
+    for(let i=0;i<3;i++){
+      assert.equal(signal29.lenses[i].mode,i);
+      assert(signal29.lenses[i].finite&&signal29.lenses[i].vertices===96);
+      assert(signal29.lenses[i].colors.includes(['132,255,200','255,227,144','255,137,132'][i]));
+    }
+    await page.evaluate(()=>setClock(22));
+    await page.waitForFunction(()=>night&&streetLightCache28.count>0&&streetLightCache28.key.split(':')[4]==='1');
+    await page.screenshot({path:'browser-smoke-ikegami-signals29.png'});
+    await page.evaluate(()=>setClock(12));
     const edges29=await page.evaluate(()=>{
       const sample=roadChunks.flatMap(c=>c.segments).filter(s=>!s.r.bridge&&!roadFoot(s.r)&&[1,-1].some(sign=>hasSide(s.r,sign))&&s.l>2).slice(0,24);
       const west=roadChunks.flatMap(c=>c.segments).find(s=>s.r.id===WEST24&&s.l>2&&[1,-1].some(sign=>hasSide(s.r,sign)));
