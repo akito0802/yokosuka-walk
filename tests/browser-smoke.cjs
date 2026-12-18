@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   let browser;
   try{
-    browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,hasTouch:true,isMobile:true});
     const errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.22\.4/);
+    assert.match(await page.title(),/v0\.5\.22\.5/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -42,6 +42,36 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify(state));
     assert(state.roads>1500&&state.shops>=44&&state.facilities>50&&state.dem===5&&state.precision>8000);
     assert(!state.renderFailed);
+    await page.locator('#menu').click();
+    await page.locator('#roadScenes24 summary').click();
+    assert(await page.locator('#signalSource24').isVisible());
+    assert.match(await page.locator('#signalSource24').getAttribute('href'),/police\.pref\.kanagawa\.jp/);
+    const routeChecks=[],heading=[348,179,86,180,308,155,84];
+    for(let i=0;i<7;i++){
+      if(i){await page.locator('#menu').click();await page.locator('#route24').selectOption(String(i));assert(await page.locator('#signalSource24').isHidden());}
+      const old=await page.evaluate(()=>{player.third=true;player.crouch=true;return loadToken});
+      await page.locator('#visit24').click();
+      assert(await page.locator('#panel').isHidden());
+      const state=await page.evaluate(index=>{
+        const [name,x,z,h]=walks24[index];
+        return {name,distance:Math.hypot(player.x-x,player.z-z),safe:!blocked(player.x,player.z),
+          surface:roadContact(player.x,player.z,false,true)?.surface, heading:player.yaw/rad,
+          offCarriageway:!roadContact(player.x,player.z,true,true),
+          firstPerson:!player.third&&!player.crouch,token:loadToken};
+      },i);
+      assert(state.distance<=4.01&&state.safe&&state.surface&&state.firstPerson&&state.token===old,JSON.stringify(state));
+      assert(Math.abs(state.heading-heading[i])<.001);
+      if(i===3)assert(state.surface==='sidewalk'&&state.offCarriageway,JSON.stringify(state));
+      routeChecks.push(state);
+    }
+    console.log(JSON.stringify({routeChecks}));
+    await page.locator('#menu').click();
+    await page.locator('#route24').selectOption('0');
+    await page.locator('#visit24').click();
+    await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
+    assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
+    if(process.argv.includes('--scene-only')){assert.deepEqual(errors,[]);console.log('Seven scene routes passed in Chromium.');return;}
+
     await page.locator('#mapButton').click();
     assert(await page.locator('#mapPanel').isVisible());
     assert((await page.locator('#mapSummary').textContent()).includes('実地図'));
@@ -151,12 +181,6 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify({street24}));
     assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
     assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===7);
-    await page.locator('#menu').click();
-    await page.locator('#roadScenes24 summary').click();
-    await page.locator('#route24').selectOption('0');
-    await page.locator('#visit24').click();
-    await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
-    assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
