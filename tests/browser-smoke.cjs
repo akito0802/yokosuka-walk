@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.39/);
+    assert.match(await page.title(),/v0\.5\.40/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -181,7 +181,7 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({street24}));
     assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
-    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===11);
+    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===12);
     await page.locator('#menu').click();
     await page.locator('#roadScenes24 summary').click();
     await page.locator('#route24').selectOption('0');
@@ -482,27 +482,34 @@ const server=http.createServer((req,res)=>{
     try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,seven38.xy,{timeout:10000})}
     finally{await page.keyboard.up('KeyW')}
     await page.screenshot({path:'browser-smoke-seven-front-road38.png'});
-    const median39=await page.evaluate(()=>{
-      const old=geom,ab=roadChunks.flatMap(c=>c.segments),sel=id=>ab.filter(s=>+s.r.id===id&&segmentDist(...SEVEN_FRONT_ANCHOR38,s.a,s.b)<40),store=sel(SEVEN_FRONT_ROAD38),other=sel(SEVEN_OPPOSITE39);
+    const median40=await page.evaluate(()=>{
+      const old=geom,ab=roadChunks.flatMap(c=>c.segments),sel=id=>ab.filter(s=>+s.r.id===id&&segmentDist(...SEVEN_FRONT_ANCHOR38,s.a,s.b)<60),store=sel(SEVEN_FRONT_ROAD38),other=sel(SEVEN_OPPOSITE39);
       function render(list,q,inside){
-       const colors=new Set();let safe=true,count=0;
+       const colors=new Set();let safe=true,count=0,paved=0,depth=0;
        for(const s of list){
-        geom=[];sevenDetails39(s,q);count+=geom.length;
+        geom=[];sevenDetails40(s,q);count+=geom.length;
         for(let i=0;i<geom.length;i+=6){
-         const p=geom.slice(i,i+6),d=(p[0]-s.a[0])*s.nx+(p[2]-s.a[1])*s.nz;
+         const p=geom.slice(i,i+6),d=(p[0]-s.a[0])*s.nx+(p[2]-s.a[1])*s.nz,color=p.slice(3).map(n=>Math.round(n*255)).join(',');
          if(!p.every(Number.isFinite)||(inside&&Math.abs(d)>s.r.w/2+.015))safe=false;
-         if(!inside&&d< -s.r.w/2-.04&&roadContact(p[0],p[2],true,true))safe=false;
-         colors.add(p.slice(3).map(n=>Math.round(n*255)).join(','));
+         if(!inside&&d< -s.r.w/2-.9&&p[4]>p[5]&&Math.abs(p[3]-p[4])<.03){paved++;depth=Math.max(depth,-d-s.r.w/2);}
+         colors.add(color);
         }
        }
-       return {safe,count,curb:colors.has('170,164,147'),dirt:colors.has('120,103,74'),grass:colors.has('153,147,101'),pair:colors.has('217,217,208'),hatch:colors.has('224,224,214')};
+       return {safe,count,paved,depth,curb:colors.has('155,152,140'),grass:colors.has('153,147,101'),pair:colors.has('217,217,208'),hatch:colors.has('224,224,214'),shoulder:colors.has('133,132,124'),edge:colors.has('222,222,214')};
       }
-      try{return {low:render(store,0,false),high:render(store,1,false),opposite:render(other,1,true),gap:Math.max(...store.map(s=>sevenMedianGap39(s,.5)))}}
+      try{return {low:render(store,0,false),high:render(store,1,false),opposite:render(other,1,true)}}
       finally{geom=old}
     });
-    assert(median39.gap>.45&&median39.low.safe&&median39.high.safe&&median39.opposite.safe,JSON.stringify(median39));
-    assert(median39.low.curb&&median39.high.dirt&&!median39.low.grass&&median39.high.grass&&median39.high.pair&&median39.opposite.hatch,JSON.stringify(median39));
-    await page.screenshot({path:'browser-smoke-seven-front-median39.png'});
+    assert(median40.low.safe&&median40.high.safe&&median40.opposite.safe,JSON.stringify(median40));
+    assert(median40.low.curb&&median40.low.paved>20&&median40.high.depth>2&&!median40.high.grass&&median40.high.pair&&median40.high.hatch&&median40.opposite.pair&&median40.opposite.shoulder&&median40.opposite.edge,JSON.stringify(median40));
+    await page.screenshot({path:'browser-smoke-seven-front-paved40.png'});
+    await page.evaluate(()=>{history.replaceState(null,'','#seven-front-opposite');startRoute24()});
+    await page.waitForFunction(()=>+roadContact(player.x,player.z,true,true)?.road.id===675827190&&!renderFailed);
+    const opp40=await page.evaluate(()=>[player.x,player.z]);
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,opp40,{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
+    await page.screenshot({path:'browser-smoke-seven-opposite40.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
