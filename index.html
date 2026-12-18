@@ -1913,7 +1913,37 @@ function sevenLotMarkings48(p,poly=cleanPoly(p.points||[])){
   return [[at(0,-1),at(1,-1),at(1,1),at(0,1)]];
  });
 }
-function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(+p.osmId===SEVEN_PARKING43){for(const ink of sevenLotMarkings48(p,poly))roadDrape(ink,rgb('e3e2d7'),v=>(sevenRetainingGround51(...v)??terrain(...v)+.043)+.014);return}if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
+// The large outer white outline visible in the independently licensed 25cm ortho.
+const SEVEN_LOT_FRAME69=[
+ [35.268866812,139.641443301],[35.268748660,139.641545251],
+ [35.268727760,139.641510952],[35.268846474,139.641408314]
+].map(p=>toXZ(...p));
+function sevenLotFrame69(p,lot=cleanPoly(p.points||[])){
+ if(mode!=='real'||p.kind!=='parking'||+p.osmId!==SEVEN_PARKING43||lot.length<3)return [];
+ const points=SEVEN_LOT_FRAME69,sign=Math.sign(area(points)),w=.17;
+ const normals=points.map((a,i)=>{
+  const b=points[(i+1)%4],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+  return [-sign*dz/l,sign*dx/l];
+ });
+ const rim=points.map((a,i)=>{
+  const u=normals[(i+3)%4],v=normals[i],k=w/(1+u[0]*v[0]+u[1]*v[1]);
+  const m=[k*(u[0]+v[0]),k*(u[1]+v[1])];
+  return [a.map((c,j)=>c+m[j]),a.map((c,j)=>c-m[j])];
+ });
+ const bands=rim.map((a,i)=>{const b=rim[(i+1)%4];return [a[0],b[0],b[1],a[1]]});
+ for(const [a,b,c,d] of bands){
+  const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.35),at=(t,f)=>a.map((v,j)=>
+   (v+(b[j]-v)*t)*(1-f)+(d[j]+(c[j]-d[j])*t)*f);
+  for(let i=0;i<=n;i++)for(const f of [0,.5,1]){
+   const q=at(i/n,f);
+   if(!inside(...q,lot)||sevenAccessGround43(...q)!==null||roadContact(...q,false,true)||
+    urbanBuildingDist23(...q,1)<.4||yardBoundaryBlocked(...q,.16)||
+    SEVEN_LOT_INK48.some(p=>segmentDist(...q,p.a,p.b)<.45))return [];
+  }
+ }
+ return bands;
+}
+function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(+p.osmId===SEVEN_PARKING43){for(const ink of sevenLotMarkings48(p,poly))roadDrape(ink,rgb('e3e2d7'),v=>(sevenRetainingGround51(...v)??terrain(...v)+.043)+.014);for(const ink of sevenLotFrame69(p,poly))roadDrape(ink,rgb('e2e0d4'),v=>(sevenRetainingGround51(...v)??terrain(...v)+.043)+.014);return}if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
 // No invented parking-space counts or stall positions. Surface pattern is illustrative.
 if(['concrete','paving_stones'].includes(p.surface)){let [x0,x1,z0,z1]=waterBounds(poly);for(let x=Math.ceil(x0/2)*2;x<x1;x+=2)for(let z=Math.ceil(z0/2)*2;z<z1;z+=2){if([ [x,z],[x,z+1.6] ].every(v=>inside(...v,poly)))strip([x,z],[x,z+1.6],.025,rgb('8f9289'),.060)}}}
 // v0.5.19: public parking footprints, inferred stall layout and fictional parked vehicles.

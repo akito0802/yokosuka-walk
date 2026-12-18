@@ -868,6 +868,32 @@ const server=http.createServer((req,res)=>{
     assert(parking48?.lines===3&&parking48.lengths.filter(l=>l>9&&l<10).length===1&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
     console.log(JSON.stringify({parking48}));
 
+    const lotFrame69=await page.evaluate(()=>{
+      const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43),saved=geom;
+      if(!lot)return null;
+      const b=sevenLotFrame69(lot),center=centroid(SEVEN_LOT_FRAME69);
+      const noFill=b.every(p=>!inside(...center,p));
+      const lengths=SEVEN_LOT_FRAME69.map((q,i)=>Math.hypot(q[0]-SEVEN_LOT_FRAME69[(i+1)%4][0],q[1]-SEVEN_LOT_FRAME69[(i+1)%4][1]));
+      try{
+        const visibility=[0,1].map(detail=>{
+          geom=[];mappedParkingModel(lot,detail);
+          let n=0,bad=0;
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='226,224,212')continue;
+            n++;
+            if(!inside(x,z,lot.points)||sevenAccessGround43(x,z)!==null||roadContact(x,z,false,true)||
+               Math.abs(y-(sevenRetainingGround51(x,z)??terrain(x,z)+.043)-.014)>.001)bad++;
+          }
+          return {n,bad};
+        });
+        return {faces:b.length,noFill,lengths,visibility,other:sevenLotFrame69({...lot,osmId:123}).length};
+      }finally{geom=saved;}
+    });
+    assert(lotFrame69?.faces===4&&lotFrame69.noFill&&lotFrame69.other===0&&
+      lotFrame69.lengths.filter(l=>l>15&&l<17).length===2&&lotFrame69.lengths.filter(l=>l>3.7&&l<4.2).length===2&&
+      lotFrame69.visibility.every(x=>x.n>70&&x.bad===0),JSON.stringify(lotFrame69));
+    console.log(JSON.stringify({lotFrame69}));
     const exit49=await page.evaluate(()=>{
       const q=sevenAccess43.find(r=>r.kind==='exit'),entry=sevenAccess43.find(r=>r.kind==='entry'),old=geom;
       if(!q?.side49||!entry)return null;
