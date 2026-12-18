@@ -122,7 +122,17 @@ const server=http.createServer((req,res)=>{
     const pavement23=await page.evaluate(()=>{let records=roadChunks.flatMap(c=>c.segments.flatMap(s=>(s.apron23||[]).map(p=>({s,p}))));let a=records[0];let point=a?apronPoint23(a.s,(a.p.t0+a.p.t1)/2,a.p.sign,a.p.edge+a.p.w/2):null;let finite=point?Number.isFinite(apronGround23(...point)):false;let greenery=props.find(p=>['forest','park'].includes(p.kind)&&p.points?.length>3);let explicit=sideWidth({w:6,tags:{leftWidth:'2.1'}},1);return {audit:urbanPavementAudit23,count:records.length,finite,explicit,valid:records.every(({p})=>p.w>=.25&&p.w<=2.1),greenProtected:records.every(({s,p})=>urbanCoverKind23(...apronPoint23(s,(p.t0+p.t1)/2,p.sign,p.edge+p.w))!=='green'),greenery:!!greenery}});
     console.log(JSON.stringify({pavement23}));assert.equal(pavement23.count,pavement23.audit.segments);assert(pavement23.count>0&&pavement23.finite&&pavement23.valid&&pavement23.greenProtected&&pavement23.explicit===2.1);
     const street24=await page.evaluate(()=>{
-      const rails=roadDividerPieces.filter(p=>p.source==='survey24');
+      const rails=surveyRails24;
+      const railTest=rails.every(p=>{
+        const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2;
+        return dividerObstructed(x,z,.2)&&!roadContact(x,z,true)&&p.source==='survey24';
+      });
+      const saved=geom;
+      const meshes=rails.every(p=>{
+        geom=[];drawRoadDivider(p,true);
+        return geom.length>0&&geom.every(Number.isFinite);
+      });
+      geom=saved;
       const lights=signals24.filter(p=>p.scramble);
       const clear=crossings24.every(c=>{
         for(let i=0;i<=60;i++){
@@ -132,7 +142,7 @@ const server=http.createServer((req,res)=>{
         return true;
       });
       const phases=Array.from({length:48},(_,t)=>lights.map(p=>signalState24(p,t*1000)));
-      return {clear,count:crossings24.length,diagonals:crossings24.filter(c=>c.diagonal).length,
+      return {clear,railTest,meshes,count:crossings24.length,diagonals:crossings24.filter(c=>c.diagonal).length,
         separate:phases.every(a=>!a.some(v=>v.walk)||a.every(v=>v.lamp===2))&&phases.some(a=>a.some(v=>v.walk)),
         masts:lights.length,offRoad:signals24.every(p=>!roadContact(p.x,p.z,true)),
         styles:new Set(rails.map(p=>p.style)).size,unique:new Set(rails.map(p=>JSON.stringify(p.points))).size===rails.length,
@@ -140,7 +150,7 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({street24}));
     assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
-    assert(street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===7);
+    assert(street24.railTest&&street24.meshes&&street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===7);
     await page.locator('#menu').click();
     await page.locator('#roadScenes24 summary').click();
     await page.locator('#route24').selectOption('0');
