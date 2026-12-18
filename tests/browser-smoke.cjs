@@ -1016,8 +1016,8 @@ const server=http.createServer((req,res)=>{
         return {n:sevenExitWall71.length,len,draw,bad,solid,safe,above};
       }finally{geom=saved;}
     });
-    assert(exitWall71?.n===3&&exitWall71.len>2.9&&exitWall71.len<3.3&&exitWall71.draw>55&&exitWall71.bad===0&&
-      exitWall71.solid===9&&exitWall71.safe&&exitWall71.above>12,JSON.stringify(exitWall71));
+    assert(exitWall71?.n===5&&exitWall71.len>5.1&&exitWall71.len<5.45&&exitWall71.draw>90&&exitWall71.bad===0&&
+      exitWall71.solid===15&&exitWall71.safe&&exitWall71.above>12,JSON.stringify(exitWall71));
     console.log(JSON.stringify({exitWall71}));
 
     const storeEdge52=await page.evaluate(()=>{
