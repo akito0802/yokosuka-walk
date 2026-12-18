@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.36/);
+    assert.match(await page.title(),/v0\.5\.37/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -431,6 +431,31 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>streetChunks.some(c=>c.count>0&&Math.hypot(c.x-player.x,c.z-player.z)<55&&c.items.some(p=>p.source==='ikegami7-photo-wbeam'))&&!renderFailed);
     await page.screenshot({path:'browser-smoke-ikegami7-west-rail36.png'});
 
+    await page.evaluate(()=>{history.replaceState(null,'','#ikegami7');startRoute24()});
+    await page.waitForFunction(()=>Math.hypot(player.x+348.16,player.z+887.38)<8&&!renderFailed);
+    const west37=await page.evaluate(()=>{
+      const sections=roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===PARK_WEST_PATH37),
+        near=sections.find(s=>Math.hypot(s.a[0]-PARK_WEST_ENTRY37[0],s.a[1]-PARK_WEST_ENTRY37[1])<.20),
+        far=sections.find(s=>s!==near);
+      if(!near||!far)return null;
+      const old=geom;try{
+        const stats=(s,d)=>{geom=[];parkWestPaving37(s,d);let valid=true,colors=new Set();for(let i=0;i<geom.length;i+=6){
+          const dx=geom[i]-s.a[0],dz=geom[i+2]-s.a[1],along=dx*s.ux+dz*s.uz,side=dx*s.nx+dz*s.nz;
+          if(along<-.01||along>Math.min(5.6,s.l)+.01||Math.abs(side)>s.r.w/2+.01)valid=false;
+          colors.add(geom.slice(i+3,i+6).map(x=>Math.round(x*255)).join(','));
+        }return {n:geom.length,valid:valid&&geom.every(Number.isFinite),joints:colors.has('155,143,121'),cap:colors.has('192,181,160'),tiles:colors.has('185,173,150')};};
+        const center=roadPoint(near,Math.min(3/near.l,.42),0),
+          up=roadPoint(near,Math.min(1.1/near.l,.24),0);
+        return {low:stats(near,0),high:stats(near,1),far:stats(far,1),route:roadContact(center[0],center[2])?.road.id,xx:up[0],zz:up[2],yaw:Math.atan2(near.ux,-near.uz),clear:!blocked(up[0],up[2],.35)};
+      }finally{geom=old}
+    });
+    assert(west37&&west37.low.valid&&west37.high.valid&&west37.clear&&west37.route===328814556);
+    assert(west37.far.n===0&&west37.low.cap&&!west37.low.tiles&&west37.high.joints&&west37.high.tiles&&west37.high.n>west37.low.n&&west37.high.n<16000);
+    await page.evaluate(({xx,zz,yaw})=>{Object.assign(player,{x:xx,z:zz,yaw,pitch:-.42,third:false,jump:0,vy:0});cameraGround21=null;},west37);
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(([x,z])=>Math.hypot(player.x-x,player.z-z)>.55,[west37.xx,west37.zz],{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
+    await page.screenshot({path:'browser-smoke-ikegami7-west-paving37.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
