@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.26\.1/);
+    assert.match(await page.title(),/v0\.5\.26\.2/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -166,6 +166,12 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#roadSelect25').inputValue(),'328323092');assert.equal(await page.locator('#roadEdge251').inputValue(),'23');
     assert.match(await page.locator('#roadEdgeNote251').textContent(),/2025年8月撮影・2026年12月18日参照/);
     assert.match(await page.locator('#roadPano25').getAttribute('href'),/viewpoint=35\.264/);
+    const beforeGoal=await page.evaluate(()=>[player.x,player.z]);
+    await page.locator('#roadEdgeGoal262').click();
+    assert.match(await page.locator('#roadEdgeGoalStatus262').textContent(),/設定しました/);
+    const newGoal=await page.evaluate(()=>({goal,player:[player.x,player.z],road:roadContact(goal.x,goal.z,true,true)?.road.id}));
+    assert.equal(newGoal.road,328323092);assert.deepEqual(newGoal.player,beforeGoal);
+
     await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
