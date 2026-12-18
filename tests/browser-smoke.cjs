@@ -735,6 +735,28 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify({outside46}));
 
 
+    const parking48=await page.evaluate(()=>{
+      const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43),old=geom;
+      if(!lot)return null;
+      const marks=sevenLotMarkings48(lot),other=sevenLotMarkings48({...lot,osmId:1});
+      const touches=marks.flat().some(q=>!inside(...q,lot.points)||sevenAccessGround43(...q)!==null||roadContact(...q,false,true));
+      const both=[0,1].map(detail=>{
+        geom=[];mappedParkingModel(lot,detail);
+        let count=0,bad=0;
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z,r,g,b]=geom.slice(i,i+6);
+          if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='227,226,215')continue;
+          count++;
+          if(!Number.isFinite(y)||Math.abs(y-terrain(x,z)-.057)>.001)bad++;
+        }
+        return {count,bad};
+      });
+      geom=old;
+      return {lines:marks.length,other:other.length,touches,both};
+    });
+    assert(parking48?.lines===2&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
+    console.log(JSON.stringify({parking48}));
+
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}

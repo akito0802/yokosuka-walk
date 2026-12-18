@@ -1233,7 +1233,27 @@ function yardBoundaryBlocked(x,z,r=.33){for(let i=Math.floor((x-r-.25)/32);i<=Ma
 function yardBlocked(x,z,r=.33){if(boundaryBlockedGate22(x,z,r))return true;if(bridgeCandidate(x,z,player.bridgeId)||stairSurface(x,z)!==null||park3StepGround(x,z)!==null||roadContact(x,z,false,true))return false;return yardPrivateAt(x,z)||yardBoundaryBlocked(x,z,r)}
 function prepareYards(){yardAreaIndex=new Map();yardLineIndex=new Map();yardAudit={parking:0,privateParking:0,residentialArea:0,boundaries:0,gates:0,carport:0,garage:0,shed:0,driveways:0,parkingSurfaceTagged:0,parkingCapacityTagged:0};for(let b of buildings){if(b.usage==='carport')yardAudit.carport++;else if(['garage','garages'].includes(b.usage))yardAudit.garage++;else if(b.usage==='shed')yardAudit.shed++}yardAudit.driveways=roads.filter(r=>r.tags?.service==='driveway').length;for(let p of props){if(p.kind==='residentialArea'){yardAudit.residentialArea++;continue}if(p.kind==='gate'){yardAudit.gates++;continue}if(p.kind==='parking'&&p.points?.length>=3){yardAudit.parking++;if(['private','no'].includes(p.access))yardAudit.privateParking++;if(p.surface)yardAudit.parkingSurfaceTagged++;if(Number.isFinite(p.capacity)&&p.capacity>0)yardAudit.parkingCapacityTagged++;yardIndexPut(yardAreaIndex,p,waterBounds(p.points))}if(['wall','fence','hedge'].includes(p.kind)&&p.points?.length>1){yardAudit.boundaries++;for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],thick=p.kind==='hedge'?.40:p.kind==='wall'?.18:.07;for(let [q,r] of boundaryParts22(a,b))yardIndexPut(yardLineIndex,{a:q,b:r,thick},waterBounds([q,r]).map((v,i)=>v+(i%2?1:-1)))}}}}
 function yardSurfaceColor(s){return rgb(({asphalt:'777d7c',concrete:'b4b5ac',paving_stones:'aaa79c',gravel:'a49f90',fine_gravel:'b0aa9a',ground:'9c8b71',dirt:'9c8b71',grass:'83956b'})[s]||'a5a69e')}
-function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(!detail||+p.osmId===SEVEN_PARKING43)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
+// Measured from the independent 25 cm aerial image; missing or obscured paint is not extrapolated.
+const SEVEN_LOT_INK48=[
+ {a:toXZ(35.26865868,139.64164919),b:toXZ(35.26867001,139.64168489),w:.28},
+ {a:toXZ(35.26865418,139.64165058),b:toXZ(35.26866438,139.64168765),w:.28}
+];
+function sevenLotMarkings48(p,poly=cleanPoly(p.points||[])){
+ if(mode!=='real'||p.kind!=='parking'||+p.osmId!==SEVEN_PARKING43||poly.length<3)return [];
+ return SEVEN_LOT_INK48.flatMap(({a,b,w})=>{
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+  const at=(t,v)=>[a[0]+dx*t+nx*v,a[1]+dz*t+nz*v];
+  // Reject rather than bringing paint from the adjoining lot or driveway into this polygon.
+  const n=Math.ceil(l/.25);
+  for(let i=0;i<=n;i++)for(const v of [-1,0,1]){
+   const q=at(i/n,v);
+   if(!inside(...q,poly)||sevenAccessGround43(...q)!==null||roadContact(...q,false,true)||
+    urbanBuildingDist23(...q,1)<.30||yardBoundaryBlocked(...q,.12))return [];
+  }
+  return [[at(0,-1),at(1,-1),at(1,1),at(0,1)]];
+ });
+}
+function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(+p.osmId===SEVEN_PARKING43){for(const ink of sevenLotMarkings48(p,poly))roadDrape(ink,rgb('e3e2d7'),v=>terrain(...v)+.057);return}if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
 // No invented parking-space counts or stall positions. Surface pattern is illustrative.
 if(['concrete','paving_stones'].includes(p.surface)){let [x0,x1,z0,z1]=waterBounds(poly);for(let x=Math.ceil(x0/2)*2;x<x1;x+=2)for(let z=Math.ceil(z0/2)*2;z<z1;z+=2){if([ [x,z],[x,z+1.6] ].every(v=>inside(...v,poly)))strip([x,z],[x,z+1.6],.025,rgb('8f9289'),.060)}}}
 // v0.5.19: public parking footprints, inferred stall layout and fictional parked vehicles.
