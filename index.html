@@ -1,7 +1,7 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>YOKOSUKA WALK • v0.5.42</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>YOKOSUKA WALK • v0.5.43</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c25;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none}button{font:inherit;color:inherit;background:#243b47df;border:1px solid #ffffff30;border-radius:12px;padding:10px 13px;cursor:pointer;touch-action:none}button:active{background:#527b83}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 4px #000}#hud small{letter-spacing:.18em;font-size:10px}#hud h1{font-size:22px;margin:2px 0}#status{font-size:11px;background:#14232ccc;padding:5px 8px;border-radius:6px;display:inline-block;max-width:65vw}#metrics{font-size:12px;margin-top:5px}#topright{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:grid;gap:5px;justify-items:end}#mini{width:116px;height:116px;border:2px solid #ffffffae;border-radius:15px;background:#d1d9be;box-shadow:0 4px 16px #0004}#topright button{padding:7px 10px;font-size:11px}#topright #miniMode31{position:relative;display:block;padding:0;border:0;border-radius:15px;background:transparent}#miniMode31 canvas{display:block}#miniMode31:focus-visible{outline:2px solid #ffe4a3;outline-offset:3px}#miniModeLabel31{display:block;width:max-content;margin:3px 0 0 auto;padding:2px 5px;border-radius:5px;background:#14232cf0;color:white;font-size:10px;font-weight:650;white-space:nowrap;pointer-events:none}#joy{position:absolute;bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px));left:max(22px,env(safe-area-inset-left));height:112px;width:112px;border:2px solid #ffffff55;background:#13222e65;border-radius:50%;touch-action:none}#knob{position:absolute;left:32px;top:32px;width:44px;height:44px;border:1px solid #ffffff80;background:#e8f5ee80;border-radius:50%;pointer-events:none}#actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(34px,calc(env(safe-area-inset-bottom) + 18px));display:grid;grid-template-columns:repeat(2,57px);gap:9px}#actions{z-index:5;pointer-events:auto}#joy{z-index:5;user-select:none;-webkit-user-select:none}#actions button{height:54px;padding:0;border-radius:50%;font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#actions button:active{transform:scale(.95)}#jump.air{background:#426d9a}#actions .on{background:#2f8875e8}#tip{position:absolute;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:10px;color:white;background:#14232cb8;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}#cross{position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:50%;background:#fff9;pointer-events:none}#panel{position:absolute;inset:0;background:#0e2029b5;display:grid;place-items:center;padding:16px;z-index:10;touch-action:auto}#panel[hidden]{display:none}#panel article{width:min(430px,100%);max-height:92%;overflow:auto;touch-action:pan-y;background:#172c37;border:1px solid #ffffff30;border-radius:22px;padding:20px;box-shadow:0 18px 70px #0007}#panel h2{margin:0 0 8px;font-size:23px}#panel p{font-size:13px;line-height:1.65;color:#c6d8de}#panel button{width:100%;margin-top:8px}#panel .primary{background:#26866f;border:0;font-weight:700}#credits{font-size:10px!important}a{color:#9fe4d7}#error{position:absolute;inset:40% 10%;z-index:20;background:#1b303a;padding:20px;border-radius:15px;display:none}@media(min-width:700px){#mini{width:148px;height:148px}#actions{grid-template-columns:repeat(2,66px)}#actions button{height:62px}#joy{width:128px;height:128px}#knob{left:40px;top:40px}}
 @media(max-height:460px){#mini{width:100px;height:100px}}
-</style></head><body><canvas id="scene"></canvas><div id="hud"><small>YOKOSUKA WALK / v0.5.42</small><h1>池上エリア</h1><div id="status">試作マップ（架空）</div><div id="metrics">徒歩 · 0 m</div><div id="explore" style="font-size:10px"></div><div id="destination" style="font-size:11px;color:#ffe4a3"></div><div id="nearPOI" style="font-size:12px;color:#fff4c7"></div><div id="coords" style="font-size:10px"></div><div id="source" style="font-size:9px">© OpenStreetMap contributors / 国土地理院（実地図時）</div></div><div id="topright"><button id="miniMode31" type="button" aria-label="ミニマップ：進行方向を上にする" aria-pressed="false"><canvas id="mini" width="160" height="160" aria-hidden="true"></canvas><span id="miniModeLabel31" aria-hidden="true">北が上</span></button><button id="menu">☰ メニュー</button><button id="mapButton">全体マップ</button><button id="day">☀ 昼 / 夜</button></div><div id="cross"></div><div id="joy"><div id="knob"></div></div><div id="actions"><button id="run" aria-pressed="false">走る</button><button id="view">視点</button><button id="jump">ジャンプ</button><button id="crouch">しゃがむ</button></div><div id="tip">左スティック＋走る／ジャンプ・スワイプで見回し</div><div id="panel"><article><small style="color:#8ed8c8;letter-spacing:.2em">YOKOSUKA WALK / v0.5.42</small><h2>横須賀を、歩こう。</h2><p>最初の舞台は池上。簡易3Dの街を自由に散歩できる開発試作版。スマホは左スティックとスワイプ、PCは WASD・矢印・マウスドラッグで操作。</p><button class="primary" id="real">池上の実地図で散歩する</button><details id="roadScenes24" style="margin:8px 0;padding:10px;background:#213a47;border-radius:12px"><summary style="color:#9be1ce;font-weight:bold;cursor:pointer">実景と見比べる・池上の道路</summary><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><select id="route24" aria-label="見に行く場所" style="flex:1;min-width:0;color:white;background:#142a35;border:1px solid #446573;border-radius:8px;padding:10px 6px;font-size:14px"></select><button id="visit24" style="width:auto;flex:none;margin:0;padding:10px 12px;background:#7ad9bd;color:#16343a">ここへ移動</button></div><p id="sceneNote24" style="font-size:12px;line-height:1.6"></p><div style="display:flex;gap:14px;font-size:13px"><a id="air24" style="color:#b6e2ff" target="_blank" rel="noopener">国土地理院の航空写真</a><a id="pano24" style="color:#b6e2ff" target="_blank" rel="noopener">ストリートビュー</a></div></details><button id="refresh">地図・標高データを更新</button><button id="start">すぐ遊ぶ（現在のマップ）</button><button id="cancelLoad" hidden>読み込みを中止</button><button id="importOSM">保存したOSM地図（JSON / OSM）を読み込む</button><input id="osmFile" type="file" accept=".json,.osm,.xml" hidden><p style="font-size:11px">通信に失敗する場合は、<a href="https://www.openstreetmap.org/export#map=16/35.26048/139.64588" target="_blank" rel="noopener">OSMのエクスポート画面</a>から池上周辺のOSMファイルを取得して読み込めます。</p><details style="font-size:11px;margin-top:8px"><summary>通信診断</summary><pre id="mapDiagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bde0df"></pre></details><p><a href="./legacy.html">旧版 v0.2.0 で遊ぶ（起動できないとき）</a></p><label style="display:block;margin-top:12px;font-size:13px">建物品質 <select id="quality" style="background:#243b47;color:white;padding:7px;border-radius:7px"><option value="low">軽量</option><option value="normal" selected>標準</option><option value="high">高品質</option></select></label><button id="import">PLATEAU変換済みGeoJSONを読み込む</button><input type="file" id="plateau" accept=".geojson,.json" hidden><button id="clearPlateau">追加建物データを解除</button><p style="font-size:11px">屋根・窓・外壁・庭などはデータがない場合、推定した外観です。PLATEAUは建物の地表面ポリゴンに変換済みのWGS84 GeoJSONのみ対応。</p><label style="display:block;font-size:13px;margin:10px 0"><input type="checkbox" id="streetVisible" checked> 街の設備を表示</label><p id="streetInfo" style="font-size:11px">設備の外観・信号周期は簡易再現。</p><p id="sidewalkInfo" style="font-size:11px;line-height:1.6">歩道情報は地図読込時に集計。</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">航空写真で照合</a> / <a href="https://www.openstreetmap.org/#map=17/35.260478/139.6458827" target="_blank" rel="noopener">OSMで照合</a>。未登録の歩道・縁石は実在しないという意味ではありません。</p><label style="display:block;font-size:13px;margin:10px 0"><input id="autoQuality" type="checkbox" checked> 自動画質調整</label><label style="display:block;font-size:13px">時間帯 <select id="clock"><option value="6">朝 06:00</option><option value="12" selected>昼 12:00</option><option value="17">夕方 17:00</option><option value="22">夜 22:00</option></select></label><label>季節 <select id="season"><option value="spring">春</option><option value="summer" selected>夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></label><label>風 <select id="vegWind"><option value="0">無風</option><option value="1" selected>弱風</option><option value="2">中風</option><option value="3">強風</option></select></label><p id="vegetationInfo" style="font-size:11px"></p><button id="restorePos">保存位置から再開</button><button id="savePos">現在位置を保存</button><button id="reset">スタート地点に戻る</button><p id="notice">仮の街は実際の池上の道路・建物ではありません。公開データの取得には通信が必要です。</p><p id="credits">地理データ：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（ODbL）</a> / 標高：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>（取得時）。実在の住宅内部・住民情報は含みません。</p></article></div><div id="error"></div><div id="mapPanel" hidden style="position:absolute;inset:0;z-index:15;background:#13232ef5;padding:12px;overflow:auto;touch-action:pan-y"><div style="max-width:620px;margin:auto"><h2 style="margin:4px 0">池上・全体マップ</h2><p id="mapSummary" style="font-size:12px"></p><section style="font-size:12px;margin:10px 0;padding:10px;background:#213844;border-radius:10px"><strong>現在地の実景比較</strong><p id="streetCompareNote" style="margin:5px 0"></p><a id="streetCompare" target="_blank" rel="noopener noreferrer" hidden>Google ストリートビューで開く</a><a id="streetCompareAerial" target="_blank" rel="noopener noreferrer" hidden style="margin-left:12px">地理院航空写真</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>建物の個別データ</strong><p style="font-size:12px">全体マップの建物をタップ、または現在地に近い建物を選択。外観は資料で確認できた属性と推定を区別します。</p><button id="nearBuilding">近くの建物を確認</button><pre id="buildingRecord" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui;line-height:1.6"></pre><a id="buildingAerial" hidden target="_blank" rel="noopener noreferrer">地理院航空写真</a> <a id="buildingStreet" hidden target="_blank" rel="noopener noreferrer">ストリートビュー</a> <a id="buildingOSM" hidden target="_blank" rel="noopener noreferrer">OSM元データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>標高・地形情報</strong><label style="display:block;margin:8px 0"><input id="contours" type="checkbox"> 10m間隔の等高線・標高色</label><button id="terrainHere">現在地の地形を確認</button><p id="urbanPavementInfo23" style="font-size:11px;line-height:1.5"></p><details><summary>道路・歩道の個別台帳 v0.5.24</summary><button id="roadRun25">全道路を検査</button><label style="display:block"><input type="checkbox" id="roadOverlay25"> 幅補正・不整合候補を地図表示</label><pre id="roadSummary25" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><div style="display:grid;gap:6px;margin:8px 0"><label>町丁目 <select id="roadDistrict251" style="max-width:100%"><option value="">全地区</option></select></label><label>対象 <select id="roadFilter251" style="max-width:100%"><option value="all">全道路</option><option value="corrected">幅を補正した道路</option><option value="conflict">建物干渉候補</option><option value="gap">舗装確認候補</option><option value="unknown">歩道側不明</option><option value="photo">既存写真参照あり</option><option value="unverified">既存写真参照なし</option></select></label><label>道路名・OSM ID <input id="roadSearch251" type="search" placeholder="名前またはID" style="width:100%;padding:6px;touch-action:auto"></label><p id="roadCount251" style="margin:0;font-size:11px"></p><select id="roadSelect25" aria-label="道路選択" style="max-width:100%"></select><label>幅補正区間 <select id="roadEdge251" style="max-width:100%"><option value="">道路代表地点</option></select></label><pre id="roadEdgeNote251" style="white-space:pre-wrap;font:12px system-ui"></pre><button id="roadEdgeGoal262" disabled>この補正区間を目的地にする</button><small id="roadEdgeGoalStatus262" aria-live="polite"></small><button id="roadEdgeExport251">幅補正区間CSV保存（全件）</button></div><pre id="roadRecord25" style="white-space:pre-wrap;font:12px system-ui"></pre><a id="roadAerial25" hidden target="_blank" rel="noopener">航空写真</a> <a id="roadPano25" hidden target="_blank" rel="noopener">街路画像</a> <a id="roadOsm25" hidden target="_blank" rel="noopener">OSM</a><p><a href="https://www.city.yokosuka.kanagawa.jp/faq/sangyo/toshiseibi/doro/0641.html" target="_blank" rel="noopener">横須賀市公式 道路幅員の確認方法</a></p><button id="roadExport25">全道路台帳CSV保存</button><p style="font-size:11px">青線：幅を補正した区間（濃い青線は選択中）、橙点：干渉候補、黄点：未舗装候補。写真未確認の箇所は推定。既存写真参照地点を維持。</p></details><details><summary>地形・建物・道路の総合整合性 v0.5.22.3</summary><button id="contactRun21">全域の接地・重複候補を検査</button><label style="display:block"><input type="checkbox" id="contactOverlay21"> 検査箇所を地図に表示</label><button id="contactExport21">検査結果・修正前後CSV</button><pre id="contactSummary21" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><p style="font-size:11px">元の地形・輪郭は保持。検査結果は保存DEMと道路幅からの推定。実景写真で確認してください。</p></details><pre id="terrainRecord" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><details><summary>町丁目別標高・道路の集計</summary><pre id="terrainDistricts" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></details><p style="font-size:11px">標高は公開DEMの補間値。勾配・等高線・地表外観は算出・推定であり現地測量ではありません。</p><a href="https://www.gsi.go.jp/gazochosa/gazochosa41019.html" target="_blank" rel="noopener noreferrer">国土地理院 標高データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>電柱・架空線の景観</strong><label style="display:block;margin:8px 0"><input id="utilityScenery" type="checkbox"> 推定の住宅街電柱・通信線を表示（初期ON）</label><p style="font-size:11px">公開地図に住宅街の配電柱が登録されていない場合の架空景観。実際の設備位置・接続・仕様とは異なります。登録位置と推定外観も区別します。</p><pre id="utilityInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>駐車場・駐車車両</strong><label style="display:block;margin:8px 0"><input id="parkingCarsToggle" type="checkbox" checked> 推定の駐車車両を表示</label><p style="font-size:11px">実車の位置・車種・登録番号・現在の空車状況ではありません。駐車場の公開境界と写真由来区画、推定区画を区別。</p><pre id="parkingCarsInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><button id="nearestParkingCar">近くの駐車車両を地図に表示</button><pre id="parkingCarRecord" style="white-space:pre-wrap;font:12px system-ui"></pre></section><details id="equipmentPanel26" style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><summary>道路設備・実景照合台帳 v0.5.24</summary><p style="font-size:11px">OSM登録・過去の写真参照モデル・推定景観を分離。新規画像照合は未実施。道路設備の候補一覧で、現物の個数ではありません。</p><button id="equipRun26">道路設備を調査</button><pre id="equipSummary26" style="white-space:pre-wrap;font:12px system-ui">未調査</pre><div style="display:grid;gap:7px"><label>町丁目 <select id="equipDistrict26"><option value="">全地区</option></select></label><label>設備 <select id="equipKind26"><option value="">全種類</option></select></label><label>根拠 <select id="equipSource26"><option value="">すべて</option><option value="osm">OSM登録</option><option value="photo">過去の写真参照</option><option value="estimate">推定・未確認</option></select></label><label>検索 <input id="equipSearch26" type="search" placeholder="設備名・道路ID・設備ID" style="width:100%;touch-action:auto"></label><label><input id="equipOverlay26" type="checkbox"> 絞り込んだ設備を地図に表示</label><p id="equipCount26" style="margin:0;font-size:11px"></p><select id="equipSelect26" aria-label="設備選択" style="max-width:100%"></select><pre id="equipRecord26" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui"></pre><div><a id="equipPano26" target="_blank" rel="noopener noreferrer" hidden>ストリートビュー</a> <a id="equipAir26" target="_blank" rel="noopener noreferrer" hidden>航空写真</a> <a id="equipOsm26" target="_blank" rel="noopener noreferrer" hidden>OSM</a></div><button id="equipExport26">設備調査CSV（全件）</button><hr style="border:0;border-top:1px solid #ffffff30;width:100%"><strong>道路設備のモデル整合性検査</strong><button id="equipAuditRun27">信号・防護柵の検査</button><pre id="equipAuditSummary27" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><select id="equipIssue27" aria-label="検査候補" style="max-width:100%"></select><pre id="equipIssueText27" style="white-space:pre-wrap;font:12px system-ui"></pre><div><a id="equipIssuePano27" hidden target="_blank" rel="noopener noreferrer">ストリートビュー</a> <a id="equipIssueAir27" hidden target="_blank" rel="noopener noreferrer">航空写真</a></div><label><input id="equipIssueOverlay27" type="checkbox"> 検査候補を地図表示</label><button id="equipIssueCSV27">検査候補CSV保存</button><p style="font-size:11px">モデル内の計算上の候補。現実の設備位置・信号制御を確認したものではありません。自動で地物の位置を変更しません。</p></div><p style="font-size:11px">青：OSM、緑：過去の写真参照、紫：推定。選択中は橙色の輪。分割された柵は区間単位。</p></details><details><summary>塀・擁壁・フェンスの個別台帳 v0.5.22.3</summary><button id="boundaryRun22">登録構造物を検査</button><label style="display:block"><input id="boundaryOverlay22" type="checkbox"> 地図に構造物を表示</label><pre id="boundarySummary22" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><select id="boundarySelect22"></select><pre id="boundaryRecord22" style="white-space:pre-wrap;font:12px system-ui"></pre><a id="boundaryAerial22" hidden target="_blank" rel="noopener">航空写真</a> <a id="boundaryStreet22" hidden target="_blank" rel="noopener">ストリートビュー</a> <a id="boundaryOsm22" hidden target="_blank" rel="noopener">OSM</a><button id="boundaryExport22">個別台帳CSV保存</button><label style="display:block;margin-top:8px"><input id="residentialRailToggle22" type="checkbox" checked> 住宅街の推定防護柵・フェンスを表示</label><p id="residentialRailInfo22" style="font-size:11px"></p><button id="residentialRailExport22">推定防護柵の座標CSV</button><p style="font-size:11px">住宅街の傾斜・高低差から推定。最大720区間。紫線は推定景観（通行判定なし）。実在位置の調査候補：池上7丁目の団地カーブ、池上4丁目の道路沿いフェンス。</p><a href="https://www.komei.or.jp/km/t-hironobu/%E5%9C%B0%E5%9F%9F%E3%81%AE%E5%AE%9F%E7%B8%BE/%E6%B1%A0%E4%B8%8A%E3%82%A8%E3%83%AA%E3%82%A2/" target="_blank" rel="noopener">池上の整備記録（参考）</a><p style="font-size:11px">位置は保存地図、材質・寸法が不明な場合は推定。未登録の壁は追加しない。</p></details><button id="buildingOverlapExport" style="margin:6px 0">建物重複検査の結果をJSON保存</button><p style="font-size:11px"><a href="docs/building-overlap-v0.5.20.6.csv" download>1,176組の個別照合・判定一覧（CSV）</a> / 実景未確認の輪郭照合結果</p><p id="precisionInfo" style="font-size:11px;overflow-wrap:anywhere">高精度レイヤー未取得</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">国土地理院の航空写真で照合</a>（手動）</p><canvas id="fullMap" width="512" height="512" style="width:100%;max-height:52vh;object-fit:contain;background:#bdc9b2;border-radius:12px"></canvas><label style="display:block;margin:8px 0">目的地・開始地点 <select id="poiSelect" style="max-width:100%;padding:8px"></select></label><button id="setGoal">目的地に設定</button> <button id="startPOI">付近から開始</button> <button id="clearGoal">解除</button><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3 style="margin:0 0 8px">店舗を探す</h3><label>業種 <select id="shopFilter" style="max-width:100%;padding:7px"><option value="all">すべて</option></select></label><input id="shopQuery" type="search" placeholder="店舗名を検索" style="width:100%;padding:10px;margin:8px 0;touch-action:auto"><select id="shopSelect" style="width:100%;padding:8px"></select><p id="shopDetail" style="font-size:12px;white-space:pre-line"></p><label style="font-size:12px">ゲーム内曜日 <select id="shopDay"><option value="0">日</option><option value="1">月</option><option value="2" selected>火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></label><button id="shopGoal" style="margin-top:8px">店舗入口を目的地に設定</button><p style="font-size:12px">入口の位置を調整：下の拡大地図で建物の外壁をタップ（手動補正として端末保存）</p><canvas id="entranceMap" width="320" height="240" style="width:100%;height:auto;touch-action:none;border:1px solid #83979b;border-radius:8px"></canvas><button id="resetEntrance" style="margin-top:8px">入口補正を解除</button><p style="font-size:12px"><a id="shopAerial" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">地理院地図の航空写真で確認</a> <a id="shopStreetView" target="_blank" rel="noopener noreferrer" hidden>ストリートビュー</a> <a id="shopOfficialLink" target="_blank" rel="noopener noreferrer" hidden>公式サイト</a> <a id="shopPhotoLink" target="_blank" rel="noopener noreferrer" hidden>外観写真の出典</a><p id="shopEvidenceSummary" style="font-size:11px;line-height:1.5"></p>（出典：国土地理院）</p></section><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3>公共施設を探す</h3><select id="facilityFilter" style="width:100%;padding:8px"><option value="all">すべて</option></select><input id="facilityQuery" type="search" placeholder="施設名で検索" style="width:100%;padding:8px;margin:8px 0;touch-action:auto"><select id="facilitySelect" style="width:100%;padding:8px"></select><p id="facilityDetail" style="font-size:12px;white-space:pre-line"></p><a id="facilitySource" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">公式・公開情報</a><a id="facilityAerial" target="_blank" rel="noopener noreferrer" style="display:block;color:#aee1ff;margin-top:8px">地理院航空写真を開く</a><div id="parkEditor" hidden style="margin-top:12px;padding:9px;background:#132c36;border-radius:8px"><h4 style="margin:0 0 7px">公園の設備配置補正</h4><select id="parkEditType" style="width:100%;padding:7px"></select><p id="parkEditHelp" style="font-size:12px"></p><canvas id="parkEditMap" width="640" height="360" style="width:100%;height:auto;touch-action:none;border:1px solid #9caaa1"></canvas><p id="parkEditStatus" style="font-size:12px"></p><button id="parkEditReset">配置補正を解除</button> <button id="parkEditCopy">配置データを表示</button><textarea id="parkEditExport" readonly hidden style="width:100%;height:100px;touch-action:auto"></textarea></div><button id="facilityGoal" style="display:block;margin-top:8px">施設付近を目的地に設定</button></section><button id="closeMap" style="display:block;width:100%;margin-top:12px">閉じる</button><p style="font-size:11px">探索率はマップ範囲内40m区画の目安。目的地は直線案内。</p></div></div>
+</style></head><body><canvas id="scene"></canvas><div id="hud"><small>YOKOSUKA WALK / v0.5.43</small><h1>池上エリア</h1><div id="status">試作マップ（架空）</div><div id="metrics">徒歩 · 0 m</div><div id="explore" style="font-size:10px"></div><div id="destination" style="font-size:11px;color:#ffe4a3"></div><div id="nearPOI" style="font-size:12px;color:#fff4c7"></div><div id="coords" style="font-size:10px"></div><div id="source" style="font-size:9px">© OpenStreetMap contributors / 国土地理院（実地図時）</div></div><div id="topright"><button id="miniMode31" type="button" aria-label="ミニマップ：進行方向を上にする" aria-pressed="false"><canvas id="mini" width="160" height="160" aria-hidden="true"></canvas><span id="miniModeLabel31" aria-hidden="true">北が上</span></button><button id="menu">☰ メニュー</button><button id="mapButton">全体マップ</button><button id="day">☀ 昼 / 夜</button></div><div id="cross"></div><div id="joy"><div id="knob"></div></div><div id="actions"><button id="run" aria-pressed="false">走る</button><button id="view">視点</button><button id="jump">ジャンプ</button><button id="crouch">しゃがむ</button></div><div id="tip">左スティック＋走る／ジャンプ・スワイプで見回し</div><div id="panel"><article><small style="color:#8ed8c8;letter-spacing:.2em">YOKOSUKA WALK / v0.5.43</small><h2>横須賀を、歩こう。</h2><p>最初の舞台は池上。簡易3Dの街を自由に散歩できる開発試作版。スマホは左スティックとスワイプ、PCは WASD・矢印・マウスドラッグで操作。</p><button class="primary" id="real">池上の実地図で散歩する</button><details id="roadScenes24" style="margin:8px 0;padding:10px;background:#213a47;border-radius:12px"><summary style="color:#9be1ce;font-weight:bold;cursor:pointer">実景と見比べる・池上の道路</summary><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><select id="route24" aria-label="見に行く場所" style="flex:1;min-width:0;color:white;background:#142a35;border:1px solid #446573;border-radius:8px;padding:10px 6px;font-size:14px"></select><button id="visit24" style="width:auto;flex:none;margin:0;padding:10px 12px;background:#7ad9bd;color:#16343a">ここへ移動</button></div><p id="sceneNote24" style="font-size:12px;line-height:1.6"></p><div style="display:flex;gap:14px;font-size:13px"><a id="air24" style="color:#b6e2ff" target="_blank" rel="noopener">国土地理院の航空写真</a><a id="pano24" style="color:#b6e2ff" target="_blank" rel="noopener">ストリートビュー</a></div></details><button id="refresh">地図・標高データを更新</button><button id="start">すぐ遊ぶ（現在のマップ）</button><button id="cancelLoad" hidden>読み込みを中止</button><button id="importOSM">保存したOSM地図（JSON / OSM）を読み込む</button><input id="osmFile" type="file" accept=".json,.osm,.xml" hidden><p style="font-size:11px">通信に失敗する場合は、<a href="https://www.openstreetmap.org/export#map=16/35.26048/139.64588" target="_blank" rel="noopener">OSMのエクスポート画面</a>から池上周辺のOSMファイルを取得して読み込めます。</p><details style="font-size:11px;margin-top:8px"><summary>通信診断</summary><pre id="mapDiagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bde0df"></pre></details><p><a href="./legacy.html">旧版 v0.2.0 で遊ぶ（起動できないとき）</a></p><label style="display:block;margin-top:12px;font-size:13px">建物品質 <select id="quality" style="background:#243b47;color:white;padding:7px;border-radius:7px"><option value="low">軽量</option><option value="normal" selected>標準</option><option value="high">高品質</option></select></label><button id="import">PLATEAU変換済みGeoJSONを読み込む</button><input type="file" id="plateau" accept=".geojson,.json" hidden><button id="clearPlateau">追加建物データを解除</button><p style="font-size:11px">屋根・窓・外壁・庭などはデータがない場合、推定した外観です。PLATEAUは建物の地表面ポリゴンに変換済みのWGS84 GeoJSONのみ対応。</p><label style="display:block;font-size:13px;margin:10px 0"><input type="checkbox" id="streetVisible" checked> 街の設備を表示</label><p id="streetInfo" style="font-size:11px">設備の外観・信号周期は簡易再現。</p><p id="sidewalkInfo" style="font-size:11px;line-height:1.6">歩道情報は地図読込時に集計。</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">航空写真で照合</a> / <a href="https://www.openstreetmap.org/#map=17/35.260478/139.6458827" target="_blank" rel="noopener">OSMで照合</a>。未登録の歩道・縁石は実在しないという意味ではありません。</p><label style="display:block;font-size:13px;margin:10px 0"><input id="autoQuality" type="checkbox" checked> 自動画質調整</label><label style="display:block;font-size:13px">時間帯 <select id="clock"><option value="6">朝 06:00</option><option value="12" selected>昼 12:00</option><option value="17">夕方 17:00</option><option value="22">夜 22:00</option></select></label><label>季節 <select id="season"><option value="spring">春</option><option value="summer" selected>夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></label><label>風 <select id="vegWind"><option value="0">無風</option><option value="1" selected>弱風</option><option value="2">中風</option><option value="3">強風</option></select></label><p id="vegetationInfo" style="font-size:11px"></p><button id="restorePos">保存位置から再開</button><button id="savePos">現在位置を保存</button><button id="reset">スタート地点に戻る</button><p id="notice">仮の街は実際の池上の道路・建物ではありません。公開データの取得には通信が必要です。</p><p id="credits">地理データ：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（ODbL）</a> / 標高：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>（取得時）。実在の住宅内部・住民情報は含みません。</p></article></div><div id="error"></div><div id="mapPanel" hidden style="position:absolute;inset:0;z-index:15;background:#13232ef5;padding:12px;overflow:auto;touch-action:pan-y"><div style="max-width:620px;margin:auto"><h2 style="margin:4px 0">池上・全体マップ</h2><p id="mapSummary" style="font-size:12px"></p><section style="font-size:12px;margin:10px 0;padding:10px;background:#213844;border-radius:10px"><strong>現在地の実景比較</strong><p id="streetCompareNote" style="margin:5px 0"></p><a id="streetCompare" target="_blank" rel="noopener noreferrer" hidden>Google ストリートビューで開く</a><a id="streetCompareAerial" target="_blank" rel="noopener noreferrer" hidden style="margin-left:12px">地理院航空写真</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>建物の個別データ</strong><p style="font-size:12px">全体マップの建物をタップ、または現在地に近い建物を選択。外観は資料で確認できた属性と推定を区別します。</p><button id="nearBuilding">近くの建物を確認</button><pre id="buildingRecord" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui;line-height:1.6"></pre><a id="buildingAerial" hidden target="_blank" rel="noopener noreferrer">地理院航空写真</a> <a id="buildingStreet" hidden target="_blank" rel="noopener noreferrer">ストリートビュー</a> <a id="buildingOSM" hidden target="_blank" rel="noopener noreferrer">OSM元データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>標高・地形情報</strong><label style="display:block;margin:8px 0"><input id="contours" type="checkbox"> 10m間隔の等高線・標高色</label><button id="terrainHere">現在地の地形を確認</button><p id="urbanPavementInfo23" style="font-size:11px;line-height:1.5"></p><details><summary>道路・歩道の個別台帳 v0.5.24</summary><button id="roadRun25">全道路を検査</button><label style="display:block"><input type="checkbox" id="roadOverlay25"> 幅補正・不整合候補を地図表示</label><pre id="roadSummary25" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><div style="display:grid;gap:6px;margin:8px 0"><label>町丁目 <select id="roadDistrict251" style="max-width:100%"><option value="">全地区</option></select></label><label>対象 <select id="roadFilter251" style="max-width:100%"><option value="all">全道路</option><option value="corrected">幅を補正した道路</option><option value="conflict">建物干渉候補</option><option value="gap">舗装確認候補</option><option value="unknown">歩道側不明</option><option value="photo">既存写真参照あり</option><option value="unverified">既存写真参照なし</option></select></label><label>道路名・OSM ID <input id="roadSearch251" type="search" placeholder="名前またはID" style="width:100%;padding:6px;touch-action:auto"></label><p id="roadCount251" style="margin:0;font-size:11px"></p><select id="roadSelect25" aria-label="道路選択" style="max-width:100%"></select><label>幅補正区間 <select id="roadEdge251" style="max-width:100%"><option value="">道路代表地点</option></select></label><pre id="roadEdgeNote251" style="white-space:pre-wrap;font:12px system-ui"></pre><button id="roadEdgeGoal262" disabled>この補正区間を目的地にする</button><small id="roadEdgeGoalStatus262" aria-live="polite"></small><button id="roadEdgeExport251">幅補正区間CSV保存（全件）</button></div><pre id="roadRecord25" style="white-space:pre-wrap;font:12px system-ui"></pre><a id="roadAerial25" hidden target="_blank" rel="noopener">航空写真</a> <a id="roadPano25" hidden target="_blank" rel="noopener">街路画像</a> <a id="roadOsm25" hidden target="_blank" rel="noopener">OSM</a><p><a href="https://www.city.yokosuka.kanagawa.jp/faq/sangyo/toshiseibi/doro/0641.html" target="_blank" rel="noopener">横須賀市公式 道路幅員の確認方法</a></p><button id="roadExport25">全道路台帳CSV保存</button><p style="font-size:11px">青線：幅を補正した区間（濃い青線は選択中）、橙点：干渉候補、黄点：未舗装候補。写真未確認の箇所は推定。既存写真参照地点を維持。</p></details><details><summary>地形・建物・道路の総合整合性 v0.5.22.3</summary><button id="contactRun21">全域の接地・重複候補を検査</button><label style="display:block"><input type="checkbox" id="contactOverlay21"> 検査箇所を地図に表示</label><button id="contactExport21">検査結果・修正前後CSV</button><pre id="contactSummary21" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><p style="font-size:11px">元の地形・輪郭は保持。検査結果は保存DEMと道路幅からの推定。実景写真で確認してください。</p></details><pre id="terrainRecord" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><details><summary>町丁目別標高・道路の集計</summary><pre id="terrainDistricts" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></details><p style="font-size:11px">標高は公開DEMの補間値。勾配・等高線・地表外観は算出・推定であり現地測量ではありません。</p><a href="https://www.gsi.go.jp/gazochosa/gazochosa41019.html" target="_blank" rel="noopener noreferrer">国土地理院 標高データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>電柱・架空線の景観</strong><label style="display:block;margin:8px 0"><input id="utilityScenery" type="checkbox"> 推定の住宅街電柱・通信線を表示（初期ON）</label><p style="font-size:11px">公開地図に住宅街の配電柱が登録されていない場合の架空景観。実際の設備位置・接続・仕様とは異なります。登録位置と推定外観も区別します。</p><pre id="utilityInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>駐車場・駐車車両</strong><label style="display:block;margin:8px 0"><input id="parkingCarsToggle" type="checkbox" checked> 推定の駐車車両を表示</label><p style="font-size:11px">実車の位置・車種・登録番号・現在の空車状況ではありません。駐車場の公開境界と写真由来区画、推定区画を区別。</p><pre id="parkingCarsInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><button id="nearestParkingCar">近くの駐車車両を地図に表示</button><pre id="parkingCarRecord" style="white-space:pre-wrap;font:12px system-ui"></pre></section><details id="equipmentPanel26" style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><summary>道路設備・実景照合台帳 v0.5.24</summary><p style="font-size:11px">OSM登録・過去の写真参照モデル・推定景観を分離。新規画像照合は未実施。道路設備の候補一覧で、現物の個数ではありません。</p><button id="equipRun26">道路設備を調査</button><pre id="equipSummary26" style="white-space:pre-wrap;font:12px system-ui">未調査</pre><div style="display:grid;gap:7px"><label>町丁目 <select id="equipDistrict26"><option value="">全地区</option></select></label><label>設備 <select id="equipKind26"><option value="">全種類</option></select></label><label>根拠 <select id="equipSource26"><option value="">すべて</option><option value="osm">OSM登録</option><option value="photo">過去の写真参照</option><option value="estimate">推定・未確認</option></select></label><label>検索 <input id="equipSearch26" type="search" placeholder="設備名・道路ID・設備ID" style="width:100%;touch-action:auto"></label><label><input id="equipOverlay26" type="checkbox"> 絞り込んだ設備を地図に表示</label><p id="equipCount26" style="margin:0;font-size:11px"></p><select id="equipSelect26" aria-label="設備選択" style="max-width:100%"></select><pre id="equipRecord26" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui"></pre><div><a id="equipPano26" target="_blank" rel="noopener noreferrer" hidden>ストリートビュー</a> <a id="equipAir26" target="_blank" rel="noopener noreferrer" hidden>航空写真</a> <a id="equipOsm26" target="_blank" rel="noopener noreferrer" hidden>OSM</a></div><button id="equipExport26">設備調査CSV（全件）</button><hr style="border:0;border-top:1px solid #ffffff30;width:100%"><strong>道路設備のモデル整合性検査</strong><button id="equipAuditRun27">信号・防護柵の検査</button><pre id="equipAuditSummary27" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><select id="equipIssue27" aria-label="検査候補" style="max-width:100%"></select><pre id="equipIssueText27" style="white-space:pre-wrap;font:12px system-ui"></pre><div><a id="equipIssuePano27" hidden target="_blank" rel="noopener noreferrer">ストリートビュー</a> <a id="equipIssueAir27" hidden target="_blank" rel="noopener noreferrer">航空写真</a></div><label><input id="equipIssueOverlay27" type="checkbox"> 検査候補を地図表示</label><button id="equipIssueCSV27">検査候補CSV保存</button><p style="font-size:11px">モデル内の計算上の候補。現実の設備位置・信号制御を確認したものではありません。自動で地物の位置を変更しません。</p></div><p style="font-size:11px">青：OSM、緑：過去の写真参照、紫：推定。選択中は橙色の輪。分割された柵は区間単位。</p></details><details><summary>塀・擁壁・フェンスの個別台帳 v0.5.22.3</summary><button id="boundaryRun22">登録構造物を検査</button><label style="display:block"><input id="boundaryOverlay22" type="checkbox"> 地図に構造物を表示</label><pre id="boundarySummary22" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><select id="boundarySelect22"></select><pre id="boundaryRecord22" style="white-space:pre-wrap;font:12px system-ui"></pre><a id="boundaryAerial22" hidden target="_blank" rel="noopener">航空写真</a> <a id="boundaryStreet22" hidden target="_blank" rel="noopener">ストリートビュー</a> <a id="boundaryOsm22" hidden target="_blank" rel="noopener">OSM</a><button id="boundaryExport22">個別台帳CSV保存</button><label style="display:block;margin-top:8px"><input id="residentialRailToggle22" type="checkbox" checked> 住宅街の推定防護柵・フェンスを表示</label><p id="residentialRailInfo22" style="font-size:11px"></p><button id="residentialRailExport22">推定防護柵の座標CSV</button><p style="font-size:11px">住宅街の傾斜・高低差から推定。最大720区間。紫線は推定景観（通行判定なし）。実在位置の調査候補：池上7丁目の団地カーブ、池上4丁目の道路沿いフェンス。</p><a href="https://www.komei.or.jp/km/t-hironobu/%E5%9C%B0%E5%9F%9F%E3%81%AE%E5%AE%9F%E7%B8%BE/%E6%B1%A0%E4%B8%8A%E3%82%A8%E3%83%AA%E3%82%A2/" target="_blank" rel="noopener">池上の整備記録（参考）</a><p style="font-size:11px">位置は保存地図、材質・寸法が不明な場合は推定。未登録の壁は追加しない。</p></details><button id="buildingOverlapExport" style="margin:6px 0">建物重複検査の結果をJSON保存</button><p style="font-size:11px"><a href="docs/building-overlap-v0.5.20.6.csv" download>1,176組の個別照合・判定一覧（CSV）</a> / 実景未確認の輪郭照合結果</p><p id="precisionInfo" style="font-size:11px;overflow-wrap:anywhere">高精度レイヤー未取得</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">国土地理院の航空写真で照合</a>（手動）</p><canvas id="fullMap" width="512" height="512" style="width:100%;max-height:52vh;object-fit:contain;background:#bdc9b2;border-radius:12px"></canvas><label style="display:block;margin:8px 0">目的地・開始地点 <select id="poiSelect" style="max-width:100%;padding:8px"></select></label><button id="setGoal">目的地に設定</button> <button id="startPOI">付近から開始</button> <button id="clearGoal">解除</button><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3 style="margin:0 0 8px">店舗を探す</h3><label>業種 <select id="shopFilter" style="max-width:100%;padding:7px"><option value="all">すべて</option></select></label><input id="shopQuery" type="search" placeholder="店舗名を検索" style="width:100%;padding:10px;margin:8px 0;touch-action:auto"><select id="shopSelect" style="width:100%;padding:8px"></select><p id="shopDetail" style="font-size:12px;white-space:pre-line"></p><label style="font-size:12px">ゲーム内曜日 <select id="shopDay"><option value="0">日</option><option value="1">月</option><option value="2" selected>火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></label><button id="shopGoal" style="margin-top:8px">店舗入口を目的地に設定</button><p style="font-size:12px">入口の位置を調整：下の拡大地図で建物の外壁をタップ（手動補正として端末保存）</p><canvas id="entranceMap" width="320" height="240" style="width:100%;height:auto;touch-action:none;border:1px solid #83979b;border-radius:8px"></canvas><button id="resetEntrance" style="margin-top:8px">入口補正を解除</button><p style="font-size:12px"><a id="shopAerial" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">地理院地図の航空写真で確認</a> <a id="shopStreetView" target="_blank" rel="noopener noreferrer" hidden>ストリートビュー</a> <a id="shopOfficialLink" target="_blank" rel="noopener noreferrer" hidden>公式サイト</a> <a id="shopPhotoLink" target="_blank" rel="noopener noreferrer" hidden>外観写真の出典</a><p id="shopEvidenceSummary" style="font-size:11px;line-height:1.5"></p>（出典：国土地理院）</p></section><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3>公共施設を探す</h3><select id="facilityFilter" style="width:100%;padding:8px"><option value="all">すべて</option></select><input id="facilityQuery" type="search" placeholder="施設名で検索" style="width:100%;padding:8px;margin:8px 0;touch-action:auto"><select id="facilitySelect" style="width:100%;padding:8px"></select><p id="facilityDetail" style="font-size:12px;white-space:pre-line"></p><a id="facilitySource" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">公式・公開情報</a><a id="facilityAerial" target="_blank" rel="noopener noreferrer" style="display:block;color:#aee1ff;margin-top:8px">地理院航空写真を開く</a><div id="parkEditor" hidden style="margin-top:12px;padding:9px;background:#132c36;border-radius:8px"><h4 style="margin:0 0 7px">公園の設備配置補正</h4><select id="parkEditType" style="width:100%;padding:7px"></select><p id="parkEditHelp" style="font-size:12px"></p><canvas id="parkEditMap" width="640" height="360" style="width:100%;height:auto;touch-action:none;border:1px solid #9caaa1"></canvas><p id="parkEditStatus" style="font-size:12px"></p><button id="parkEditReset">配置補正を解除</button> <button id="parkEditCopy">配置データを表示</button><textarea id="parkEditExport" readonly hidden style="width:100%;height:100px;touch-action:auto"></textarea></div><button id="facilityGoal" style="display:block;margin-top:8px">施設付近を目的地に設定</button></section><button id="closeMap" style="display:block;width:100%;margin-top:12px">閉じる</button><p style="font-size:11px">探索率はマップ範囲内40m区画の目安。目的地は直線案内。</p></div></div>
 <script>
 // Public facility layer; mapped positions are not measured entrances.
 const FACILITY_LABELS={school:'学校',kindergarten:'幼稚園・保育施設',community:'地域施設',administration:'行政施設',postoffice:'郵便局',police:'交番',firestation:'消防施設',park:'公園',temple:'神社・寺院',hospital:'医療施設',welfare:'福祉施設',toilets:'公共トイレ',bus:'バス停',bicycle:'駐輪場'};
@@ -401,7 +401,7 @@ let stairIndex=new Map();var stairAudit={},slopeAudit={},slopeWallIndex=new Map(
 function stairKey(x,z){return Math.floor(x/16)+','+Math.floor(z/16)}
 function stairSurface(x,z){let best=null,dmin=Infinity;for(let t of stairIndex.get(stairKey(x,z))||[]){let u=((x-t.a[0])*t.dx+(z-t.a[1])*t.dz)/t.l;let d=Math.abs((x-t.a[0])*t.dz-(z-t.a[1])*t.dx);if(u>=0&&u<=1&&d<t.w/2+.12&&d<dmin){best=t.y;dmin=d}}return best}
 function roadJointGround(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of roadJointCells.get((ix+i)+','+(iz+j))||[]){if(Math.hypot(x-p.p[0],z-p.p[1])<=p.w/2+.02&&p.pieces.some(poly=>inside(x,z,poly)))return terrain(x,z)+.172}return null}
-function walkGround(x,z){return bridgeWalkSurface(x,z)??park3StepGround(x,z)??stairSurface(x,z)??crossingGround24(x,z)??roadContact(x,z,false,true)?.y??roadJointGround(x,z)??createParkingSurface(x,z)??apronGround23(x,z)??terrain(x,z)}
+function walkGround(x,z){return bridgeWalkSurface(x,z)??park3StepGround(x,z)??stairSurface(x,z)??crossingGround24(x,z)??sevenAccessGround43(x,z)??roadContact(x,z,false,true)?.y??sevenOuterGround46(x,z)??sevenFootGround57(x,z)??sevenRetainingGround51(x,z)??roadJointGround(x,z)??createParkingSurface(x,z)??apronGround23(x,z)??terrain(x,z)}
 function stairCounts(r){let lengths=r.points.slice(1).map((p,i)=>Math.hypot(p[0]-r.points[i][0],p[1]-r.points[i][1])),total=lengths.reduce((a,b)=>a+b,0),valid=lengths.filter(l=>l>=.05).length,tagged=Number.isInteger(r.stepCount)&&r.stepCount>=valid&&r.stepCount<=1000&&r.stepCount>0;if(!tagged)return lengths.map(l=>l<.05?0:Math.max(1,Math.min(500,Math.round(l/.32))));let n=lengths.map(l=>l<.05?0:1),remain=r.stepCount-valid,weights=lengths.map(l=>l<.05?0:l);let sum=weights.reduce((a,b)=>a+b,0);if(sum<=0)return n;let fractions=weights.map(l=>remain*l/sum);for(let i=0;i<n.length;i++)n[i]+=Math.floor(fractions[i]);let left=r.stepCount-n.reduce((a,b)=>a+b,0),order=fractions.map((v,i)=>({i,f:v-Math.floor(v)})).filter(v=>lengths[v.i]>=.05).sort((a,b)=>b.f-a.f);for(let j=0;j<left;j++)n[order[j%order.length].i]++;return n}
 function makeStairs(r){let counts=stairCounts(r),total=0;for(let i=1;i<r.points.length;i++)total+=Math.hypot(r.points[i][0]-r.points[i-1][0],r.points[i][1]-r.points[i-1][1]);if(total<.1)return;stairAudit.ways=(stairAudit.ways||0)+1;stairAudit.tagged=(stairAudit.tagged||0)+(Number.isFinite(r.stepCount)&&r.stepCount>0?1:0);stairAudit.steps=(stairAudit.steps||0)+counts.reduce((a,b)=>a+b,0);let col=rgb(r.surface==='wood'?'a08b6e':r.surface==='paving_stones'?'a9a497':'bcb8ae');for(let i=1;i<r.points.length;i++){let a=r.points[i-1],b=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;let n=counts[i-1],ux=dx/l,uz=dz/l,nx=-uz*r.w/2,nz=ux*r.w/2;let at=t=>[a[0]+dx*t,a[1]+dz*t];for(let k=0;k<n;k++){let p=at(k/n),q=at((k+1)/n),y=Math.max(terrain(...p),terrain(...q))+.12,prevY=k?Math.max(terrain(...at((k-1)/n)),terrain(...p))+.12:terrain(...p)+.11;let A=[p[0]+nx,y,p[1]+nz],B=[p[0]-nx,y,p[1]-nz],C=[q[0]-nx,y,q[1]-nz],D=[q[0]+nx,y,q[1]+nz];quad(A,B,C,D,shade(col,k%2?.98:1));let stripT=Math.min(.22,.045/(l/n)),E=[A[0]+(D[0]-A[0])*stripT,y+.009,A[2]+(D[2]-A[2])*stripT],F=[B[0]+(C[0]-B[0])*stripT,y+.009,B[2]+(C[2]-B[2])*stripT];quad([A[0],y+.009,A[2]],[B[0],y+.009,B[2]],F,E,shade(col,.76));quad(A,B,[B[0],Math.min(prevY,terrain(...p)),B[2]],[A[0],Math.min(prevY,terrain(...p)),A[2]],rgb('8f8d85'));quad(A,D,[D[0],terrain(...q)-.08,D[2]],[A[0],terrain(...p)-.08,A[2]],rgb('a7a39a'));quad(B,C,[C[0],terrain(...q)-.08,C[2]],[B[0],terrain(...p)-.08,B[2]],rgb('a7a39a'));let t={a:p,dx:ux,dz:uz,l:l/n,w:r.w,y,roadId:r.id};for(let ix=Math.floor((Math.min(p[0],q[0])-r.w)/16);ix<=Math.floor((Math.max(p[0],q[0])+r.w)/16);ix++)for(let iz=Math.floor((Math.min(p[1],q[1])-r.w)/16);iz<=Math.floor((Math.max(p[1],q[1])+r.w)/16);iz++){let key=ix+','+iz;if(!stairIndex.has(key))stairIndex.set(key,[]);stairIndex.get(key).push(t)}let rails=r.tags?.railBoth==='no'?[]:r.tags?.railLeft||r.tags?.railRight?[...(r.tags.railLeft==='yes'?[1]:[]),...(r.tags.railRight==='yes'?[-1]:[])]:r.handrail==='both'||r.handrail==='yes'?[1,-1]:r.handrail==='left'?[1]:r.handrail==='right'?[-1]:[];if(rails.length){for(let sign of rails){let V=sign===1?A:B,W=sign===1?D:C;let h=.85,railY=k+1<n?Math.max(terrain(...q),terrain(...at((k+2)/n)))+.12:y;beam([V[0],y+h,V[2]],[W[0],railY+h,W[2]],.045,rgb('8a9293'));if(k%5===0||k===n-1)box(V[0],y,V[2],.055,h,.055,rgb('8a9293'))}}}}}
 let roadChunks=[],roadIndex=new Map(),junctionIndex=new Map(),drivewayIndex=new Map(),junctionCells=new Map(),roadJointCells=new Map(),roadAudit={};
@@ -440,7 +440,7 @@ function apronWidth23(seg,t,sign){
 }
 function prepareUrbanAprons23(){
  if(mode!=='real')return;let used=new Set();
- for(let c of roadChunks)for(let seg of c.segments){seg.apron23=[];if(!apronEligible23(seg.r))continue;let n=Math.max(1,Math.ceil(seg.l/2.5));for(let sign of [-1,1]){let edge=seg.r.w/2+(hasSide(seg.r,sign)?sideWidth(seg.r,sign):0);let widths=Array.from({length:n+1},(_,k)=>apronWidth23(seg,k/n,sign));for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2,w=Math.min(widths[k],widths[k+1],apronWidth23(seg,mid,sign));if(w<.25)continue;seg.apron23.push({t0,t1,sign,edge,w});urbanPavementAudit23.segments++;urbanPavementAudit23.length+=seg.l/n;urbanPavementAudit23.area+=seg.l/n*w;used.add(seg.r.id)}}}
+ for(let c of roadChunks)for(let seg of c.segments){seg.apron23=[];if(!apronEligible23(seg.r))continue;let n=Math.max(1,Math.ceil(seg.l/2.5));for(let sign of [-1,1]){let edge=seg.r.w/2+(hasSide(seg.r,sign)?sideWidth(seg.r,sign):0);let widths=Array.from({length:n+1},(_,k)=>apronWidth23(seg,k/n,sign));for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2;if(sign===1&&seg.walkEdge47&&t1>seg.walkEdge47[0][0]&&t0<seg.walkEdge47.at(-1)[0])continue;let w=Math.min(widths[k],widths[k+1],apronWidth23(seg,mid,sign));if(w<.25)continue;seg.apron23.push({t0,t1,sign,edge,w});urbanPavementAudit23.segments++;urbanPavementAudit23.length+=seg.l/n;urbanPavementAudit23.area+=seg.l/n*w;used.add(seg.r.id)}}}
  urbanPavementAudit23.roads=used.size;
 }
 function drawUrbanApron23(seg){for(let p of seg.apron23||[]){let {t0,t1,edge,sign,w}=p,a=apronPoint23(seg,t0,sign,edge-.025),b=apronPoint23(seg,t1,sign,edge-.025),c=apronPoint23(seg,t1,sign,edge+w),d=apronPoint23(seg,t0,sign,edge+w),col=shade(rgb('969892'),.94+.11*hashRoad(...a,23));roadDrape([a,b,c,d],col,v=>terrain(...v)+.115)}}
@@ -502,9 +502,44 @@ function edgeFace(seg,t0,t1,d,h0,h1,col){pavementFace29(seg,t0,t1,d,()=>h0,()=>h
 function roadKey(x,z){return Math.floor(x/roadCell)+','+Math.floor(z/roadCell)}
 function junctionKey(p){return Math.round(p[0]*5)+','+Math.round(p[1]*5)}
 function registerRoadIndex(seg){let margin=seg.r.w/2+6;for(let x=Math.floor((Math.min(seg.a[0],seg.b[0])-margin)/roadCell);x<=Math.floor((Math.max(seg.a[0],seg.b[0])+margin)/roadCell);x++)for(let z=Math.floor((Math.min(seg.a[1],seg.b[1])-margin)/roadCell);z<=Math.floor((Math.max(seg.a[1],seg.b[1])+margin)/roadCell);z++){let k=x+','+z;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(seg)}}
-function curbHeight(x,z,r){if(r.tags?.service==='driveway')return 0;let h=sideAccessHeight(x,z);if(h!==null)return h;let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of drivewayIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p[0],z-p[1]);if(d<3)return .035+.115*clamp((d-1.2)/1.8,0,1)}return .15}
+function curbHeight(x,z,r){if(r.tags?.service==='driveway')return 0;const entry=sevenAccessCurb43(x,z,r);if(entry!==null)return entry;let h=sideAccessHeight(x,z);if(h!==null)return h;let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of drivewayIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p[0],z-p[1]);if(d<3)return .035+.115*clamp((d-1.2)/1.8,0,1)}return .15}
 function sidewalkHeight(seg,x,z,d){if(nearJunction(x,z))return 0;if(seg.r.photo24){let h=rampHeight24(x,z);if(h!==null)return h}let sign=d>=0?1:-1,half=seg.r.w/2,edgeX=x+(sign*half-d)*seg.nx,edgeZ=z+(sign*half-d)*seg.nz;return curbHeight(edgeX,edgeZ,seg.r)}
-function roadContact(x,z,vehicleOnly=false,groundOnly=false){let best=null,dist=Infinity;for(let s of roadIndex.get(roadKey(x,z))||[]){if(s.r.bridge)continue;if(vehicleOnly&&roadFoot(s.r))continue;let d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz,t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l;if(t<0||t>1)continue;let half=s.r.w/2,sw=!vehicleOnly&&hasSide(s.r,d>=0?1:-1)?sideWidth(s.r,d>=0?1:-1):0;if(Math.abs(d)>half+sw)continue;let off=Math.abs(d)<=half?0:sidewalkHeight(s,x,z,d);let score=Math.abs(d)+(mappedCrossing(s.r)?100:0);if(score<dist){dist=score;best={y:roadHeight(s.r,x,z,d)+off,kind:s.r.kind,surface:Math.abs(d)>half?'sidewalk':mappedSidewalk(s.r)?'sidewalk':roadMat(s.r),road:s.r}}}if(!best&&!groundOnly){let score=Infinity;for(let s of bridgeIndex.get(roadKey(x,z))||[]){if(vehicleOnly&&roadFoot(s.r))continue;let t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz;if(t<0||t>1||Math.abs(d)>bridgeHalf(s.r)||Math.abs(d)>=score)continue;score=Math.abs(d);best={y:bridgeDeck(s,t),kind:s.r.kind,surface:roadMat(s.r),road:s.r}}}return best}
+// Independently visible paving/vegetation break on the south approach, not a legal lot line.
+const SEVEN_WALK47_REF=[
+ [35.268414970,139.641443680],[35.268387931,139.641446491],
+ [35.268369907,139.641449282],[35.268342864,139.641449346]
+].map(p=>toXZ(...p));
+function prepareSevenWalk47(s){
+ if(mode!=='real'||!s.r.sevenWalk41||+s.r.id!==324180785)return;
+ const half=s.r.w/2,base=sideWidth(s.r,1);
+ const k=SEVEN_WALK47_REF.map(([x,z])=>[
+  ((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,
+  (x-s.a[0])*s.nx+(z-s.a[1])*s.nz-half
+ ]);
+ if(k.some(([t,w],i)=>t<=0||t>=1||w<base+.2||w>3.2||(i&&t<=k[i-1][0])))return;
+ const start=k[0][0]-1.5/s.l,end=k.at(-1)[0]+1.5/s.l;
+ if(start<0||end>1)return;
+ // Blend only on the short approach to each observed end; keep unverified sections unchanged.
+ const q=[[start,base],...k,[end,base]];
+ for(let i=1;i<q.length;i++){
+  const [a,b]=[q[i-1],q[i]],n=Math.ceil((b[0]-a[0])*s.l/.30);
+  for(let j=0;j<=n;j++){
+   const u=j/n,t=a[0]+(b[0]-a[0])*u,w=a[1]+(b[1]-a[1])*u;
+   const p=roadPoint(s,t,half+w);
+   if(urbanBuildingDist23(p[0],p[2],1)<.35)return;
+  }
+ }
+ s.walkEdge47=q;
+}
+function attachedWalkWidth47(s,t,sign){
+ const base=sideWidth(s.r,sign),q=sign===1?s.walkEdge47:null;
+ if(!q||t<=q[0][0]||t>=q.at(-1)[0])return base;
+ for(let i=1;i<q.length;i++)if(t<=q[i][0]){
+  const [a,b]=[q[i-1],q[i]];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
+ }
+ return base;
+}
+function roadContact(x,z,vehicleOnly=false,groundOnly=false){let best=null,dist=Infinity;for(let s of roadIndex.get(roadKey(x,z))||[]){if(s.r.bridge)continue;if(vehicleOnly&&roadFoot(s.r))continue;let d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz,t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l;if(t<0||t>1)continue;let half=s.r.w/2,sw=!vehicleOnly&&hasSide(s.r,d>=0?1:-1)?attachedWalkWidth47(s,t,d>=0?1:-1):0;if(Math.abs(d)>half+sw)continue;let off=Math.abs(d)<=half?0:sidewalkHeight(s,x,z,d);let score=Math.abs(d)+(mappedCrossing(s.r)?100:0);if(score<dist){dist=score;best={y:roadHeight(s.r,x,z,d)+off,kind:s.r.kind,surface:Math.abs(d)>half?'sidewalk':mappedSidewalk(s.r)?'sidewalk':roadMat(s.r),road:s.r}}}if(!best&&!groundOnly){let score=Infinity;for(let s of bridgeIndex.get(roadKey(x,z))||[]){if(vehicleOnly&&roadFoot(s.r))continue;let t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz;if(t<0||t>1||Math.abs(d)>bridgeHalf(s.r)||Math.abs(d)>=score)continue;score=Math.abs(d);best={y:bridgeDeck(s,t),kind:s.r.kind,surface:roadMat(s.r),road:s.r}}}return best}
 function roadSeg(r,a,b,offset){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return l>.03?{r,a,b,l,ux:dx/l,uz:dz/l,nx:dz/l,nz:-dx/l,offset}:null}
 
 /* v0.5.23. Per-edge inferred widths and evidence registry. Never modify source axes. */
@@ -641,29 +676,45 @@ function drawRoadReview25(ctx,P){
  strokeRoadEdges261(ctx,P,roadEdges251(),$('roadSelect25').value,$('roadEdge251').value);
 }
 
-function road(original){let r=original;if(r.bridge){prepareBridgeRoad(r);return}if(r.kind==='steps'){makeStairs(r);return}let offset=0;for(let i=1;i<r.points.length;i++){r=section25(original,i-1);let a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/24);for(let j=0;j<n;j++){let p=a.map((v,k)=>v+(b[k]-v)*j/n),q=a.map((v,k)=>v+(b[k]-v)*(j+1)/n),sideRoad=r.sevenWalk41&&Math.max(...[p,q].map(v=>Math.hypot(v[0]-SEVEN_FRONT_ANCHOR38[0],v[1]-SEVEN_FRONT_ANCHOR38[1])))>117?original:r,seg=roadSeg(sideRoad,p,q,offset+l*j/n);if(!seg)continue;let mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];roadGroup(mid).segments.push(seg);registerRoadIndex(seg);if(r.photo24)paths24.get(r.id).push(seg)}offset+=l;for(let [p,q] of [[a,b],[b,a]]){let key=junctionKey(p),j=junctionIndex.get(key);if(!j){j={p,arms:[],approaches:[],w:0,r};junctionIndex.set(key,j)}let angle=Math.atan2(q[1]-p[1],q[0]-p[0]);if(!j.arms.some(v=>Math.abs(Math.atan2(Math.sin(v-angle),Math.cos(v-angle)))<.12)){j.arms.push(angle);j.approaches.push({angle,w:r.w,r})}if(r.w>j.w){j.w=r.w;j.r=r}}}}
+function road(original){let r=original;if(r.bridge){prepareBridgeRoad(r);return}if(r.kind==='steps'){makeStairs(r);return}let offset=0;for(let i=1;i<r.points.length;i++){r=section25(original,i-1);let a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/24);for(let j=0;j<n;j++){let p=a.map((v,k)=>v+(b[k]-v)*j/n),q=a.map((v,k)=>v+(b[k]-v)*(j+1)/n),sideRoad=r.sevenWalk41&&Math.max(...[p,q].map(v=>Math.hypot(v[0]-SEVEN_FRONT_ANCHOR38[0],v[1]-SEVEN_FRONT_ANCHOR38[1])))>117?original:r,seg=roadSeg(sideRoad,p,q,offset+l*j/n);if(!seg)continue;prepareSevenWalk47(seg);let mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];roadGroup(mid).segments.push(seg);registerRoadIndex(seg);if(r.photo24)paths24.get(r.id).push(seg)}offset+=l;for(let [p,q] of [[a,b],[b,a]]){let key=junctionKey(p),j=junctionIndex.get(key);if(!j){j={p,arms:[],approaches:[],w:0,r};junctionIndex.set(key,j)}let angle=Math.atan2(q[1]-p[1],q[0]-p[0]);if(!j.arms.some(v=>Math.abs(Math.atan2(Math.sin(v-angle),Math.cos(v-angle)))<.12)){j.arms.push(angle);j.approaches.push({angle,w:r.w,r})}if(r.w>j.w){j.w=r.w;j.r=r}}}}
 let roadGroups=new Map();
 function roadGroup(p){let key=roadKey(...p);if(!roadGroups.has(key)){let x=Math.floor(p[0]/roadCell),z=Math.floor(p[1]/roadCell);roadGroups.set(key,{x:(x+.5)*roadCell,z:(z+.5)*roadCell,segments:[],joints:[],mesh:null})}return roadGroups.get(key)}
 var sideAccessIndex=new Map(),sidewalkAudit={};
 function prepareSideAccess(){sideAccessIndex=new Map();for(let p of props||[]){if(p.points||!['crossing','kerb','entrance','gate'].includes(p.kind)||!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;let k=roadKey(p.x,p.z);if(!sideAccessIndex.has(k))sideAccessIndex.set(k,[]);sideAccessIndex.get(k).push(p)}}
 function sideAccessHeight(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell),h=null;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of sideAccessIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p.x,z-p.z),k=p.tags?.kerb;if(p.kind==='kerb'&&!['lowered','flush','rolled'].includes(k))continue;if(d<2.6){let low=k==='flush'?.005:.035;let v=low+(.15-low)*clamp((d-.7)/1.9,0,1);h=h===null?v:Math.min(h,v)}}return h}
-function prepareRoads(){roadReview25=null;roadWidthChanges25=[];beginSurvey24();prepareSideAccess();bridgeIndex=new Map();bridgeAudit={mapped:0,walkable:0,restricted:0,boardwalk:0,meters:0};player.bridgeId=null;for(let c of roadChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);roadGroups=new Map();roadIndex=new Map();junctionIndex=new Map();drivewayIndex=new Map();stairIndex=new Map();stairAudit={ways:0,tagged:0,steps:0};for(let r of roads){if(r.tags?.service==='driveway'&&r.points.length>1){for(let p of [r.points[0],r.points.at(-1)]){let k=roadKey(...p);if(!drivewayIndex.has(k))drivewayIndex.set(k,[]);drivewayIndex.get(k).push(p)}}road(r)}junctionCells=new Map();roadJointCells=new Map();for(let j of junctionIndex.values()){roadGroup(j.p).joints.push(j);j.pieces=jointPieces(j)||[];if(j.pieces.length){let k=roadKey(...j.p);if(!roadJointCells.has(k))roadJointCells.set(k,[]);roadJointCells.get(k).push(j)}if(j.arms.length>=3){let k=roadKey(...j.p);if(!junctionCells.has(k))junctionCells.set(k,[]);junctionCells.get(k).push(j)}}surveyPaint24();roadChunks=[...roadGroups.values()];sidewalkAudit={mapped:roads.filter(mappedSidewalk).length,crossings:roads.filter(r=>r.tags?.footway==='crossing').length,widthTagged:roads.filter(r=>mappedSidewalk(r)&&r.widthSource==='OSM width').length,surfaceTagged:roads.filter(r=>mappedSidewalk(r)&&r.surface).length,attached:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>hasSide(r,sign))).length,unknown:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>sidewalkState(r,sign)==='unknown')).length};roadAudit={roads:roads.length,surfaceTagged:roads.filter(r=>!!r.surface).length,widthRange:roads.filter(r=>r.widthSource==='OSM est_width range').length,oneway:roads.filter(r=>roadLaneLayout(r).oneway).length,widthTagged:roads.filter(r=>r.widthSource==='OSM width').length,markingTagged:roads.filter(r=>{let m=centreMark(r);return m&&!m.estimated}).length,markingEstimated:roads.filter(r=>centreMark(r)?.estimated).length,junctions:[...junctionIndex.values()].filter(j=>j.arms.length>=3).length};}
+function prepareRoads(){roadReview25=null;roadWidthChanges25=[];beginSurvey24();prepareSideAccess();bridgeIndex=new Map();bridgeAudit={mapped:0,walkable:0,restricted:0,boardwalk:0,meters:0};player.bridgeId=null;for(let c of roadChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);roadGroups=new Map();roadIndex=new Map();junctionIndex=new Map();drivewayIndex=new Map();stairIndex=new Map();stairAudit={ways:0,tagged:0,steps:0};for(let r of roads){if(r.tags?.service==='driveway'&&r.points.length>1){for(let p of [r.points[0],r.points.at(-1)]){let k=roadKey(...p);if(!drivewayIndex.has(k))drivewayIndex.set(k,[]);drivewayIndex.get(k).push(p)}}road(r)}junctionCells=new Map();roadJointCells=new Map();for(let j of junctionIndex.values()){roadGroup(j.p).joints.push(j);j.pieces=jointPieces(j)||[];if(j.pieces.length){let k=roadKey(...j.p);if(!roadJointCells.has(k))roadJointCells.set(k,[]);roadJointCells.get(k).push(j)}if(j.arms.length>=3){let k=roadKey(...j.p);if(!junctionCells.has(k))junctionCells.set(k,[]);junctionCells.get(k).push(j)}}surveyPaint24();initSevenAccess43();prepareSevenOuter46();prepareSevenRetaining51();prepareSevenStoreEdge52();prepareSevenStoreDashes54();prepareSevenInnerPaint56();prepareSevenFoot57();roadChunks=[...roadGroups.values()];sidewalkAudit={mapped:roads.filter(mappedSidewalk).length,crossings:roads.filter(r=>r.tags?.footway==='crossing').length,widthTagged:roads.filter(r=>mappedSidewalk(r)&&r.widthSource==='OSM width').length,surfaceTagged:roads.filter(r=>mappedSidewalk(r)&&r.surface).length,attached:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>hasSide(r,sign))).length,unknown:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>sidewalkState(r,sign)==='unknown')).length};roadAudit={roads:roads.length,surfaceTagged:roads.filter(r=>!!r.surface).length,widthRange:roads.filter(r=>r.widthSource==='OSM est_width range').length,oneway:roads.filter(r=>roadLaneLayout(r).oneway).length,widthTagged:roads.filter(r=>r.widthSource==='OSM width').length,markingTagged:roads.filter(r=>{let m=centreMark(r);return m&&!m.estimated}).length,markingEstimated:roads.filter(r=>centreMark(r)?.estimated).length,junctions:[...junctionIndex.values()].filter(j=>j.arms.length>=3).length};}
 function nearJunction(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of junctionCells.get((ix+i)+','+(iz+j))||[]){if(Math.hypot(x-p.p[0],z-p.p[1])<p.w*.68+1)return true}return false}
-function roadPaint(seg,t0,t1,d,w,col){roadBand(seg,t0,t1,d-w/2,d+w/2,col,.017)}
-function roadArrow(seg,t,d,turn,dir){let C=rgb('dedfd3'),a=1/seg.l;let at=(u,v)=>roadPoint(seg,t+u*a*dir,d+v,.023);beam(at(-.65,0),at(.3,0),.10,C);if(turn==='left'||turn==='right'){let sign=(turn==='left'?1:-1)*dir;beam(at(.25,0),at(.25,sign*.48),.10,C);tri(at(.25,sign*.63),at(.08,sign*.32),at(.42,sign*.32),C)}else tri(at(.72,0),at(.19,-.24),at(.19,.24),C)}
-function speedDigits(seg,t,d,number,dir){let n=String(number),segs=[[[0,0],[.42,0]],[[.42,0],[.42,.48]],[[.42,.48],[.42,.96]],[[0,.96],[.42,.96]],[[0,.48],[0,.96]],[[0,0],[0,.48]],[[0,.48],[.42,.48]]],digits=['012345','12','01643','01236','5612','05623','056234','012','0123456','012356'];for(let k=0;k<n.length;k++){let chars=digits[Number(n[k])];if(!chars)continue;for(let i of chars){let [a,b]=segs[+i],p=v=>roadPoint(seg,t+((v[1]-.48)*dir)/seg.l,d+(k-(n.length-1)/2)*.55+v[0]-.21,.023);beam(p(a),p(b),.075,rgb('dfd5a4'))}}}
+// Seven-front strict reconstruction staging. Existing OSM axes/parking footprint are independent data.
+// Exact marking survey has not been obtained; do not invent line intervals, arrows or hatch geometry.
+const SEVEN_PARKING43=1011918937;
+function sevenStrictMark43(id,mode,x,z,ax,az){return mode==='real'&&[324180785,675827190,72240549].includes(Number(id))&&Math.hypot(x-ax,z-az)<=130}
+function sevenHoldPaint43(seg,t0,t1){let p=roadPoint(seg,(t0+t1)/2,0);return sevenStrictMark43(seg.r.id,mode,p[0],p[2],...SEVEN_FRONT_ANCHOR38)}
+
+function roadPaint(seg,t0,t1,d,w,col){if(sevenHoldPaint43(seg,t0,t1))return;roadBand(seg,t0,t1,d-w/2,d+w/2,col,.017)}
+function roadArrow(seg,t,d,turn,dir){if(sevenHoldPaint43(seg,t,t))return;let C=rgb('dedfd3'),a=1/seg.l;let at=(u,v)=>roadPoint(seg,t+u*a*dir,d+v,.023);beam(at(-.65,0),at(.3,0),.10,C);if(turn==='left'||turn==='right'){let sign=(turn==='left'?1:-1)*dir;beam(at(.25,0),at(.25,sign*.48),.10,C);tri(at(.25,sign*.63),at(.08,sign*.32),at(.42,sign*.32),C)}else tri(at(.72,0),at(.19,-.24),at(.19,.24),C)}
+function speedDigits(seg,t,d,number,dir){if(sevenHoldPaint43(seg,t,t))return;let n=String(number),segs=[[[0,0],[.42,0]],[[.42,0],[.42,.48]],[[.42,.48],[.42,.96]],[[0,.96],[.42,.96]],[[0,.48],[0,.96]],[[0,0],[0,.48]],[[0,.48],[.42,.48]]],digits=['012345','12','01643','01236','5612','05623','056234','012','0123456','012356'];for(let k=0;k<n.length;k++){let chars=digits[Number(n[k])];if(!chars)continue;for(let i of chars){let [a,b]=segs[+i],p=v=>roadPoint(seg,t+((v[1]-.48)*dir)/seg.l,d+(k-(n.length-1)/2)*.55+v[0]-.21,.023);beam(p(a),p(b),.075,rgb('dfd5a4'))}}}
 function roadWearProfile(r){let t=r.tags||{},fresh=t.smoothness==='excellent';return {wear:fresh?.42:t.smoothness==='bad'?1.15:1,edge:Math.min(.27,Math.max(.09,r.w*.047)),track:Math.min(.55,r.w*.12)}}
 function roadVisualFinish(seg,t0,t1,base,detail){let r=seg.r,half=r.w/2;if(roadFoot(r)||roadMat(r)!=='asphalt'||!detail||half<.75)return;let mid=(t0+t1)/2,p=roadPoint(seg,mid,0);if(nearJunction(p[0],p[2]))return;let profile=roadWearProfile(r),v=seg.offset+mid*seg.l,seed=r.id||0,phase=Math.sin(v*.37+seed%31)*.5+.5;for(let sign of [-1,1]){let edge=sign*half,w=profile.edge*(.8+.3*phase),a=edge-sign*w,b=edge-sign*w*.27;roadBand(seg,t0,t1,Math.min(a,edge),Math.max(a,edge),shade(base,.83+.08*phase),.006);if(detail>1)roadBand(seg,t0,t1,Math.min(b,edge),Math.max(b,edge),shade(base,.68+.1*phase),.009)}if(r.w>=2.7&&profile.wear>.5){let width=profile.track;for(let sign of [-1,1]){let center=sign*half*.46;roadBand(seg,t0,t1,center-width*.5,center+width*.5,shade(base,.94-.035*phase*profile.wear),.004)}}}
 // v0.5.15: mapped sidewalk geometry; finish is illustrative unless tags identify it.
 function sidewalkBand(seg,t0,t1,d0,d1,col,lift=0,attached=false){if(t1<=t0||d1<=d0)return;let pt=(t,d)=>{let p=roadPoint(seg,t,d);return[p[0],p[2]]};roadDrape([pt(t0,d0),pt(t1,d0),pt(t1,d1),pt(t0,d1)],col,v=>{let d=(v[0]-seg.a[0])*seg.nx+(v[1]-seg.a[1])*seg.nz;return roadHeight(seg.r,v[0],v[1],d)+(attached?sidewalkHeight(seg,v[0],v[1],d):0)+lift})}
 function sevenWalkFinish41(seg,t0,t1,detail){
- const edge=seg.r.w/2,sw=sideWidth(seg.r,1),hi=edge+sw,kerb=edge+.14,C=rgb;
+ const edge=seg.r.w/2,sw=attachedWalkWidth47(seg,(t0+t1)/2,1),kerb=edge+.14,C=rgb;
  const mid=roadPoint(seg,(t0+t1)/2,edge+sw*.5);
- const tone=shade(C('67665e'),.95+hashRoad(mid[0],mid[2],41)*.08);
- sidewalkBand(seg,t0,t1,edge,hi,tone,0,true);
- sidewalkBand(seg,t0,t1,edge,kerb,C('a8a598'),.009,true);
+ const tone=shade(C('62635e'),.95+hashRoad(mid[0],mid[2],41)*.08);
+ const ts=[t0,...(seg.walkEdge47||[]).map(k=>k[0]).filter(t=>t>t0&&t<t1),t1];
+ const pt=(t,d)=>{const [x,,z]=roadPoint(seg,t,d);return [x,z]};
+ const height=(p,lift)=>{
+  const d=(p[0]-seg.a[0])*seg.nx+(p[1]-seg.a[1])*seg.nz;
+  return roadHeight(seg.r,...p,d)+sidewalkHeight(seg,...p,d)+lift;
+ };
+ for(let i=1;i<ts.length;i++){
+  const a=ts[i-1],b=ts[i],w0=edge+attachedWalkWidth47(seg,a,1),w1=edge+attachedWalkWidth47(seg,b,1);
+  roadDrape([pt(a,edge),pt(b,edge),pt(b,w1),pt(a,w0)],tone,p=>height(p,0));
+  roadDrape([pt(a,w0-.055),pt(b,w1-.055),pt(b,w1),pt(a,w0)],C('777367'),p=>height(p,.009));
+ }
+ sidewalkBand(seg,t0,t1,edge,edge+.039,C('9d998e'),.005,true);
+ sidewalkBand(seg,t0,t1,edge+.039,kerb,C('a8a598'),.009,true);
  sidewalkBand(seg,t0,t1,kerb,kerb+.055,C('747267'),.010,true);
- sidewalkBand(seg,t0,t1,hi-.055,hi,C('777367'),.009,true);
  pavementFace29(seg,t0,t1,edge,()=>0,p=>sidewalkHeight(seg,p[0],p[2],edge)+.009,C('858175'),detail?.54:1.1);
  if(!detail)return;
  const from=seg.offset+t0*seg.l,to=seg.offset+t1*seg.l;
@@ -770,6 +821,35 @@ function sevenDrape39(seg,points,color,lift){
  const poly=points.map(([t,d])=>{const p=roadPoint(seg,t,d);return [p[0],p[2]]});
  roadDrape(poly,color,p=>roadHeight(seg.r,p[0],p[1],(p[0]-seg.a[0])*seg.nx+(p[1]-seg.a[1])*seg.nz)+lift);
 }
+// Individually digitized from Kanagawa's 2021 25 cm orthophoto 09MD7521.
+// Each row is two observed endpoints (lat,lon) and its orthophoto-estimated width.
+// The gaps in this table are intentionally unpainted: no periodic fill.
+const SEVEN_OBSERVED_HATCH45 = [
+ [35.2686224,139.6412467,35.2686167,139.6412572,.65],
+ [35.2686051,139.6412527,35.2685975,139.6412664,.65],
+ [35.2685882,139.6412587,35.2685800,139.6412717,.68],
+ [35.2685716,139.6412638,35.2685617,139.6412779,.68],
+ [35.2685463,139.6412665,35.2685355,139.6412863,.54],
+ [35.2685299,139.6412707,35.2685187,139.6412905,.55],
+ [35.2684230,139.6412907,35.2684091,139.6413166,.60]
+].map(([lat,lon,lat2,lon2,w],i)=>{
+ const a=toXZ(lat,lon),b=toXZ(lat2,lon2),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+ const nx=-dz*w/(2*l),nz=dx*w/(2*l);
+ return {id:i+1,a,b,w,poly:[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]]};
+});
+function sevenObservedHatchCuts45(seg,a,b,ga,gb){
+ if(mode!=='real'||+seg.r.id!==SEVEN_FRONT_ROAD38||seg.r.bridge)return [];
+ const half=seg.r.w/2, along=v=>((v[0]-seg.a[0])*seg.ux+(v[1]-seg.a[1])*seg.uz)/seg.l;
+ const across=v=>(v[0]-seg.a[0])*seg.nx+(v[1]-seg.a[1])*seg.nz;
+ const gapAt=v=>ga+(gb-ga)*clamp((along(v)-a)/(b-a),0,1),out=[];
+ for(const m of SEVEN_OBSERVED_HATCH45){
+  if(segmentDist(...m.a,seg.a,seg.b)>14)continue;
+  let p=m.poly;
+  for(const cut of [v=>along(v)-a,v=>b-along(v),v=>-half-.28-across(v),v=>across(v)+half+gapAt(v)-.025])p=clipRoadPoly(p,cut);
+  if(p.length>=3&&Math.abs(area(p))>.001)out.push({id:m.id,poly:p});
+ }
+ return out;
+}
 function sevenGapPaint40(seg,a,b,detail,hatch=true){
  // The gap is bounded by the two map-derived carriageways. The curb is a narrow visual strip, not lawn.
  const half=seg.r.w/2, ga=sevenMedianGap39(seg,a),gb=sevenMedianGap39(seg,b);
@@ -785,17 +865,334 @@ function sevenGapPaint40(seg,a,b,detail,hatch=true){
  const e=-half-.055, k=e-.205;
  edgeFace(seg,a,b,e,.014,.074,C('77746c'));
  roadBand(seg,a,b,k,e,C('9b988c'),.074);
+ // Restore only the independently observed paint, and only on the existing paved surface.
+ if(hatch)for(const item of sevenObservedHatchCuts45(seg,a,b,ga,gb)){
+  roadDrape(item.poly,C('e1e0d6'),v=>roadHeight(seg.r,...v,(v[0]-seg.a[0])*seg.nx+(v[1]-seg.a[1])*seg.nz)+.029);
+ }
  // Oblique shoulder marks occupy the paved space on the far side of the narrow curb, not a grass strip.
  const t0=seg.offset+a*seg.l,t1=seg.offset+b*seg.l;
  const widthAt=t=>ga+(gb-ga)*clamp((t-a)/(b-a),0,1);
  const d0=k-.27;
- if(!hatch||Math.min(ga,gb)<1.05)return;
+ if(!hatch||Math.min(ga,gb)<1.05||sevenHoldPaint43(seg,a,b))return;
  for(let mark=Math.floor(t0/2.65)-1;mark*2.65<t1;mark++){
   const pos=mark*2.65+.15,lead=.86,w=detail?.22:.20;
   const T=(v)=>(v-seg.offset)/seg.l, u=T(pos),v=T(pos+w),u2=T(pos+lead),v2=T(pos+w+lead);
   const d2=t=>Math.max(-half-widthAt(t)+.15,d0-2.2);
   const p=clipRoadPoly(clipRoadPoly([[u,d0],[v,d0],[v2,d2(v2)],[u2,d2(u2)]],q=>q[0]-a),q=>b-q[0]);
   if(p.length>=3)sevenDrape39(seg,p,C('e0e0d6'),.025);
+ }
+}
+// West edge of the northbound carriageway. The bright-core widths and center
+// positions are independently digitized from Kanagawa's 25 cm ortho 09MD7521.
+const SEVEN_OUTER46_REF=[
+ [35.2686973,139.6411050,.24],[35.2686635,139.6411243,.20],
+ [35.2686297,139.6411409,.22],[35.2685959,139.6411547,.26],
+ [35.2685621,139.6411658,.27],[35.2685284,139.6411769,.27],
+ [35.2684946,139.6411852,.30],[35.2684608,139.6411963,.32]
+].map(([lat,lon,w])=>({p:toXZ(lat,lon),w}));
+let sevenOuter46=[];
+function sevenOuterAnchor46(p){
+ let best=null;
+ for(const s of roadIndex.get(roadKey(...p))||[]){
+  if(+s.r.id!==SEVEN_OPPOSITE39||s.r.bridge)continue;
+  const along=clamp((p[0]-s.a[0])*s.ux+(p[1]-s.a[1])*s.uz,0,s.l);
+  const c=[s.a[0]+along*s.ux,s.a[1]+along*s.uz],
+   dx=p[0]-c[0],dz=p[1]-c[1],d=dx*s.nx+dz*s.nz,dist=Math.hypot(dx,dz);
+  if(d<2.7||d>5.6||dist>5.75)continue;
+  if(!best||dist<best.dist)best={c,s,d,dist};
+ }
+ return best;
+}
+function prepareSevenOuter46(){
+ sevenOuter46=[];
+ if(mode!=='real')return;
+ const ref=SEVEN_OUTER46_REF;
+ const joins=ref.map(({p,w},i)=>{
+  const hit=sevenOuterAnchor46(p);
+  if(!hit)return null;
+  const prev=ref[Math.max(i-1,0)].p,next=ref[Math.min(i+1,ref.length-1)].p,
+   dx=next[0]-prev[0],dz=next[1]-prev[1],l=Math.hypot(dx,dz);
+  if(l<1)return null;
+  let nx=-dz/l,nz=dx/l;
+  if((p[0]-hit.c[0])*nx+(p[1]-hit.c[1])*nz<0){nx=-nx;nz=-nz}
+  const out=[p[0]+nx*w/2,p[1]+nz*w/2],inn=[p[0]-nx*w/2,p[1]-nz*w/2];
+  // The new asphalt reaches only to the independently visible white pigment's edge.
+  // Its inside edge overlaps the old asphalt, so terrain cannot show through.
+  const d=Math.min(hit.s.r.w/2-.52,hit.d-.46);
+  const road=[hit.c[0]+hit.s.nx*d,hit.c[1]+hit.s.nz*d];
+  return {p,w,inn,out,road,d:hit.d};
+ });
+ for(let i=1;i<joins.length;i++){
+  const a=joins[i-1],b=joins[i];
+  if(!a||!b||Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1])>5)continue;
+  const surf=[a.road,b.road,b.out,a.out],ink=[a.inn,b.inn,b.out,a.out];
+  if(Math.abs(area(surf))<.07||Math.abs(area(ink))<.03)continue;
+  const mid=a.p.map((v,k)=>(v+b.p[k])/2);
+  const section={key:i,surf,ink,a,b,mid};
+  sevenOuter46.push(section);
+  (roadGroup(mid).paint24??=[]).push(()=>drawSevenOuter46(section));
+ }
+}
+function sevenOuterGround46(x,z){
+ // Kept out of vehicle routing and the underlying OSM lane model.
+ if(mode!=='real'||!sevenOuter46.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>62)return null;
+ for(const q of sevenOuter46)if(Math.hypot(x-q.mid[0],z-q.mid[1])<5&&inside(x,z,q.surf))return terrain(x,z)+.154;
+ return null;
+}
+function drawSevenOuter46(q){
+ roadDrape(q.surf,rgb('676865'),v=>terrain(...v)+.154);
+ roadDrape(q.ink,rgb('e6e5dc'),v=>terrain(...v)+.181);
+}
+// Local retaining face, independently measured from the height break in Kanagawa 09MD7521.
+const SEVEN_RETAIN51=[
+ [35.268790578,139.641318426,49.16],[35.268768068,139.641334966,49.03],
+ [35.268745559,139.641351506,48.95],[35.268723032,139.641357055,48.87],
+ [35.268700516,139.641369529,48.78]
+].map(([lat,lon,h])=>({p:toXZ(lat,lon),h}));
+let sevenRetaining51=[];
+function prepareSevenRetaining51(){
+ sevenRetaining51=[];
+ if(mode!=='real')return;
+ const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43);
+ if(!lot)return;
+ const limit=2.4,ref=SEVEN_RETAIN51;
+ // Cross sections shared between successive pieces so the cap and paved return have no seams.
+ const cuts=ref.map((row,i)=>{
+  const a=ref[Math.max(0,i-1)].p,b=ref[Math.min(ref.length-1,i+1)].p,
+   dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=dz/l,nz=-dx/l;
+  const off=d=>[row.p[0]+d*nx,row.p[1]+d*nz];
+  if(l<.1||![0,.12,.8,limit].every(d=>inside(...off(d),lot.points)))return null;
+  // Retain the lot height and meet current terrain at the exposed face without floating.
+  const under=terrain(...row.p)-.035;
+  if(row.h-under<.28||row.h-under>1.30||urbanBuildingDist23(...off(limit),4)<.35)return null;
+  return {...row,nx,nz,off,under};
+ });
+ for(let i=1;i<cuts.length;i++){
+  const a=cuts[i-1],b=cuts[i];
+  if(!a||!b)continue;
+  const mix=(x,y,t)=>x.map((v,k)=>v+(y[k]-v)*t),mid=mix(a.p,b.p,.5);
+  let clear=true;
+  for(const t of [0,.2,.4,.6,.8,1])for(const d of [0,.12,.8,limit]){
+   const p=mix(a.off(d),b.off(d),t);
+   if(!inside(...p,lot.points)||roadContact(...p,false,true)||sevenAccessGround43(...p)!==null||
+    urbanBuildingDist23(...p,.5)<.2){clear=false;break}
+  }
+  if(!clear)continue;
+  const geo=[a.off(.12),b.off(.12),b.off(limit),a.off(limit)],inner=[a.p,b.p];
+  const q={a,b,mid,geo,inner,limit};
+  sevenRetaining51.push(q);
+  (roadGroup(mid).paint24??=[]).push(detail=>drawSevenRetaining51(q,detail));
+ }
+}
+function sevenRetainingHeight51(q,x,z){
+ const {a,b,limit}=q,dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1],l2=dx*dx+dz*dz,
+  t=clamp(((x-a.p[0])*dx+(z-a.p[1])*dz)/l2,0,1),
+  px=a.p[0]+dx*t,pz=a.p[1]+dz*t,nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t,
+  d=(x-px)*nx+(z-pz)*nz,fit=clamp((d-.74)/(limit-.74),0,1),f=fit*fit*(3-2*fit),
+  h=a.h+(b.h-a.h)*t,ground=terrain(x,z)+.046;
+ return h+(ground-h)*f;
+}
+function sevenRetainingGround51(x,z){
+ if(!sevenRetaining51.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>45)return null;
+ for(const q of sevenRetaining51)if(Math.hypot(x-q.mid[0],z-q.mid[1])<4&&inside(x,z,q.geo))return sevenRetainingHeight51(q,x,z);
+ return null;
+}
+function sevenRetainingHit51(x,z,r){
+ if(!sevenRetaining51.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>45)return false;
+ return sevenRetaining51.some(q=>segmentDist(x,z,...q.inner)<r+.105);
+}
+// Only the run above the independently checked lot retaining wall, not the separate W-beam by the road.
+function sevenLotFence55(q,detail=false){
+ const at=(t,y)=>{
+  const a=q.a.off(.075),b=q.b.off(.075),mix=(v,w)=>v+(w-v)*t;
+  return [mix(a[0],b[0]),mix(q.a.h,q.b.h)+y,mix(a[1],b[1])];
+ };
+ const pole=rgb('343836'),frame=rgb('363b37'),wire=rgb('424742'),top=1.30,bot=.15;
+ const axial=(s,y0,y1,w,c)=>beam(at(s,y0),at(s,y1),w,c);
+ const transverse=(y,w,c)=>beam(at(0,y),at(1,y),w,c);
+ axial(0,.025,top+.045,.047,pole);
+ if(sevenRetaining51.at(-1)===q)axial(1,.025,top+.045,.047,pole);
+ transverse(top,.032,frame);transverse(bot,.028,frame);
+ const length=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+ const cells=Math.max(2,Math.ceil(length/(detail?.137:.42))),rows=detail?8:3;
+ for(let i=1;i<cells;i++)axial(i/cells,bot,top,detail?.012:.017,wire);
+ for(let i=1;i<rows;i++)transverse(bot+(top-bot)*i/rows,detail?.012:.017,wire);
+}
+function drawSevenRetaining51(q,detail=false){
+ const {a,b}=q,v=(p,y)=>[p[0],y,p[1]],col=rgb;
+ quad(v(a.p,a.under),v(b.p,b.under),v(b.p,b.h-.065),v(a.p,a.h-.065),col('8b8a80'));
+ quad(v(a.p,a.h-.065),v(b.p,b.h-.065),v(b.p,b.h),v(a.p,a.h),col('aead9e'));
+ quad(v(a.p,a.h),v(b.p,b.h),v(b.off(.12),b.h),v(a.off(.12),a.h),col('b4b1a5'));
+ // Tie the measured raised shoulder back into the existing lot mesh, never across the public sidewalk.
+ roadDrape(q.geo,col('73736e'),p=>sevenRetainingHeight51(q,...p)+.006);
+ sevenLotFence55(q,detail);
+}
+// Store-side solid white core, independently read from the Kanagawa 25 cm ortho.
+const SEVEN_STORE_EDGE52=[
+ [35.268793002,139.641262460,.22],[35.268774987,139.641271433,.23],
+ [35.268756981,139.641285215,.20],[35.268738968,139.641295562,.20],
+ [35.268720955,139.641305222,.22],[35.268702941,139.641314195,.18],
+ [35.268684923,139.641321107,.21],[35.268666906,139.641328706,.22],
+ [35.268648891,139.641336992,.22],[35.268639884,139.641341822,.21]
+].map(([lat,lon,w])=>({p:toXZ(lat,lon),w}));
+let sevenStoreEdge52=[];
+function storeEdgeRoad52(p){
+ const k=roadContact(...p,true,true);
+ return k?.road.id===SEVEN_FRONT_ROAD38?k:null;
+}
+function prepareSevenStoreEdge52(){
+ sevenStoreEdge52=[];
+ if(mode!=='real')return;
+ const ref=SEVEN_STORE_EDGE52;
+ const k=ref.map(({p,w},i)=>{
+  const a=ref[Math.max(0,i-1)].p,b=ref[Math.min(ref.length-1,i+1)].p,
+   dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+  return {p,a:[p[0]+nx,p[1]+nz],b:[p[0]-nx,p[1]-nz]};
+ });
+ for(let i=1;i<k.length;i++){
+  const a=k[i-1],b=k[i],n=Math.ceil(Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1])/.22);
+  const mix=(u,v,t)=>u.map((c,j)=>c+(v[j]-c)*t);
+  if(n<2||n>16)continue;
+  // Keep only continuous subruns supported by the game road, including at OSM segment joins.
+  const sample=t=>['a','p','b'].every(edge=>{
+   const p=mix(a[edge],b[edge],t);
+   return storeEdgeRoad52(p)&&!nearJunction(...p)&&!sevenRetainingHit51(...p,0);
+  });
+  const emit=(st,end)=>{
+   const q={i,poly:[mix(a.a,b.a,st),mix(a.a,b.a,end),mix(a.b,b.b,end),mix(a.b,b.b,st)],
+    a:mix(a.p,b.p,st),b:mix(a.p,b.p,end)};
+   sevenStoreEdge52.push(q);
+   (roadGroup(mix(q.a,q.b,.5)).paint24??=[]).push(()=>drawSevenStoreEdge52(q));
+  };
+  let first=-1;
+  for(let j=0;j<n;j++){
+   const ok=sample(j/n)&&sample((j+.5)/n)&&sample((j+1)/n);
+   if(ok&&first<0)first=j;
+   if(!ok&&first>=0){emit(first/n,j/n);first=-1}
+  }
+  if(first>=0)emit(first/n,1);
+ }
+}
+function drawSevenStoreEdge52(q){
+ roadDrape(q.poly,rgb('e4e2d9'),p=>(storeEdgeRoad52(p)?.y??terrain(...p)+.145)+.021);
+}
+// Independently visible dash cores from one row on the inlet-side carriageway. No inferred continuation.
+const SEVEN_STORE_DASH54=[
+ [35.268710192,139.641268151,35.268704565,139.641272973,.43],
+ [35.268694430,139.641276432,35.268687677,139.641281256,.45],
+ [35.268677540,139.641284028,35.268669660,139.641288856,.46],
+ [35.268661217,139.641293684,35.268651645,139.641297142,.50],
+ [35.268643763,139.641300595,35.268637008,139.641304733,.51],
+ [35.268627437,139.641308877,35.268620682,139.641312328,.48],
+ [35.268609981,139.641314414,35.268603226,139.641317865,.46]
+].map(([lat,lon,nlat,nlon,w])=>({a:toXZ(lat,lon),b:toXZ(nlat,nlon),w}));
+let sevenStoreDashes54=[];
+function prepareSevenStoreDashes54(){
+ sevenStoreDashes54=[];
+ if(mode!=='real')return;
+ SEVEN_STORE_DASH54.forEach(({a,b,w},id)=>{
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+  const at=(t,d)=>[a[0]+dx*t+nx*d,a[1]+dz*t+nz*d];
+  let clear=true;
+  for(let i=0;i<=Math.ceil(l/.14);i++)for(const k of [-1,0,1]){
+   const q=at(i/Math.ceil(l/.14),k);
+   if(!storeEdgeRoad52(q)||nearJunction(...q)||sevenStoreEdge52.some(p=>segmentDist(...q,p.a,p.b)<.68)||
+     SEVEN_OBSERVED_HATCH45.some(p=>segmentDist(...q,p.a,p.b)<.7)){clear=false;break;}
+  }
+  if(!clear)return;
+  const q={id,a,b,poly:[at(0,-1),at(1,-1),at(1,1),at(0,1)]};
+  sevenStoreDashes54.push(q);
+  (roadGroup(at(.5,0)).paint24??=[]).push(()=>drawSevenStoreDash54(q));
+ });
+}
+function drawSevenStoreDash54(q){
+ roadDrape(q.poly,rgb('deddd3'),p=>(storeEdgeRoad52(p)?.y??terrain(...p)+.145)+.021);
+}
+// Separate median-adjacent row on the store-side carriageway. Unpaved/misaligned spans are excluded.
+const SEVEN_INNER_PAINT56=[
+ [35.268656101,139.641264844,35.268647657,139.641269672,.25],
+ [35.268635830,139.641272448,35.268628513,139.641276587,.26],
+ [35.268622321,139.641280037,35.268613880,139.641286239,.29],
+ [35.268606559,139.641288317,35.268595298,139.641292466,.25]
+].map(([x,z,u,v,w])=>({a:toXZ(x,z),b:toXZ(u,v),w}));
+let sevenInnerPaint56=[];
+function prepareSevenInnerPaint56(){
+ sevenInnerPaint56=[];
+ if(mode!=='real')return;
+ SEVEN_INNER_PAINT56.forEach(({a,b,w},id)=>{
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+  const p=(t,d)=>[a[0]+dx*t+nx*d,a[1]+dz*t+nz*d],n=Math.ceil(l/.12);
+  for(let k=0;k<=n;k++)for(const d of [-1,0,1]){
+   const v=p(k/n,d);
+   if(!storeEdgeRoad52(v)||nearJunction(...v)||
+    sevenStoreDashes54.some(q=>segmentDist(...v,q.a,q.b)<.90)||
+    SEVEN_OBSERVED_HATCH45.some(q=>segmentDist(...v,q.a,q.b)<.46))return;
+  }
+  const q={id,a,b,poly:[p(0,-1),p(1,-1),p(1,1),p(0,1)]};
+  sevenInnerPaint56.push(q);
+  (roadGroup(p(.5,0)).paint24??=[]).push(()=>drawSevenInner56(q));
+ });
+}
+function drawSevenInner56(q){
+ roadDrape(q.poly,rgb('deddd3'),v=>(storeEdgeRoad52(v)?.y??terrain(...v)+.145)+.021);
+}
+// Four independently sampled cross-sections of the gray footway behind the guardrail.
+const SEVEN_FOOT_REF57=[
+ [35.268786855,139.641294075,35.268786879,139.641309188,48.39,48.38,48.32],
+ [35.268776723,139.641300281,35.268776749,139.641316768,48.31,48.31,48.27],
+ [35.268767155,139.641306487,35.268767181,139.641322287,48.24,48.19,48.19],
+ [35.268756460,139.641312008,35.268756485,139.641327808,48.155,48.13,48.125]
+].map(([a,b,c,d,...h])=>({l:toXZ(a,b),r:toXZ(c,d),h}));
+let sevenFoot57=[];
+function foot57Point(q,t,f){
+ const mix=(a,b,u)=>a+(b-a)*u;
+ return q.a.l.map((v,j)=>mix(mix(v,q.b.l[j],t),mix(q.a.r[j],q.b.r[j],t),f));
+}
+function foot57UV(q,x,z){
+ const t=clamp((z-q.a.l[1])/(q.b.l[1]-q.a.l[1]),0,1),
+  a=foot57Point(q,t,0),b=foot57Point(q,t,1);
+ return [t,clamp((x-a[0])/(b[0]-a[0]),0,1)];
+}
+function foot57Height(q,x,z){
+ const [t,f]=foot57UV(q,x,z),j=f<.5?0:1,g=f*2-j,
+  x0=q.a.h[j]+(q.a.h[j+1]-q.a.h[j])*g,x1=q.b.h[j]+(q.b.h[j+1]-q.b.h[j])*g;
+ const old=terrain(x,z),side=clamp(Math.min(f,1-f)/.16,0,1),
+  cap=clamp((q.i===1?t:q.i===SEVEN_FOOT_REF57.length-1?1-t:1)/.30,0,1),
+  k=side*cap;
+ // Keep the patch flush with the coarse existing terrain at its unverified boundaries.
+ return old+(x0+(x1-x0)*t-old)*k+.008;
+}
+function prepareSevenFoot57(){
+ sevenFoot57=[];
+ if(mode!=='real')return;
+ for(let i=1;i<SEVEN_FOOT_REF57.length;i++){
+  const a=SEVEN_FOOT_REF57[i-1],b=SEVEN_FOOT_REF57[i],poly=[a.l,a.r,b.r,b.l];
+  if(area(poly)<0)poly.reverse();
+  const bounds=waterBounds(poly),q={i,a,b,poly,bounds};
+  const at=(t,f)=>foot57Point(q,t,f);
+  let clear=Math.abs(area(poly))>.45;
+  for(const t of [0,.2,.4,.6,.8,1])for(const f of [0,.23,.5,.77,1]){
+   const p=at(t,f);
+   if(roadContact(...p,false,true)||sevenAccessGround43(...p)!==null||sevenRetainingHit51(...p,.27)||
+    urbanBuildingDist23(...p,.6)<.30||Math.abs(foot57Height(q,...p)-terrain(...p))>.35){clear=false;break}
+  }
+  if(!clear)continue;
+  sevenFoot57.push(q);
+  for(const c of terrainChunks)if(waterOverlap([c.x0,c.x1,c.z0,c.z1],bounds))(c.footCuts57??=[]).push(q);
+  (roadGroup(at(.5,.5)).paint24??=[]).push(()=>drawSevenFoot57(q));
+ }
+}
+function sevenFootGround57(x,z){
+ if(!sevenFoot57.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>35)return null;
+ for(const q of sevenFoot57)if(x>=q.bounds[0]&&x<=q.bounds[1]&&z>=q.bounds[2]&&z<=q.bounds[3]&&inside(x,z,q.poly))return foot57Height(q,x,z);
+ return null;
+}
+function drawSevenFoot57(q){
+ const fs=[0,.10,.18,.50,.82,.90,1],at=(t,f)=>foot57Point(q,t,f);
+ for(let j=0;j<5;j++)for(let k=1;k<fs.length;k++){
+  const a=j/5,b=(j+1)/5,l=fs[k-1],r=fs[k],p=at((a+b)/2,(l+r)/2),
+   col=shade(rgb('696a65'),.96+.070*hashRoad(...p,57));
+  roadDrape([at(a,l),at(b,l),at(b,r),at(a,r)],col,v=>foot57Height(q,...v));
  }
 }
 function sevenDetails40(seg,detail){
@@ -810,7 +1207,7 @@ function sevenDetails40(seg,detail){
   if(shopSide){
    for(let k=Math.floor(from/4.2);k<=Math.floor(to/4.2);k++){
     const p=Math.max(from,k*4.2+.32),q=Math.min(to,k*4.2+1.50);
-    if(q-p>.028)for(const d of [-.19,.19])roadBand(seg,at(p),at(q),d-.052,d+.052,C('d9d9d0'),.023);
+    if(q-p>.028&&!sevenHoldPaint43(seg,at(p),at(q)))for(const d of [-.19,.19])roadBand(seg,at(p),at(q),d-.052,d+.052,C('d9d9d0'),.023);
    }
    sevenGapPaint40(seg,a,b,detail);
   }else{
@@ -878,12 +1275,211 @@ function sevenNorthEdge42(seg,t0,t1){
  roadPaint(seg,t0,t1,half-.31,.095,edge);
  return true;
 }
-function roadDetail(seg,detail){if(corner24&&seg.r.id===1023290273)return;drawUrbanApron23(seg);parkWestPaving37(seg,detail);sevenFrontFinish38(seg,detail);sevenDetails40(seg,detail);sevenSouthRoad41(seg,detail);if(seg.r.photo24)roadInk24(seg,detail);if(seg.r.curb24)linkCurb24(seg);if(seg.r.bridge){drawBridgeSegment(seg,detail);return}if(mappedCrossing(seg.r)){crossingPaint(seg);return}let r=seg.r,mat=roadMat(r),parkEast=mode==='real'&&+r.id===PARK_EAST_PATH36&&r.kind==='footway',base=parkEast?rgb('787a74'):roadColor(r),half=r.w/2,step=detail?Math.min(groundStep()/2,1.5):Math.min(groundStep()/2,4),n=Math.ceil(seg.l/step),mark=centreMark(r),foot=roadFoot(r),north=sevenNorthRoad42(r)&&SEVEN_NORTH42_NODES.some(([x,z])=>segmentDist(x,z,seg.a,seg.b)<35);for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2,P=roadPoint(seg,mid,0),h=hashRoad(P[0],P[2],r.id||0),tone=north?sevenNorthTone42(P[0],P[2],base):base,color=shade(tone,1+(.10*h-.05)*roadWearProfile(r).wear);for(let [a,b] of [[-half,0],[0,half]])roadBand(seg,t0,t1,a,b,color);roadVisualFinish(seg,t0,t1,tone,detail);if(north)sevenNorthEdge42(seg,t0,t1);if(parkEast)parkEastFinish36(seg,t0,t1,detail);if(mappedSidewalk(r))sidewalkFinish(seg,t0,t1,detail);if(!detail){for(let sign of [-1,1])if(!foot&&hasSide(r,sign))sidewalkFinish(seg,t0,t1,0,sign);continue;}
+// One aerial-confirmed zebra by the north junction. Reference geometry is a local
+// interpretation of GSI seamless aerial imagery, not a Google image or an OSM way.
+const SEVEN_ZEBRA43={
+ a:toXZ(35.269108,139.640962),b:toXZ(35.268959,139.640786),
+ width:3.7,stride:.90,paint:.47,ways:new Set([SEVEN_FRONT_ROAD38,SEVEN_OPPOSITE39])
+};
+// The two photographed connections have separate purposes. Aerial reference fixes the
+// approximate envelope. Kanagawa 2021 ground returns 09MD7521, not panorama geometry,
+// provide 2 m centerline medians and cross-fall over the traveled portion.
+const SEVEN_ACCESS43_REF=[
+ {kind:'entry',edge:[35.2689284,139.6411912],inside:[35.268889,139.6413159],half:3.15,
+  profile:[49.17,49.16,49.08,49.05,49.03,49.09,49.17,49.24],cross:[.105,.095,.055,.105,.120,.065,.085,.045]},
+ {kind:'exit',edge:[35.2685922,139.6413937],inside:[35.2685864349,139.6415655552],half:3.25,
+  profile:[46.86,46.92,46.98,47.07,47.20,47.39,47.55,47.73,47.97,48.20],cross:[.065,.08,.05,.035,.015,.02,.03,.015,.035,.035]}
+];
+// South exit: independently visible paving margin and ground-return medians near its inner edge.
+const SEVEN_EXIT_SIDE49=[
+ [35.268544780,139.641410743,46.63],[35.268551583,139.641437518,46.83],
+ [35.268556708,139.641471855,47.13],[35.268559016,139.641506197,47.50]
+];
+let sevenAccess43=[];
+function initSevenAccess43(){
+ sevenAccess43=[];
+ if(mode!=='real')return;
+ const lot=props.find(p=>p.kind==='parking'&&+p.osmId===1011918937);
+ if(!lot)return;
+ for(const r of SEVEN_ACCESS43_REF){
+  const a=toXZ(...r.edge),b=toXZ(...r.inside);
+  if(!inside(...b,lot.points))continue;
+  let fit=null;
+  for(const s of roadIndex.get(roadKey(...a))||[]){
+   if(+s.r.id!==SEVEN_FRONT_ROAD38||s.r.bridge)continue;
+   const t=clamp(((a[0]-s.a[0])*s.ux+(a[1]-s.a[1])*s.uz)/s.l,0,1);
+   const p=roadPoint(s,t,s.r.w/2),k=[p[0],p[2]],dist=Math.hypot(k[0]-a[0],k[1]-a[1]);
+   if(!fit||dist<fit.dist)fit={k,s,dist};
+  }
+  if(!fit||fit.dist>4)continue;
+  const {k,s}=fit,dx=b[0]-k[0],dz=b[1]-k[1],len=Math.hypot(dx,dz),reach=dx*s.nx+dz*s.nz;
+  if(len<5||len>20||reach<4)continue;
+  const q={...r,a:k,b,len,ux:dx/len,uz:dz/len,seg:s};
+  if(q.kind==='exit'){
+   const shape=SEVEN_EXIT_SIDE49.map(([lat,lon,h])=>[...sevenAccessLocal43(q,...toXZ(lat,lon)),h]);
+   if(shape.every(([u,v],i)=>u>1&&u<q.len-1&&v>2.7&&v<5&&(!i||u>shape[i-1][0]))){
+    q.side49=[[1,q.half,shape[0][2]],...shape];
+   }
+  }
+  sevenAccess43.push(q);
+  const mid=[(k[0]+b[0])/2,(k[1]+b[1])/2];
+  (roadGroup(mid).paint24??=[]).push(()=>drawSevenAccess43(q));
+ }
+}
+function sevenAccessLocal43(q,x,z){
+ return [(x-q.a[0])*q.ux+(z-q.a[1])*q.uz,-(x-q.a[0])*q.uz+(z-q.a[1])*q.ux];
+}
+function sevenAccessCurb43(x,z,r){
+ if(+r.id!==SEVEN_FRONT_ROAD38)return null;
+ for(const q of sevenAccess43){
+  const along=(x-q.a[0])*q.seg.ux+(z-q.a[1])*q.seg.uz;
+  if(Math.hypot(x-q.a[0],z-q.a[1])<q.half+1.35&&Math.abs(along)<q.half+.85)
+   return .028+.122*clamp((Math.abs(along)-q.half+.25)/1.1,0,1);
+ }
+ return null;
+}
+function sevenAccessSurvey44(q,u,v){
+ const f=clamp(u/2,0,q.profile.length-1),i=Math.min(Math.floor(f),q.profile.length-2),t=f-i;
+ const mix=values=>values[i]*(1-t)+values[i+1]*t;
+ // Cross-fall is constrained to the surveyed ±1.8 m band.
+ return mix(q.profile)-clamp(v,-1.8,1.8)*mix(q.cross);
+}
+function sevenExitSide49(q,u){
+ const knots=q.side49;
+ if(!knots||u<=knots[0][0]||u>=knots.at(-1)[0])return [q.half,null];
+ for(let i=1;i<knots.length;i++)if(u<=knots[i][0]){
+  const [a,b]=[knots[i-1],knots[i]],t=(u-a[0])/(b[0]-a[0]);
+  return [Math.max(q.half,a[1]+(b[1]-a[1])*t),a[2]+(b[2]-a[2])*t];
+ }
+ return [q.half,null];
+}
+function sevenAccessBase43(q,x,z){
+ const [u,v]=sevenAccessLocal43(q,x,z),w=clamp(u/q.len,0,1),fade=w*w*(3-2*w);
+ const outer=clamp((Math.abs(v)-q.half+.65)/.65,0,1);
+ const smooth=t=>{const a=clamp(t,0,1);return a*a*(3-2*a)};
+ const join=smooth(u/1.8)*smooth((q.len-u)/1.8)*smooth((q.half-Math.abs(v))/.66);
+ const baseline=terrain(x,z)+(1-fade)*(.173+outer*.109);
+ return baseline+(sevenAccessSurvey44(q,u,v)-baseline)*join;
+}
+function sevenAccessHeight43(q,x,z){
+ const [u,v]=sevenAccessLocal43(q,x,z);
+ const [limit,field]=sevenExitSide49(q,u);
+ if(v<=q.half||limit-q.half<.001||field===null)return sevenAccessBase43(q,x,z);
+ const d=v-q.half,near=[x+q.uz*d,z-q.ux*d],t=clamp(d/(limit-q.half),0,1),
+  nearY=sevenAccessBase43(q,...near),edgeTerrain=terrain(x,z)+.08,
+  confidence=clamp((limit-q.half)/.9,0,1),edgeY=edgeTerrain+(field-edgeTerrain)*confidence;
+ return nearY+(edgeY-nearY)*t;
+}
+function sevenAccessGround43(x,z){
+ for(const q of sevenAccess43){
+  const [u,v]=sevenAccessLocal43(q,x,z);
+  if(u<0||u>q.len||v< -q.half||v>sevenExitSide49(q,u)[0])continue;
+  if(roadContact(x,z,true,true))return null;
+  return sevenAccessHeight43(q,x,z);
+ }
+ return null;
+}
+// Only the segment of the stop bar whose white core is legible in the independent aerial image.
+const SEVEN_SOUTH_STOP50={a:toXZ(35.268597712,139.641393444),b:toXZ(35.268548719,139.641407642),w:.32};
+function sevenSouthStopPoly50(q){
+ if(mode!=='real'||q.kind!=='exit'||!q.side49)return null;
+ const {a,b,w}=SEVEN_SOUTH_STOP50,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),
+  nx=-dz/l*w/2,nz=dx/l*w/2,at=(t,s)=>[a[0]+dx*t+nx*s,a[1]+dz*t+nz*s];
+ // Paint cannot be placed on the carriageway or beyond the modeled asphalt ramp.
+ const n=Math.ceil(l/.22);
+ for(let i=0;i<=n;i++)for(const side of [-1,0,1]){
+  const p=at(i/n,side),[u,v]=sevenAccessLocal43(q,...p);
+  if(u<.4||u>q.len-.4||v< -q.half||v>sevenExitSide49(q,u)[0]||
+   sevenAccessGround43(...p)===null||roadContact(...p,true,true))return null;
+ }
+ return [at(0,-1),at(1,-1),at(1,1),at(0,1)];
+}
+// White portions read from the north entrance in the licensed 25 cm aerial image.
+const SEVEN_NORTH_ENTRY53=[
+ [[35.268907081,139.641285836],[35.268907820,139.641296826],[35.268907378,139.641302322]],
+ [[35.268906047,139.641316065],[35.268904438,139.641324312],[35.268900666,139.641333114]]
+].map(run=>run.map(p=>toXZ(...p)));
+function northEntryBase53(p,q,lot){
+ const [u,v]=sevenAccessLocal43(q,...p);
+ if(u<4||u>q.len+3||Math.abs(v)>q.half+.35||roadContact(...p,true,true))return null;
+ const ramp=sevenAccessGround43(...p);
+ const parking=inside(...p,lot.points)?terrain(...p)+.043:null;
+ return ramp===null?parking:parking===null?ramp:Math.max(ramp,parking);
+}
+function sevenNorthEntryInk53(q){
+ if(mode!=='real'||q.kind!=='entry')return [];
+ const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43);
+ if(!lot)return [];
+ const result=[];
+ for(let j=0;j<SEVEN_NORTH_ENTRY53.length;j++){
+  const line=SEVEN_NORTH_ENTRY53[j],w=j===0?.27:.25;
+  const edge=line.map((p,i)=>{
+   const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],
+    dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+   return [[p[0]+nx,p[1]+nz],[p[0]-nx,p[1]-nz]];
+  });
+  for(let i=1;i<edge.length;i++){
+   const [a,b]=[edge[i-1],edge[i]],n=Math.ceil(Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1])/.17);
+   let ok=true;
+   for(let k=0;k<=n;k++)for(let z=0;z<=1;z+=.5){
+    const p=a[0].map((c,d)=>c+(a[1][d]-c)*z+(b[0][d]-c+((b[1][d]-b[0][d])-(a[1][d]-c))*z)*k/n);
+    if(northEntryBase53(p,q,lot)===null){ok=false;break}
+   }
+   if(ok)result.push({run:j,poly:[a[0],b[0],b[1],a[1]],lot});
+  }
+ }
+ return result;
+}
+function drawSevenAccess43(q){
+ const at=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
+ const s=q.seg,edge=p=>(p[0]-s.a[0])*s.nx+(p[1]-s.a[1])*s.nz-s.r.w/2;
+ function band(u0,u1,v0,v1,col,lift=.009){
+  let poly=clipRoadPoly([at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1)],edge);
+  if(poly.length>=3)roadDrape(poly,rgb(col),p=>sevenAccessHeight43(q,...p)+lift);
+ }
+ for(let u=0;u<q.len;u+=.9)band(u,Math.min(q.len,u+.9),-q.half,q.half,'676762');
+ if(q.side49){
+  const color=rgb('676762');
+  for(let u=1;u<q.side49.at(-1)[0];u+=.34){
+   const v=Math.min(q.side49.at(-1)[0],u+.34),w0=sevenExitSide49(q,u)[0],w1=sevenExitSide49(q,v)[0];
+   if(Math.max(w0,w1)-q.half<.001)continue;
+   const p=clipRoadPoly([at(u,q.half),at(v,q.half),at(v,w1),at(u,w0)],edge);
+   roadDrape(p,color,w=>sevenAccessHeight43(q,...w)+.009);
+  }
+ }
+ const bar=sevenSouthStopPoly50(q);
+ if(bar)roadDrape(bar,rgb('e7e5db'),p=>sevenAccessHeight43(q,...p)+.020);
+ for(const {poly,lot} of sevenNorthEntryInk53(q)){
+  roadDrape(poly,rgb('e1dfd3'),p=>(northEntryBase53(p,q,lot)??terrain(...p)+.043)+.022);
+ }
+}
+function sevenRailAccessGap43(p){
+ return sevenAccess43.some(q=>segmentDist(...q.a,p.a,p.b)<q.half+.45);
+}
+function sevenZebra43(seg,emit=true){
+ const q=SEVEN_ZEBRA43;
+ if(mode!=='real'||!q.ways.has(+seg.r.id)||seg.r.bridge||segmentDist(...q.a,seg.a,seg.b)>34)return [];
+ const [x,z]=q.a,dx=q.b[0]-x,dz=q.b[1]-z,length=Math.hypot(dx,dz),ux=dx/length,uz=dz/length;
+ const half=seg.r.w/2,w=q.width/2;
+ const at=(s,t)=>[x+ux*s-uz*t,z+uz*s+ux*t];
+ const along=p=>(p[0]-seg.a[0])*seg.ux+(p[1]-seg.a[1])*seg.uz;
+ const across=p=>(p[0]-seg.a[0])*seg.nx+(p[1]-seg.a[1])*seg.nz;
+ const out=[];
+ for(let i=.20;i+q.paint<=length;i+=q.stride){
+  let p=[at(i,-w),at(i+q.paint,-w),at(i+q.paint,w),at(i,w)];
+  for(const clip of [along,p=>seg.l-along(p),p=>half-across(p),p=>half+across(p)])p=clipRoadPoly(p,clip);
+  if(p.length<3)continue;
+  out.push(p);
+  if(emit)roadDrape(p,rgb('e4e3d9'),v=>roadHeight(seg.r,...v,across(v))+.034);
+ }
+ return out;
+}
+function roadDetail(seg,detail){if(corner24&&seg.r.id===1023290273)return;drawUrbanApron23(seg);parkWestPaving37(seg,detail);sevenFrontFinish38(seg,detail);sevenDetails40(seg,detail);sevenSouthRoad41(seg,detail);sevenZebra43(seg);if(seg.r.photo24)roadInk24(seg,detail);if(seg.r.curb24)linkCurb24(seg);if(seg.r.bridge){drawBridgeSegment(seg,detail);return}if(mappedCrossing(seg.r)){crossingPaint(seg);return}let r=seg.r,mat=roadMat(r),parkEast=mode==='real'&&+r.id===PARK_EAST_PATH36&&r.kind==='footway',base=parkEast?rgb('787a74'):roadColor(r),half=r.w/2,step=detail?Math.min(groundStep()/2,1.5):Math.min(groundStep()/2,4),n=Math.ceil(seg.l/step),mark=centreMark(r),foot=roadFoot(r),north=sevenNorthRoad42(r)&&SEVEN_NORTH42_NODES.some(([x,z])=>segmentDist(x,z,seg.a,seg.b)<35);for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2,P=roadPoint(seg,mid,0),h=hashRoad(P[0],P[2],r.id||0),tone=north?sevenNorthTone42(P[0],P[2],base):base,color=shade(tone,1+(.10*h-.05)*roadWearProfile(r).wear);for(let [a,b] of [[-half,0],[0,half]])roadBand(seg,t0,t1,a,b,color);roadVisualFinish(seg,t0,t1,tone,detail);if(north)sevenNorthEdge42(seg,t0,t1);if(parkEast)parkEastFinish36(seg,t0,t1,detail);if(mappedSidewalk(r))sidewalkFinish(seg,t0,t1,detail);if(!detail){for(let sign of [-1,1])if(!foot&&hasSide(r,sign))sidewalkFinish(seg,t0,t1,0,sign);continue;}
 if(!foot&&mat==='asphalt'&&r.w>=2.8&&!nearJunction(P[0],P[2])){for(let sign of [-1,1]){let e=sign*half;roadBand(seg,t0,t1,Math.min(e,e-sign*.13),Math.max(e,e-sign*.13),shade(base,.78),.008);if(!hasSide(r,sign)&&detail>1&&r.tags?.shoulder==='yes'){let outer=e+sign*.20;roadBand(seg,t0,t1,Math.min(e,outer),Math.max(e,outer),rgb('989a92'),-.025);if(h>.91){let a=Math.min(e,outer),b=Math.max(e,outer);roadBand(seg,t0,t1,a,b,rgb('50575a'),-.009);for(let u=t0;u<t1;u+=.12/seg.l)roadBand(seg,u,Math.min(t1,u+.027/seg.l),a,b,rgb('8d9696'),.004)}}}}
 for(let sign of [-1,1]){let edge=sign*half;edgeFace(seg,t0,t1,edge,-.13,0,shade(base,.77));if(!foot&&hasSide(r,sign)){sidewalkFinish(seg,t0,t1,detail,sign)}else if(!foot&&(r.tags?.shoulder==='yes'||r.tags?.shoulder==='both'||r.tags?.shoulder===(sign===1?'left':'right'))){roadBand(seg,t0,t1,Math.min(edge,edge+sign*.45),Math.max(edge,edge+sign*.45),rgb('a4a49a'),-.02)}}
 if(mark&&!nearJunction(P[0],P[2])){let pos=seg.offset+mid*seg.l,lanes=roadLaneLayout(r),f=parseInt(r.tags?.lanesBackward),d=Number.isFinite(f)&&f>0&&f<lanes.widths.length?lanes.bounds[f-1]:0;if(!(r.photo24&&r.id===KINU24&&pos>1051&&pos<1107)&&(mark.solid||pos%7<4))roadPaint(seg,t0,t1,d,.12,shade(rgb(mark.color),.83+h*.17));}if(!foot&&r.tags?.marking==='yes'&&roadLaneLayout(r).oneway&&!nearJunction(P[0],P[2])){let pos=seg.offset+mid*seg.l;if(pos%7<4)for(let d of roadLaneLayout(r).bounds)roadPaint(seg,t0,t1,d,.10,rgb('e4e1d6'))}
 if(!foot&&r.tags?.edge==='yes'&&!nearJunction(P[0],P[2]))for(let sign of [-1,1])roadPaint(seg,t0,t1,sign*(half-.19),.105,rgb('e0dfd2'));
-if(detail>1&&!foot){let d=seg.offset+mid*seg.l;if(r.tags?.turn&&seg.l>4&&t0<=.5&&t1>.5){let turns=r.tags.turn.split('|');let v=turns.find(v=>['left','right','through'].includes(v));if(v){let lay=roadLaneLayout(r);roadArrow(seg,.5,lay.oneway?0:Math.min(half*.5,1.3)*lay.dir,v,lay.dir)}}if(r.tags?.speedPaint==='yes'&&/^\d{2,3}$/.test(r.tags?.maxspeed||'')&&r.w>=4&&seg.l>4&&Math.floor((seg.offset+t0*seg.l)/90)!==Math.floor((seg.offset+t1*seg.l)/90)&&mid>.1&&mid<.9)speedDigits(seg,mid,half*.48,Number(r.tags.maxspeed),1);if(mark&&d%10<1&&r.w>=6&&h>.85){let p=roadPoint(seg,mid,0,.026);disk([p[0],p[2]],.065,rgb('cdc8ae'),p[1]-terrain(p[0],p[2]))}}
+if(detail>1&&!foot){let d=seg.offset+mid*seg.l;if(r.tags?.turn&&seg.l>4&&t0<=.5&&t1>.5){let turns=r.tags.turn.split('|');let v=turns.find(v=>['left','right','through'].includes(v));if(v){let lay=roadLaneLayout(r);roadArrow(seg,.5,lay.oneway?0:Math.min(half*.5,1.3)*lay.dir,v,lay.dir)}}if(r.tags?.speedPaint==='yes'&&/^\d{2,3}$/.test(r.tags?.maxspeed||'')&&r.w>=4&&seg.l>4&&Math.floor((seg.offset+t0*seg.l)/90)!==Math.floor((seg.offset+t1*seg.l)/90)&&mid>.1&&mid<.9)speedDigits(seg,mid,half*.48,Number(r.tags.maxspeed),1);if(mark&&d%10<1&&r.w>=6&&h>.85&&!sevenHoldPaint43(seg,t0,t1)){let p=roadPoint(seg,mid,0,.026);disk([p[0],p[2]],.065,rgb('cdc8ae'),p[1]-terrain(p[0],p[2]))}}
 if(detail>0&&mat==='asphalt'){let wear=roadWearProfile(r).wear;if(h>.89&&r.w>2&&wear>.5&&!nearJunction(P[0],P[2])){let d=(h-.5)*half*.60,lo=t0+(t1-t0)*.08,hi=t0+(t1-t0)*.92,w=Math.min(half*.55,.31+(.25*h));roadBand(seg,lo,hi,d-w,d+w,shade(base,.77+.07*h),.011);if(detail>1){roadBand(seg,lo,hi,d-w-.025,d-w+.025,shade(base,.62),.014);roadBand(seg,lo,hi,d+w-.025,d+w+.025,shade(base,.62),.014)}}if(detail>1&&h<.13&&r.w>2&&wear>.5){let q=roadPoint(seg,t0,-half*.31,.015),v=roadPoint(seg,t1,half*.24,.015),c=roadPoint(seg,mid,0,.015);beam(q,c,.032,rgb('303539'));beam(c,v,.021,rgb('303539'));beam(c,roadPoint(seg,Math.min(t1,mid+.13),half*.18,.015),.012,rgb('383e40'))}for(let j=0;j<(detail>1?1:0);j++){let h2=hashRoad(P[0]+j,P[2],17),d=(h2-.5)*r.w*.94,t=t0+(t1-t0)*hashRoad(P[0],P[2]+j,21);let p=roadPoint(seg,t,d,.012);disk([p[0],p[2]],.027,shade(base,.73+h2*.55),p[1]-terrain(p[0],p[2]))}}
 if(detail>1&&mat==='gravel'){for(let j=0;j<2;j++){let t=t0+(t1-t0)*hashRoad(P[0]+j,P[2],8),d=(hashRoad(P[0],P[2]+j,9)-.5)*r.w;let p=roadPoint(seg,t,d,.009);disk([p[0],p[2]],.055,shade(base,.8+h*.35),p[1]-terrain(p[0],p[2]))}}
 if(detail>1&&mat==='concrete'&&Math.floor((seg.offset+t0*seg.l)/5)!==Math.floor((seg.offset+t1*seg.l)/5))roadBand(seg,t0,Math.min(t1,t0+.035/seg.l),-half,half,shade(base,.72),.012);
@@ -982,7 +1578,27 @@ function yardBoundaryBlocked(x,z,r=.33){for(let i=Math.floor((x-r-.25)/32);i<=Ma
 function yardBlocked(x,z,r=.33){if(boundaryBlockedGate22(x,z,r))return true;if(bridgeCandidate(x,z,player.bridgeId)||stairSurface(x,z)!==null||park3StepGround(x,z)!==null||roadContact(x,z,false,true))return false;return yardPrivateAt(x,z)||yardBoundaryBlocked(x,z,r)}
 function prepareYards(){yardAreaIndex=new Map();yardLineIndex=new Map();yardAudit={parking:0,privateParking:0,residentialArea:0,boundaries:0,gates:0,carport:0,garage:0,shed:0,driveways:0,parkingSurfaceTagged:0,parkingCapacityTagged:0};for(let b of buildings){if(b.usage==='carport')yardAudit.carport++;else if(['garage','garages'].includes(b.usage))yardAudit.garage++;else if(b.usage==='shed')yardAudit.shed++}yardAudit.driveways=roads.filter(r=>r.tags?.service==='driveway').length;for(let p of props){if(p.kind==='residentialArea'){yardAudit.residentialArea++;continue}if(p.kind==='gate'){yardAudit.gates++;continue}if(p.kind==='parking'&&p.points?.length>=3){yardAudit.parking++;if(['private','no'].includes(p.access))yardAudit.privateParking++;if(p.surface)yardAudit.parkingSurfaceTagged++;if(Number.isFinite(p.capacity)&&p.capacity>0)yardAudit.parkingCapacityTagged++;yardIndexPut(yardAreaIndex,p,waterBounds(p.points))}if(['wall','fence','hedge'].includes(p.kind)&&p.points?.length>1){yardAudit.boundaries++;for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],thick=p.kind==='hedge'?.40:p.kind==='wall'?.18:.07;for(let [q,r] of boundaryParts22(a,b))yardIndexPut(yardLineIndex,{a:q,b:r,thick},waterBounds([q,r]).map((v,i)=>v+(i%2?1:-1)))}}}}
 function yardSurfaceColor(s){return rgb(({asphalt:'777d7c',concrete:'b4b5ac',paving_stones:'aaa79c',gravel:'a49f90',fine_gravel:'b0aa9a',ground:'9c8b71',dirt:'9c8b71',grass:'83956b'})[s]||'a5a69e')}
-function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
+// Measured from the independent 25 cm aerial image; missing or obscured paint is not extrapolated.
+const SEVEN_LOT_INK48=[
+ {a:toXZ(35.26865868,139.64164919),b:toXZ(35.26867001,139.64168489),w:.28},
+ {a:toXZ(35.26865418,139.64165058),b:toXZ(35.26866438,139.64168765),w:.28}
+];
+function sevenLotMarkings48(p,poly=cleanPoly(p.points||[])){
+ if(mode!=='real'||p.kind!=='parking'||+p.osmId!==SEVEN_PARKING43||poly.length<3)return [];
+ return SEVEN_LOT_INK48.flatMap(({a,b,w})=>{
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l*w/2,nz=dx/l*w/2;
+  const at=(t,v)=>[a[0]+dx*t+nx*v,a[1]+dz*t+nz*v];
+  // Reject rather than bringing paint from the adjoining lot or driveway into this polygon.
+  const n=Math.ceil(l/.25);
+  for(let i=0;i<=n;i++)for(const v of [-1,0,1]){
+   const q=at(i/n,v);
+   if(!inside(...q,poly)||sevenAccessGround43(...q)!==null||roadContact(...q,false,true)||
+    urbanBuildingDist23(...q,1)<.30||yardBoundaryBlocked(...q,.12))return [];
+  }
+  return [[at(0,-1),at(1,-1),at(1,1),at(0,1)]];
+ });
+}
+function mappedParkingModel(p,detail){let poly=cleanPoly(p.points);if(poly.length<3||p.osmId===1008753857)return;for(let q of facilityTriangles(poly))roadDrape(q,+p.osmId===1011918937?rgb('73736e'):yardSurfaceColor(p.surface),v=>terrain(...v)+.043);if(+p.osmId===SEVEN_PARKING43){for(const ink of sevenLotMarkings48(p,poly))roadDrape(ink,rgb('e3e2d7'),v=>terrain(...v)+.057);return}if(!detail)return;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];strip(a,b,.055,rgb('8a8f88'),.058)}
 // No invented parking-space counts or stall positions. Surface pattern is illustrative.
 if(['concrete','paving_stones'].includes(p.surface)){let [x0,x1,z0,z1]=waterBounds(poly);for(let x=Math.ceil(x0/2)*2;x<x1;x+=2)for(let z=Math.ceil(z0/2)*2;z<z1;z+=2){if([ [x,z],[x,z+1.6] ].every(v=>inside(...v,poly)))strip([x,z],[x,z+1.6],.025,rgb('8f9289'),.060)}}}
 // v0.5.19: public parking footprints, inferred stall layout and fictional parked vehicles.
@@ -994,7 +1610,7 @@ function carXZ(v,u,t){let cs=Math.cos(v.yaw),sn=Math.sin(v.yaw);return [v.x+u*cs
 function carFoot(v,pad=0){let w=v.spec.w/2+pad,l=v.spec.l/2+pad;return [[-w,-l],[w,-l],[w,l],[-w,l]].map(q=>carXZ(v,...q))}
 function parkedCarBlocked(x,z,r=.33){for(let v of parkedCarIndex.get(yardKey(x,z))||[])if(polygonDist(x,z,v.foot)<r)return true;return false}
 function carGround(v,x,z){return terrain(x,z)+(v.lot.photo?.085:v.lot.inferred?.025:.043)}
-function carPlacementClear(v){let poly=carFoot(v,.16),lot=v.lot,heights=[];for(let u of [-1,-.5,0,.5,1])for(let t of [-1,-.5,0,.5,1]){let [x,z]=carXZ(v,u*(v.spec.w/2+.16),t*(v.spec.l/2+.16));if(!inside(x,z,lot.poly)||Math.abs(x)>WORLD-4||Math.abs(z)>WORLD-4||roadContact(x,z)||waterHit(x,z)||stairSurface(x,z)!==null||slopeWallBlocked(x,z,.15)||yardBoundaryBlocked(x,z,.15)||vegetationBlocked(x,z,.25)||parkedCarBlocked(x,z,.22))return false;for(let ix=Math.floor((x-.15)/32);ix<=Math.floor((x+.15)/32);ix++)for(let iz=Math.floor((z-.15)/32);iz<=Math.floor((z+.15)/32);iz++)for(let b of geoIndex.get(ix+','+iz)||[])if(b!==lot.shelter&&polygonDist(x,z,b.poly)<.15)return false;for(let p of streetIndex.get(yardKey(x,z))||[])if(Math.hypot(x-p.x,z-p.z)<streetRadius(p)+.18)return false;for(let p of parkingPoleIndex.get(yardKey(x,z))||[])if(Math.hypot(x-p.x,z-p.z)<.45)return false;heights.push(carGround(v,x,z))}return Math.max(...heights)-Math.min(...heights)<.75}
+function carPlacementClear(v){let poly=carFoot(v,.16),lot=v.lot,heights=[];for(let u of [-1,-.5,0,.5,1])for(let t of [-1,-.5,0,.5,1]){let [x,z]=carXZ(v,u*(v.spec.w/2+.16),t*(v.spec.l/2+.16));if(!inside(x,z,lot.poly)||sevenAccessGround43(x,z)!==null||Math.abs(x)>WORLD-4||Math.abs(z)>WORLD-4||roadContact(x,z)||waterHit(x,z)||stairSurface(x,z)!==null||slopeWallBlocked(x,z,.15)||yardBoundaryBlocked(x,z,.15)||vegetationBlocked(x,z,.25)||parkedCarBlocked(x,z,.22))return false;for(let ix=Math.floor((x-.15)/32);ix<=Math.floor((x+.15)/32);ix++)for(let iz=Math.floor((z-.15)/32);iz<=Math.floor((z+.15)/32);iz++)for(let b of geoIndex.get(ix+','+iz)||[])if(b!==lot.shelter&&polygonDist(x,z,b.poly)<.15)return false;for(let p of streetIndex.get(yardKey(x,z))||[])if(Math.hypot(x-p.x,z-p.z)<streetRadius(p)+.18)return false;for(let p of parkingPoleIndex.get(yardKey(x,z))||[])if(Math.hypot(x-p.x,z-p.z)<.45)return false;heights.push(carGround(v,x,z))}return Math.max(...heights)-Math.min(...heights)<.75}
 let parkingPoleIndex=new Map();
 function carModel(v,lod=2){let s=v.spec,w=s.w/2,l=s.l/2,h=s.h,C=rgb,col=C(v.color),dark=C('293235'),glass=C('536e7e'),tyre=C('303338'),base=carGround(v,v.x,v.z),P=(u,t,y)=>{let q=carXZ(v,u,t);return[q[0],base+y,q[1]]},section=(t0,t1,w0,w1,y0,y1,c)=>{let a=P(-w0,t0,y0),b=P(w0,t0,y0),d=P(-w1,t1,y0),e=P(w1,t1,y0),A=P(-w0,t0,y1),B=P(w0,t0,y1),D=P(-w1,t1,y1),E=P(w1,t1,y1);quad(a,b,B,A,shade(c,.75));quad(b,e,E,B,shade(c,.87));quad(e,d,D,E,shade(c,.68));quad(d,a,A,D,shade(c,.93));quad(A,B,E,D,c)},panel=(u,t,y,ww,hh,c,front)=>{let a=P(u-ww/2,t,y),b=P(u+ww/2,t,y);quad(a,b,P(u+ww/2,t,y+hh),P(u-ww/2,t,y+hh),C(c))};
  let sill=.30,body=h*.50,front=-l,back=l,cabStart=-l+s.l*s.hood,cabEnd=cabStart+s.l*s.cab,top=h,roofStart=cabStart+s.l*.10,roofEnd=cabEnd-s.l*.08;
@@ -1012,7 +1628,7 @@ function carModel(v,lod=2){let s=v.spec,w=s.w/2,l=s.l/2,h=s.h,C=rgb,col=C(v.colo
 function parkingLotRecord(p,poly,id,extra={}){return {id,poly,source:p?.source||'OSM',surface:p?.surface||'',capacity:Number.isFinite(p?.capacity)&&p.capacity>0?p.capacity:null,category:p?.parking||p?.access||'未分類',evidence:'公開地図境界・区画推定',...extra}}
 function prepareParkedCars(){for(let c of parkedCarChunks)if(c.buffer)gl.deleteBuffer(c.buffer);parkedCarChunks=[];parkedCars=[];parkingLots=[];parkedCarIndex=new Map();parkingPoleIndex=new Map();parkingHighlight=null;parkingCarAudit={mapped:0,photo:0,inferred:0,slots:0,rejected:0,cars:0,districts:{},types:{}};for(let p of utilityPoles)yardIndexPut(parkingPoleIndex,p,[p.x-.5,p.x+.5,p.z-.5,p.z+.5]);
  let slots=[];function put(lot,x,z,yaw,w,l){if(w<1.75||l<3.65)return;let seed=carHash(x,z),options=CAR_TYPES.filter(s=>s.w+.32<=w&&s.l+.32<=l);if(!options.length)return;let spec=options[seed%options.length],v={id:lot.id+':'+Math.round(x*100)+':'+Math.round(z*100),x,z,yaw:yaw+(seed%2?Math.PI:0),spec,lot,color:['d6d8d7','e6e3db','555a60','8897a1','384b65','b0a48d','994e49','667d6a','252c34'][seed%9]};parkingCarAudit.slots++;if(seed%5===0)return;if(!carPlacementClear(v)){parkingCarAudit.rejected++;return}v.foot=carFoot(v);parkedCars.push(v);yardIndexPut(parkedCarIndex,v,waterBounds(v.foot).map((n,i)=>n+(i%2?.7:-.7)));let d=districtAt(x,z)?.name||'周辺';parkingCarAudit.districts[d]=(parkingCarAudit.districts[d]||0)+1;parkingCarAudit.types[spec.name]=(parkingCarAudit.types[spec.name]||0)+1;slots.push(v)}
- if(mode==='real'){for(let p of props.filter(q=>q.kind==='parking'&&q.points?.length>=3)){let photo=p.osmId===1008753857&&createParkingWorld,poly=photo?photo.poly:cleanPoly(p.points);if(poly.length<3)continue;let lot=parkingLotRecord(p,poly,'OSM-way:'+p.osmId,{photo:!!photo,evidence:photo?'航空写真由来区画・車両推定':'OSM境界・区画と車両推定'});parkingLots.push(lot);parkingCarAudit.mapped++;if(photo){parkingCarAudit.photo++;for(let q of photo.spaces){let x=q.reduce((a,b)=>a+b[0],0)/4,z=q.reduce((a,b)=>a+b[1],0)/4,w=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),l=Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1]),yaw=Math.atan2(q[3][0]-q[0][0],q[3][1]-q[0][1]);put(lot,x,z,yaw,w,l)}continue}
+ if(mode==='real'){for(let p of props.filter(q=>q.kind==='parking'&&q.points?.length>=3)){let photo=p.osmId===1008753857&&createParkingWorld,poly=photo?photo.poly:cleanPoly(p.points);if(poly.length<3)continue;let lot=parkingLotRecord(p,poly,'OSM-way:'+p.osmId,{photo:!!photo,evidence:photo?'航空写真由来区画・車両推定':'OSM境界・区画と車両推定'});parkingLots.push(lot);parkingCarAudit.mapped++;if(Number(p.osmId)===SEVEN_PARKING43){lot.evidence='OSM駐車場境界・別出入口試作、駐車枠と段差詳細未確認';continue}if(photo){parkingCarAudit.photo++;for(let q of photo.spaces){let x=q.reduce((a,b)=>a+b[0],0)/4,z=q.reduce((a,b)=>a+b[1],0)/4,w=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),l=Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1]),yaw=Math.atan2(q[3][0]-q[0][0],q[3][1]-q[0][1]);put(lot,x,z,yaw,w,l)}continue}
  if(['underground','multi-storey','multi_storey'].includes(p.parking))continue;let edges=poly.map((a,i)=>Math.hypot(a[0]-poly[(i+1)%poly.length][0],a[1]-poly[(i+1)%poly.length][1])),i=edges.indexOf(Math.max(...edges)),a=poly[i],b=poly[(i+1)%poly.length],dx=(b[0]-a[0])/edges[i],dz=(b[1]-a[1])/edges[i],sign=area(poly)>0?1:-1,ux=-dz*sign,uz=dx*sign;for(let u=1.5;u<edges[i]-1.4;u+=2.65){let x=a[0]+u*dx+ux*2.85,z=a[1]+u*dz+uz*2.85;put(lot,x,z,Math.atan2(ux,uz),2.55,5.25)}}
  // One fictional candidate beside a qualifying home, not an assertion of a driveway.
  for(let b of buildings){if(b.kind!=='house'||b.sz<40||b.seed%3!==0||shopBuildingSet.has(b)||facilityBuildings.has(b))continue;let p=b.poly,lens=p.map((a,i)=>Math.hypot(a[0]-p[(i+1)%p.length][0],a[1]-p[(i+1)%p.length][1])),sgn=area(p)>0?1:-1,i=homeFront(b,lens,sgn),a=p[i],c=p[(i+1)%p.length],l=lens[i];if(l<4.4)continue;let dx=(c[0]-a[0])/l,dz=(c[1]-a[1])/l,nx=sgn*dz,nz=-sgn*dx;let u=l-Math.min(1.6,l*.3),x=a[0]+dx*u+nx*2.55,z=a[1]+dz*u+nz*2.55;let R=null;for(let ix=-1;ix<=1;ix++)for(let iz=-1;iz<=1;iz++)for(let s of roadIndex.get((Math.floor(x/roadCell)+ix)+','+(Math.floor(z/roadCell)+iz))||[]){if(roadFoot(s.r))continue;let d=segmentDist(x,z,s.a,s.b);if(!R||d<R.d)R={d,w:s.r.w}}if(!R||R.d>9||R.d<R.w/2+.8)continue;let basis={x,z,yaw:Math.atan2(nx,nz),spec:{w:2.35,l:4.75}},poly=carFoot(basis,.08),lot=parkingLotRecord({},poly,'推定住宅:'+b.record.id,{source:'住宅輪郭からの推定',inferred:true,evidence:'推定駐車候補・実景未確認'});let before=parkedCars.length;put(lot,x,z,basis.yaw,2.15,4.5);if(parkedCars.length>before){parkingLots.push(lot);parkingCarAudit.inferred++}}
@@ -1223,7 +1839,7 @@ function streetRadius(p){return ({roadTree24:.12,mast24:.14,pin24:.105,schoolPos
 function dedupStreet(list,extent=WORLD){list=boundaryDedup22(list);let out=[],seen=new Set();for(let p of list){if(p.points){let k=p.kind+':'+JSON.stringify(p.points);if(!seen.has(k)){seen.add(k);out.push(p)}continue}if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.abs(p.x)>extent+5||Math.abs(p.z)>extent+5)continue;let k=p.kind+':'+Math.round(p.x*2)+':'+Math.round(p.z*2);if(seen.has(k))continue;seen.add(k);out.push(p)}return out}
 function beam(a,b,w,col){let dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;quad([a[0]+nx,a[1],a[2]+nz],[b[0]+nx,b[1],b[2]+nz],[b[0]-nx,b[1],b[2]-nz],[a[0]-nx,a[1],a[2]-nz],col);quad([a[0],a[1]-w/2,a[2]],[b[0],b[1]-w/2,b[2]],[b[0],b[1]+w/2,b[2]],[a[0],a[1]+w/2,a[2]],col)}
 function closestRoad(p){let best=Infinity,out=null;for(let r of roads)for(let i=1;i<r.points.length;i++){if((p.kind==='crossing'||p.kind==='stop')&&roadFoot(r))continue;let a=r.points[i-1],b=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;let t=clamp(((p.x-a[0])*dx+(p.z-a[1])*dz)/(l*l),0,1),x=a[0]+dx*t,z=a[1]+dz*t,d=Math.hypot(p.x-x,p.z-z);if(d<best){best=d;out={x,z,dx:dx/l,dz:dz/l,w:r.w,d,road:r}}}return out}
-function paintStreetMark(p,detail){if(p.kind==='crossing'&&hasMappedCrossingNear(p)&&p.tags?.tactile!=='yes')return;let r=p.road||(p.road=closestRoad(p));if(!r||r.d>6)return;let dir=p.kind==='stop'&&p.tags?.direction==='backward'?-1:1,nx=-r.dz*dir,nz=r.dx*dir,pt=(a,b)=>[r.x+r.dx*a*dir+nx*b,r.z+r.dz*a*dir+nz*b];if(p.kind==='crossing'){if(p.tags?.markings==='no'||p.tags?.crossing==='unmarked'||(mode==='real'&&!p.tags?.markings&&!['marked','uncontrolled','traffic_signals','zebra'].includes(p.tags?.crossing)))return;let half=r.w/2;for(let b=-half+.24;b<half-.1;b+=.82){let a=pt(-1.55,b-.20),c=pt(1.55,b-.20),d=pt(1.55,Math.min(half-.04,b+.20)),e=pt(-1.55,Math.min(half-.04,b+.20));roadDrape([a,c,d,e],rgb('ebece1'),v=>roadHeight(r.road,v[0],v[1],(v[0]-r.x)*nx+(v[1]-r.z)*nz)+.022)}if(detail&&p.tags?.tactile==='yes'){for(let sign of [-1,1])if(hasSide(r.road,-sign)){let d=sign*(half+.30);strip(pt(-1.3,d),pt(1.3,d),.47,rgb('d1af3d'),.28);for(let a=-1.12;a<1.2;a+=.22)for(let delta of [-.12,.12])disk(pt(a,d+delta),.036,rgb('a88b2f'),.29)}}}else{let stopPoly=[pt(-.51,-r.w/2+.06),pt(-.19,-r.w/2+.06),pt(-.19,-.05),pt(-.51,-.05)];roadDrape(stopPoly,rgb('eae8dc'),v=>roadHeight(r.road,v[0],v[1],(v[0]-r.x)*nx+(v[1]-r.z)*nz)+.022);if(detail&&r.w>=2.6){let cx=-r.w/4,scale=Math.min(.75,r.w*.21);let strokes=[[[.08,.4],[.08,-.4]],[[-.29,.1],[.08,.1]],[[.08,-.2],[.35,-.2]],[[-.38,.4],[.39,.4]],[[-.28,-.10],[.31,-.10]],[[-.26,.1],[.30,.1]],[[.06,-.38],[.06,.32],[-.20,.4],[-.30,.24],[-.15,.14],[.30,.38]],[[-.18,-.40],[-.18,.43]],[[-.38,-.12],[.18,-.25],[-.15,.14],[.25,-.14],[.35,.03],[.27,.30],[.41,.35]]];for(let i=0;i<strokes.length;i++){let index=i<4?0:i<7?1:2,offset=-1.05-index*.95*scale,points=strokes[i].map(([x,z])=>pt(offset-z*scale,cx+x*scale));for(let j=1;j<points.length;j++)strip(points[j-1],points[j],.075,rgb('e8e7db'),.19)}}}}
+function paintStreetMark(p,detail){if(p.kind==='crossing'&&hasMappedCrossingNear(p)&&p.tags?.tactile!=='yes')return;let r=p.road||(p.road=closestRoad(p));if(!r||r.d>6)return;if(sevenStrictMark43(r.road.id,mode,r.x,r.z,...SEVEN_FRONT_ANCHOR38))return;let dir=p.kind==='stop'&&p.tags?.direction==='backward'?-1:1,nx=-r.dz*dir,nz=r.dx*dir,pt=(a,b)=>[r.x+r.dx*a*dir+nx*b,r.z+r.dz*a*dir+nz*b];if(p.kind==='crossing'){if(p.tags?.markings==='no'||p.tags?.crossing==='unmarked'||(mode==='real'&&!p.tags?.markings&&!['marked','uncontrolled','traffic_signals','zebra'].includes(p.tags?.crossing)))return;let half=r.w/2;for(let b=-half+.24;b<half-.1;b+=.82){let a=pt(-1.55,b-.20),c=pt(1.55,b-.20),d=pt(1.55,Math.min(half-.04,b+.20)),e=pt(-1.55,Math.min(half-.04,b+.20));roadDrape([a,c,d,e],rgb('ebece1'),v=>roadHeight(r.road,v[0],v[1],(v[0]-r.x)*nx+(v[1]-r.z)*nz)+.022)}if(detail&&p.tags?.tactile==='yes'){for(let sign of [-1,1])if(hasSide(r.road,-sign)){let d=sign*(half+.30);strip(pt(-1.3,d),pt(1.3,d),.47,rgb('d1af3d'),.28);for(let a=-1.12;a<1.2;a+=.22)for(let delta of [-.12,.12])disk(pt(a,d+delta),.036,rgb('a88b2f'),.29)}}}else{let stopPoly=[pt(-.51,-r.w/2+.06),pt(-.19,-r.w/2+.06),pt(-.19,-.05),pt(-.51,-.05)];roadDrape(stopPoly,rgb('eae8dc'),v=>roadHeight(r.road,v[0],v[1],(v[0]-r.x)*nx+(v[1]-r.z)*nz)+.022);if(detail&&r.w>=2.6){let cx=-r.w/4,scale=Math.min(.75,r.w*.21);let strokes=[[[.08,.4],[.08,-.4]],[[-.29,.1],[.08,.1]],[[.08,-.2],[.35,-.2]],[[-.38,.4],[.39,.4]],[[-.28,-.10],[.31,-.10]],[[-.26,.1],[.30,.1]],[[.06,-.38],[.06,.32],[-.20,.4],[-.30,.24],[-.15,.14],[.30,.38]],[[-.18,-.40],[-.18,.43]],[[-.38,-.12],[.18,-.25],[-.15,.14],[.25,-.14],[.35,.03],[.27,.30],[.41,.35]]];for(let i=0;i<strokes.length;i++){let index=i<4?0:i<7?1:2,offset=-1.05-index*.95*scale,points=strokes[i].map(([x,z])=>pt(offset-z*scale,cx+x*scale));for(let j=1;j<points.length;j++)strip(points[j-1],points[j],.075,rgb('e8e7db'),.19)}}}}
 // v0.5.24 • 池上の道路。距離は同梱 OSM の起点からの概算 m。
 // 国土地理院 全国最新写真 2021-11 と Google ストリートビューを目視照合 (2026-12-18)。
 // 写真は同梱せず、形状と色は既存の描画部品で表現。幅・端点・周期は推定。
@@ -1803,10 +2419,10 @@ let roadDividerPieces=[],roadDividerIndex=new Map(),roadDividerAudit={};
 function dividerKey(x,z){return Math.floor(x/32)+','+Math.floor(z/32)}
 function dividerObstructed(x,z,r=.25){for(let p of roadDividerIndex.get(dividerKey(x,z))||[])if(segmentDist(x,z,p.a,p.b)<r+.10)return true;return false}
 function dividerFit(r,x,z){if(sideAccessHeight(x,z)!==null)return false;if(Math.abs(x)>WORLD-4||Math.abs(z)>WORLD-4||nearJunction(x,z)||blocked(x,z,.18))return false;for(let s of roadIndex.get(roadKey(x,z))||[]){if(s.r!==r&&!(s.r.sevenWalk41&&+s.r.id===+r.id)&&segmentDist(x,z,s.a,s.b)<s.r.w/2+.35)return false}if(stairSurface(x,z)!==null)return false;for(let p of streetItems)if(!p.points&&['crossing','bus','entrance','gate','signal','stop'].includes(p.kind)&&Math.hypot(x-p.x,z-p.z)<2.8)return false;return true}
-function prepareRoadDividers(){roadDividerPieces=[];roadDividerIndex=new Map();roadDividerAudit={styles:0,segments:0,length:0,provisional:0};if(mode!=='real')return;for(let spec of ROAD_DIVIDER_SURVEY){let r=roads.find(r=>+r.id===spec.roadId);if(!r)continue;let sections=[];for(let i=spec.from;i<=spec.to&&i+1<r.points.length;i++){let s=roadSeg(r,r.points[i],r.points[i+1],0);if(!s)continue;let lo=i===spec.from?spec.start:0,hi=i===spec.to?spec.end:1,n=Math.ceil((hi-lo)*s.l/1.7),d=spec.side*(r.w/2+.20);let pts=Array.from({length:n+1},(_,j)=>{let p=roadPoint(s,lo+(hi-lo)*j/n,d);return[p[0],p[2]]});for(let j=1;j<pts.length;j++){let a=pts[j-1],b=pts[j],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(![a,mid,b].every(p=>dividerFit(r,...p)))continue;sections.push({a,b})}}
+function prepareRoadDividers(){roadDividerPieces=[];roadDividerIndex=new Map();roadDividerAudit={styles:0,segments:0,length:0,provisional:0};if(mode!=='real')return;for(let spec of ROAD_DIVIDER_SURVEY){let r=roads.find(r=>+r.id===spec.roadId);if(!r)continue;let sections=[];for(let i=spec.from;i<=spec.to&&i+1<r.points.length;i++){let s=roadSeg(r,r.points[i],r.points[i+1],0);if(!s)continue;let lo=i===spec.from?spec.start:0,hi=i===spec.to?spec.end:1,n=Math.ceil((hi-lo)*s.l/1.7),d=spec.side*(r.w/2+.20);let pts=Array.from({length:n+1},(_,j)=>{let p=roadPoint(s,lo+(hi-lo)*j/n,d);return[p[0],p[2]]});for(let j=1;j<pts.length;j++){let a=pts[j-1],b=pts[j],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(![a,mid,b].every(p=>dividerFit(r,...p))||(spec.id==='ikegami7-photo-wbeam'&&sevenRailAccessGap43({a,b})))continue;sections.push({a,b})}}
  // Connect only small corner gaps, never across another road or junction.
  let pieces=[];for(let s of sections){let last=pieces.at(-1);if(last){let gap=Math.hypot(s.a[0]-last.b[0],s.a[1]-last.b[1]);if(gap>.02&&gap<.65&&dividerFit(r,(s.a[0]+last.b[0])/2,(s.a[1]+last.b[1])/2))pieces.push({a:last.b,b:s.a})}pieces.push(s)}
- if(!pieces.length)continue;roadDividerAudit.styles++;for(let p of pieces){let item={...p,kind:'roadDivider',style:spec.kind,source:spec.id,confidence:spec.confidence,points:[p.a,p.b],r};roadDividerPieces.push(item);roadDividerAudit.segments++;roadDividerAudit.length+=Math.hypot(p.a[0]-p.b[0],p.a[1]-p.b[1]);let key=dividerKey(...p.a),ix=Math.floor(p.a[0]/32),iz=Math.floor(p.a[1]/32);for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){let k=i+','+j;if(!roadDividerIndex.has(k))roadDividerIndex.set(k,[]);roadDividerIndex.get(k).push(item)}}}
+ if(!pieces.length)continue;roadDividerAudit.styles++;for(let j=0;j<pieces.length;j++){const p=pieces[j],next=pieces[j+1];let item={...p,terminal43:spec.id==='ikegami7-photo-wbeam'&&(!next||Math.hypot(p.b[0]-next.a[0],p.b[1]-next.a[1])>.65),kind:'roadDivider',style:spec.kind,source:spec.id,confidence:spec.confidence,points:[p.a,p.b],r};roadDividerPieces.push(item);roadDividerAudit.segments++;roadDividerAudit.length+=Math.hypot(p.a[0]-p.b[0],p.a[1]-p.b[1]);let key=dividerKey(...p.a),ix=Math.floor(p.a[0]/32),iz=Math.floor(p.a[1]/32);for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){let k=i+','+j;if(!roadDividerIndex.has(k))roadDividerIndex.set(k,[]);roadDividerIndex.get(k).push(item)}}}
  railRuns24();roadDividerAudit.provisional=roadDividerAudit.styles;
  let groups=new Map();for(let p of [...roadDividerPieces,...surveyRails24]){let a=p.a,b=p.b,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,ix=Math.floor(x/48),iz=Math.floor(z/48),k=ix+','+iz;if(!groups.has(k))groups.set(k,{x:(ix+.5)*48,z:(iz+.5)*48,items:[],buffer:null});groups.get(k).items.push(p)}streetChunks.push(...groups.values())
 }
@@ -1857,14 +2473,40 @@ function drawResidentialRail22(p,detail){if(p.style==='mesh'){boundaryMesh22({ki
 function refreshResidentialRail22(){let a=residentialRailAudit22;$('residentialRailInfo22').textContent='推定景観 '+a.generated+'区間 / '+Math.round(a.length)+'m（波形 '+(a.wbeam||0)+' / パイプ '+(a.pipe||0)+' / 金網 '+(a.mesh||0)+'）｜対象道路 '+(a.roads||0)+'本 / 追加候補 '+(a.expanded||0)+'区間。実在未確認・通行判定なし。写真由来の既存防護柵は別管理。'}
 function drawResidentialRailMap22(ctx,P){if(!residentialRailOn22||!$('boundaryOverlay22').checked)return;ctx.strokeStyle='#8c65ad';ctx.lineWidth=1;ctx.beginPath();for(let p of residentialRails22){ctx.moveTo(...P(...p.a));ctx.lineTo(...P(...p.b))}ctx.stroke()}
 
-function drawRoadDivider(p,detail){if(p.source==='survey24')return railMesh24(p,detail);let a=p.a,b=p.b,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)return;let nx=-dz/l,nz=dx/l,C=rgb,at=(q,h,o=0)=>[q[0]+nx*o,Math.max(terrain(...q)+.16,roadContact(...q)?.y??-Infinity)+h,q[1]+nz*o];let post=(q,h,c)=>{let t=at(q,0);box(t[0],t[1]-.08,t[2],.095,h+.08,.095,C(c));if(detail)box(t[0],t[1]-.04,t[2],.18,.06,.18,C('a5a8a4'))};if(p.style==='pipe'){post(a,.86,'e2e2d8');post(b,.86,'e2e2d8');for(let h of [.25,.52,.79])beam(at(a,h),at(b,h),.055,C('e3e4db'));return}
- const west=p.source==='ikegami7-photo-wbeam',tones=west?['463b34','64574c','51433b','76695f']:['a3aaa8','cbd0cc','9ea6a5','c4cbc7'];
- post(a,.69,west?'534841':'a9b0ad');post(b,.69,west?'534841':'a9b0ad');let rows=[[.38,.00],[.43,.045],[.50,-.02],[.57,.045],[.64,0]];for(let i=1;i<rows.length;i++){let [h,o]=rows[i-1],[h2,o2]=rows[i];quad(at(a,h,o),at(b,h,o),at(b,h2,o2),at(a,h2,o2),C(tones[i-1]));quad(at(a,h,o-.02),at(a,h2,o2-.02),at(b,h2,o2-.02),at(b,h,o-.02),C(west?'4d443f':'939b99'))}
- if(detail&&west){
-  // Folded lips on the existing corrugated beam, inside the original length and height.
-  for(let [h,c] of [[.38,'3e342f'],[.64,'88796b']])quad(at(a,h,0),at(b,h,0),at(b,h,-.02),at(a,h,-.02),C(c));
-  for(let h of [.455,.545])beam(at(a,h,.042),at(a,h,.066),.024,C('a7a5a0'));
- }else if(detail){beam(at(a,.51,.064),at(a,.51,.11),.045,C('757d7d'));beam(at(a,.56,.065),at(a,.56,.10),.032,C('d7d9d0'))}}
+// Upgrade only the existing brown guardrail run. Do not lengthen the registered rail.
+function sevenRail43(p,detail){
+ const {a,b}=p,dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+ if(length<.01)return;
+ const C=rgb,nx=-dz/length,nz=dx/length,
+  base=q=>(roadContact(...q)?.y??terrain(...q)),
+  point=(q,h,o=0)=>[q[0]+nx*o,base(q)+h,q[1]+nz*o];
+ const rows=[[.37,-.012],[.408,.025],[.455,.047],[.506,-.015],[.554,.047],[.601,.027],[.64,-.010]];
+ for(let i=1;i<rows.length;i++){
+  let [h0,o0]=rows[i-1],[h1,o1]=rows[i];
+  quad(point(a,h0,o0),point(b,h0,o0),point(b,h1,o1),point(a,h1,o1),C(['45352c','71584a','503b31','765a4b','594438','826859'][i-1]));
+  if(detail)quad(point(b,h0,o0-.018),point(a,h0,o0-.018),point(a,h1,o1-.018),point(b,h1,o1-.018),C('473932'));
+ }
+ for(const [h,o,c] of [[.37,-.012,'493930'],[.64,-.010,'907768']])
+  quad(point(a,h,o),point(a,h,o-.025),point(b,h,o-.025),point(b,h,o),C(c));
+ const makePost=q=>{
+  const y=base(q);equipCylinder(q[0],y-.035,q[1],.058,.051,.685,C('5d4a3e'),detail?8:5);
+  if(detail)for(const h of [.445,.553]){
+   const front=point(q,h,.062);box(front[0],front[1]-.014,front[2],.034,.027,.027,C('8b8176'));
+  }
+ };
+ if(length>.70)makePost(a);
+ if(p.terminal43){
+  makePost(b);
+  for(let i=1;i<rows.length;i++){
+   const [h,o]=rows[i-1],[j,v]=rows[i];
+   quad(point(b,h,o),point(b,h,o-.04),point(b,j,v-.04),point(b,j,v),C('59473d'));
+  }
+ }
+}
+function drawRoadDivider(p,detail){if(p.source==='ikegami7-photo-wbeam')return sevenRail43(p,detail);if(p.source==='survey24')return railMesh24(p,detail);let a=p.a,b=p.b,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)return;let nx=-dz/l,nz=dx/l,C=rgb,at=(q,h,o=0)=>[q[0]+nx*o,Math.max(terrain(...q)+.16,roadContact(...q)?.y??-Infinity)+h,q[1]+nz*o];let post=(q,h,c)=>{let t=at(q,0);box(t[0],t[1]-.08,t[2],.095,h+.08,.095,C(c));if(detail)box(t[0],t[1]-.04,t[2],.18,.06,.18,C('a5a8a4'))};if(p.style==='pipe'){post(a,.86,'e2e2d8');post(b,.86,'e2e2d8');for(let h of [.25,.52,.79])beam(at(a,h),at(b,h),.055,C('e3e4db'));return}
+ const tones=['a3aaa8','cbd0cc','9ea6a5','c4cbc7'];
+ post(a,.69,'a9b0ad');post(b,.69,'a9b0ad');let rows=[[.38,.00],[.43,.045],[.50,-.02],[.57,.045],[.64,0]];for(let i=1;i<rows.length;i++){let [h,o]=rows[i-1],[h2,o2]=rows[i];quad(at(a,h,o),at(b,h,o),at(b,h2,o2),at(a,h2,o2),C(tones[i-1]));quad(at(a,h,o-.02),at(a,h2,o2-.02),at(b,h2,o2-.02),at(b,h,o-.02),C('939b99'))}
+ if(detail){beam(at(a,.51,.064),at(a,.51,.11),.045,C('757d7d'));beam(at(a,.56,.065),at(a,.56,.10),.032,C('d7d9d0'))}}
 // v0.5.15: tag-aware roadside models. Dimensions and missing orientation are illustrative.
 const STREET_EQUIPMENT_KINDS=new Set(['utility','lamp','bus','signal','sign','stop','mirror','bollard','manhole','hydrant','gully','cabinet','delineator','noticeboard','waste','busShelter','vending','postbox','bench','powerline','drain']);
 function equipmentYaw(p){let d=String(p.tags?.mirrorDirection||p.tags?.direction||'').trim(),c={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};if(d!==''&&Number.isFinite(Number(d)))return (180-Number(d))*Math.PI/180;if(Object.hasOwn(c,d))return (180-c[d])*Math.PI/180;let best=null,dist=Infinity;for(let s of roadIndex.get(roadKey(p.x,p.z))||[]){if(roadFoot(s.r))continue;let t=clamp(((p.x-s.a[0])*s.ux+(p.z-s.a[1])*s.uz)/s.l,0,1),x=s.a[0]+s.ux*s.l*t,z=s.a[1]+s.uz*s.l*t,m=Math.hypot(p.x-x,p.z-z);if(m<dist){dist=m;best={x,z}}}return best?Math.atan2(best.x-p.x,best.z-p.z):0}
@@ -2013,7 +2655,7 @@ function waterSection(points,i,half,depth){let p=points[i],a=points[Math.max(0,i
 function prepareWaterways(){for(let c of waterChunks)if(c.mesh){gl.deleteBuffer(c.mesh.solid);gl.deleteBuffer(c.mesh.surface)}waterChunks=[];waterIndex=new Map();waterRecords=[];waterAudit={lines:0,open:0,underground:0,areas:0,widthTagged:0,depthTagged:0,segments:0,names:[]};let groups=new Map(),seen=new Set();for(let p of props){if(!['waterway','waterarea'].includes(p.kind)||seen.has(p.kind+':'+p.osmId))continue;seen.add(p.kind+':'+p.osmId);waterRecords.push(p);if(p.name&&!waterAudit.names.includes(p.name))waterAudit.names.push(p.name);if(p.kind==='waterarea'){let poly=cleanPoly(p.points);if(poly.length<3)continue;waterAudit.areas++;let y=Math.min(...poly.map(v=>terrain(...v)))-.10;for(let q of facilityTriangles(poly))waterRegister(q,groups,p,{areaWater:true,y,bed:y-.6});continue}waterAudit.lines++;if(p.underground){waterAudit.underground++;continue}waterAudit.open++;if(Number.isFinite(p.width))waterAudit.widthTagged++;if(Number.isFinite(p.depth))waterAudit.depthTagged++;let w=clamp(Number.isFinite(p.width)?p.width:({river:4,stream:1.8,canal:2.5,drain:.8,ditch:.65}[p.waterType]||1.5),.45,30),depth=clamp(Number.isFinite(p.depth)?p.depth:p.waterType==='river'?1.25:.75,.25,4);p.modelWidth=w;p.modelDepth=depth;let points=[];for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/5);for(let j=0;j<n;j++)points.push(a.map((v,k)=>v+(b[k]-v)*j/n))}points.push(p.points.at(-1));if(points.length<2)continue;let sec=points.map((_,i)=>waterSection(points,i,w/2,depth));for(let i=1;i<sec.length;i++){let a=sec[i-1],b=sec[i],q=[a.left,b.left,b.right,a.right];if(waterRegister(q,groups,p,{a,b,depth}))waterAudit.segments++}}
 waterChunks=[...groups.values()];for(let c of terrainChunks)c.waterCuts=waterNear([c.x0,c.x1,c.z0,c.z1])}
 function waterSubtract(poly,cut){if(!waterOverlap(waterBounds(poly),waterBounds(cut)))return [poly];let rest=poly,out=[];for(let i=0;i<cut.length&&rest.length>=3;i++){let a=cut[i],b=cut[(i+1)%cut.length],fn=v=>(b[0]-a[0])*(v[1]-a[1])-(b[1]-a[1])*(v[0]-a[0]);let piece=clipRoadPoly(rest,v=>-fn(v));if(piece.length>=3&&Math.abs(area(piece))>1e-7)out.push(piece);rest=clipRoadPoly(rest,fn)}return out}
-function waterTerrainCell(x,z,x1,z1,col,c){let A=[x,z],B=[x1,z],C=[x1,z1],D=[x,z1],bounds=[x,x1,z,z1],cuts=(c.waterCuts||[]).filter(v=>waterOverlap(bounds,v.bounds));if(!cuts.length){quad(ground(A),ground(B),ground(C),ground(D),col);return}for(let base of [[A,B,C],[A,C,D]]){let pieces=[base];for(let cut of cuts){pieces=pieces.flatMap(p=>waterSubtract(p,cut.poly));if(!pieces.length)break}for(let p of pieces)for(let i=1;i<p.length-1;i++)tri(ground(p[0]),ground(p[i]),ground(p[i+1]),col)}}
+function waterTerrainCell(x,z,x1,z1,col,c){let A=[x,z],B=[x1,z],C=[x1,z1],D=[x,z1],bounds=[x,x1,z,z1],cuts=(c.footCuts57?[...(c.waterCuts||[]),...c.footCuts57]:(c.waterCuts||[])).filter(v=>waterOverlap(bounds,v.bounds));if(!cuts.length){quad(ground(A),ground(B),ground(C),ground(D),col);return}for(let base of [[A,B,C],[A,C,D]]){let pieces=[base];for(let cut of cuts){pieces=pieces.flatMap(p=>waterSubtract(p,cut.poly));if(!pieces.length)break}for(let p of pieces)for(let i=1;i<p.length-1;i++)tri(ground(p[0]),ground(p[i]),ground(p[i+1]),col)}}
 function waterBank(item,detail){let C=rgb;if(item.areaWater){let y=item.y;for(let i=0;i<item.poly.length;i++){let a=item.poly[i],b=item.poly[(i+1)%item.poly.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];let original=item.record.points;if(!original.some((p,j)=>segmentDist(...mid,p,original[(j+1)%original.length])<.03))continue;quad(ground(a),ground(b),[b[0],y,b[1]],[a[0],y,a[1]],C('827f6a'))}return}let {a,b,record}=item,pt=(s,side,y)=>[s[side][0],y,s[side][1]],natural=['earth','grass','natural','soil'].includes(record.bank),stone=['stone','rock','masonry'].includes(record.bank),col=C(natural?'847a65':stone?'98948a':'969c95');for(let side of ['left','right']){let A=a[side],B=b[side],mid=[(A[0]+B[0])/2,(A[1]+B[1])/2];if(waterHit(...mid,item))continue;let topA=terrain(...A),topB=terrain(...B);quad(pt(a,side,topA),pt(b,side,topB),pt(b,side,b.y+.055),pt(a,side,a.y+.055),col);quad(pt(a,side,a.y+.055),pt(b,side,b.y+.055),pt(b,side,b.bed),pt(a,side,a.bed),shade(col,.72));if(detail){beam(pt(a,side,topA+.025),pt(b,side,topB+.025),.08,shade(col,1.12));if(stone||!natural){let l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let t=.55;t<l;t+=1.05){let u=t/l,x=A[0]+(B[0]-A[0])*u,z=A[1]+(B[1]-A[1])*u,h=topA+(topB-topA)*u,base=a.y+(b.y-a.y)*u;beam([x,base,z],[x,h,z],.018,shade(col,.78))}}}}
 quad(pt(a,'left',a.bed),pt(b,'left',b.bed),pt(b,'right',b.bed),pt(a,'right',a.bed),C('847c68'))}
 function waterSurfaceMesh(item){let C=rgb;if(item.areaWater){let p=item.poly;tri(...p.map(v=>[v[0],item.y,v[1]]),C('527e87'));return}let {a,b,record}=item,col=C(record.waterType==='river'?'487e8a':'537f80'),pt=(s,side)=>[s[side][0],s.y,s[side][1]];quad(pt(a,'left'),pt(b,'left'),pt(b,'right'),pt(a,'right'),col)}
@@ -2046,7 +2688,7 @@ let busy=false,loadToken=0;
 function stopLoad(){loadToken++;busy=false;$('real').disabled=$('refresh').disabled=false;$('cancelLoad').hidden=true;$('notice').textContent='読み込みを中止しました。現在のマップで遊べます。'}
 function mapExtent(v){return [380,760,1440].includes(v)?v:380}
 function validDEM(d){return d&&Number.isInteger(d.n)&&d.n>=2&&d.n<=600&&Number.isFinite(d.step)&&d.step>0&&Array.isArray(d.data)&&d.data.length===d.n*d.n&&d.data.every(Number.isFinite)?d:null}
-function commitMap(m,dd,label){extraEntrances=[];let old={mode,roads,buildings,baseBuildings,extraBuildings,props,dem,hasDEM,places,boundaries,spawn,precisionDistricts,precisionBuildings,precisionReport};precisionDistricts=[];precisionBuildings=[];precisionReport=null;let oldWorld=WORLD;try{WORLD=mapExtent(m.extent);mode='real';roads=m.rr;baseBuildings=m.bb;extraBuildings=loadExtra();buildings=duplicateBuildings([...extraBuildings,...baseBuildings]);props=m.pp;places=m.names;boundaries=m.bounds;dem=validDEM(dd);if(dem&&Math.abs(dem.step*(dem.n-1)-2*WORLD)>.01)dem=null;hasDEM=!!dem;build();spawn=nearestRoad();if(blocked(...spawn)){let p=roads.flatMap(r=>r.points).filter(p=>!blocked(...p)).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];if(p)spawn=p}reset()}catch(e){({mode,roads,buildings,baseBuildings,extraBuildings,props,dem,hasDEM,places,boundaries,spawn,precisionDistricts,precisionBuildings,precisionReport}=old);WORLD=oldWorld;build();throw e}$('source').textContent='© OpenStreetMap contributors / 国土地理院'+(extraBuildings.length?' / PLATEAU（利用者変換データ）':'');$('status').textContent=label+'：道路'+roads.length+' / 建物'+buildings.length+' · '+(dem?'標高あり':'標高未取得・平坦');}
+function commitMap(m,dd,label){extraEntrances=[];let old={mode,roads,buildings,baseBuildings,extraBuildings,props,dem,hasDEM,places,boundaries,spawn,precisionDistricts,precisionBuildings,precisionReport};precisionDistricts=[];precisionBuildings=[];precisionReport=null;let oldWorld=WORLD;try{WORLD=mapExtent(m.extent);mode='real';roads=m.rr;baseBuildings=m.bb;extraBuildings=loadExtra();buildings=duplicateBuildings([...extraBuildings,...baseBuildings]);props=m.pp;places=m.names;boundaries=m.bounds;dem=validDEM(dd);if(dem&&Math.abs(dem.step*(dem.n-1)-2*WORLD)>.01)dem=null;hasDEM=!!dem;build();spawn=nearestRoad();if(blocked(...spawn)){let p=roads.flatMap(r=>r.points).filter(p=>!blocked(...p)).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];if(p)spawn=p}reset()}catch(e){({mode,roads,buildings,baseBuildings,extraBuildings,props,dem,hasDEM,places,boundaries,spawn,precisionDistricts,precisionBuildings,precisionReport}=old);WORLD=oldWorld;build();throw e}$('source').textContent='© OpenStreetMap contributors / 国土地理院 / データ提供：神奈川県環境農政局緑政部森林再生課'+(extraBuildings.length?' / PLATEAU（利用者変換データ）':'');$('status').textContent=label+'：道路'+roads.length+' / 建物'+buildings.length+' · '+(dem?'標高あり':'標高未取得・平坦');}
 const OVERPASS=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
 let mapLog=[];
 function diagnostic(msg){mapLog.push(msg);$('mapDiagnostics').textContent=mapLog.join('\n')}
@@ -2093,13 +2735,13 @@ function precisionStats(){let known=buildings.filter(b=>b.knownHeight).length,lv
 async function loadPrecision(token){if(mode!=='real')return;await loadMappedEntrances(token);if(token!==loadToken||mode!=='real')return;prepareShops();prepareFacilities();prepareBuildingChunks();let root=WORLD===1440?'./data/precision-full/':'./data/precision/',report;for(let candidate of [root,root.replace('./','https://raw.githubusercontent.com/akito0802/yokosuka-walk/main/'),'./data/precision/']){try{report=await fetchTimed(candidate+'report.json?v=0511',6000);root=candidate;break}catch(e){}}if(!report){diagnostic('高精度データなし：既存地図を維持');precisionStats();return}if(token!==loadToken||mode!=='real')return;precisionReport=report;let loadBuildings=async()=>{if(!report.sources?.buildings)return null;if(Array.isArray(report.buildingTiles)&&report.buildingTiles.length===9&&report.buildingTiles.every(v=>/^buildings-[0-8]\.json$/.test(v))){let features=[];for(let i=0;i<9;i+=3){if(token!==loadToken)return null;let parts=await Promise.all(report.buildingTiles.slice(i,i+3).map(v=>fetchTimed(root+v+'?v=0511',15000)));for(let p of parts)features.push(...(p.features||[]));diagnostic('PLATEAU区画 '+Math.min(i+3,9)+'/9')}return {type:'FeatureCollection',features}}return fetchTimed(root+'buildings.json?v=0511',15000)};let tasks=await Promise.allSettled([report.sources?.districts?fetchTimed(root+'districts.json?v=0511',8000):Promise.resolve(null),loadBuildings()]);if(token!==loadToken||mode!=='real')return;
 try{if(tasks[0].status==='fulfilled'&&tasks[0].value)precisionDistricts=parseDistricts(tasks[0].value)}catch(e){diagnostic('丁目境界: '+e.message)}
 try{if(tasks[1].status==='fulfilled'&&tasks[1].value){let extra=parsePrecisionBuildings(tasks[1].value);if(extra.length){let old=buildings;try{precisionBuildings=extra;buildings=duplicateBuildings([...extraBuildings,...extra,...baseBuildings]);build();if(blocked(player.x,player.z)){let p=roads.flatMap(r=>r.points).filter(p=>!blocked(...p)).sort((a,b)=>Math.hypot(a[0]-player.x,a[1]-player.z)-Math.hypot(b[0]-player.x,b[1]-player.z))[0];if(p){player.x=p[0];player.z=p[1]}else throw Error('安全な位置が見つかりません')}diagnostic('PLATEAU補完 '+extra.length+'棟')}catch(e){precisionBuildings=[];buildings=old;build();throw e}}}}catch(e){diagnostic('建物補完: '+e.message)}
-$('source').textContent='© OpenStreetMap contributors / 国土地理院'+(precisionDistricts.length?' / 総務省統計局 令和2年国勢調査 小地域境界（加工）':'')+(precisionBuildings.length?' / 国土交通省 PLATEAU・Pacific Spatial Solutions Flateau v2 (CC BY 4.0)':'')+(extraBuildings.length?' / PLATEAU利用者変換':'');$('status').textContent='実地図：道路'+roads.length+' / 建物'+buildings.length+' · '+(dem?'標高あり':'標高未取得');precisionStats();diagnostic('丁目境界 '+precisionDistricts.length+'件')}
+$('source').textContent='© OpenStreetMap contributors / 国土地理院 / データ提供：神奈川県環境農政局緑政部森林再生課'+(precisionDistricts.length?' / 総務省統計局 令和2年国勢調査 小地域境界（加工）':'')+(precisionBuildings.length?' / 国土交通省 PLATEAU・Pacific Spatial Solutions Flateau v2 (CC BY 4.0)':'')+(extraBuildings.length?' / PLATEAU利用者変換':'');$('status').textContent='実地図：道路'+roads.length+' / 建物'+buildings.length+' · '+(dem?'標高あり':'標高未取得');precisionStats();diagnostic('丁目境界 '+precisionDistricts.length+'件')}
 const EXTRA_KEY='yokosuka-plateau-footprints-v1';
 function parseExtra(g){if(g?.type!=='FeatureCollection'||!Array.isArray(g.features))throw Error('GeoJSON FeatureCollection が必要です');let list=[];for(let f of g.features){let t=f.properties||{},p=f.geometry;if(!p||!['Polygon','MultiPolygon'].includes(p.type))continue;for(let rings of p.type==='Polygon'?[p.coordinates]:p.coordinates){if(!Array.isArray(rings)||rings.length!==1||!Array.isArray(rings[0]))continue;let coords=rings[0];if(!coords.every(v=>Array.isArray(v)&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0]-lon0)<.1&&Math.abs(v[1]-lat0)<.1))continue;let b=makeBuilding(coords.map(v=>toXZ(v[1],v[0])),t,f.id||list.length+1,'PLATEAU import');if(b&&Math.abs(b.center[0])<WORLD+30&&Math.abs(b.center[1])<WORLD+30)list.push(b);if(list.length>3000)throw Error('対象範囲の建物が多すぎます')}}if(!list.length)throw Error('対象範囲の地表面ポリゴンがありません');return duplicateBuildings(list)}
 function loadExtra(){try{let v=JSON.parse(localStorage.getItem(EXTRA_KEY));return Array.isArray(v)?v.filter(b=>b.poly?.length>=3&&b.center?.length===2&&Number.isFinite(b.h)):[]}catch(e){return []}}
-function applyExtra(list){extraBuildings=list;buildings=duplicateBuildings([...list,...precisionBuildings,...baseBuildings]);build();if(blocked(player.x,player.z)){spawn=nearestRoad();if(blocked(...spawn)){let p=roads.flatMap(r=>r.points).filter(p=>!blocked(...p)).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];if(p)spawn=p}reset()}$('source').textContent='© OpenStreetMap contributors / 国土地理院'+(precisionDistricts.length?' / 総務省統計局 令和2年国勢調査 小地域境界（加工）':'')+(precisionBuildings.length?' / 国土交通省 PLATEAU・Pacific Spatial Solutions Flateau v2 (CC BY 4.0)':'')+(list.length?' / PLATEAU（利用者変換データ）':'');$('notice').textContent='追加建物 '+list.length+' 棟。既存道路・標高を維持。';}
+function applyExtra(list){extraBuildings=list;buildings=duplicateBuildings([...list,...precisionBuildings,...baseBuildings]);build();if(blocked(player.x,player.z)){spawn=nearestRoad();if(blocked(...spawn)){let p=roads.flatMap(r=>r.points).filter(p=>!blocked(...p)).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];if(p)spawn=p}reset()}$('source').textContent='© OpenStreetMap contributors / 国土地理院 / データ提供：神奈川県環境農政局緑政部森林再生課'+(precisionDistricts.length?' / 総務省統計局 令和2年国勢調査 小地域境界（加工）':'')+(precisionBuildings.length?' / 国土交通省 PLATEAU・Pacific Spatial Solutions Flateau v2 (CC BY 4.0)':'')+(list.length?' / PLATEAU（利用者変換データ）':'');$('notice').textContent='追加建物 '+list.length+' 棟。既存道路・標高を維持。';}
 function normalize(a){let l=Math.hypot(...a)||1;return a.map(x=>x/l)}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}function view(eye,center){let z=normalize(eye.map((x,i)=>x-center[i])),x=normalize(cross([0,1,0],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}function perspective(aspect){let f=1/Math.tan(Math.PI/5.4),n=.12,far=800;return[f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}function mul(a,b){let c=new Float32Array(16);for(let col=0;col<4;col++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)c[col*4+row]+=a[k*4+row]*b[col*4+k];return c}function draw(buf,count){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,count)}
-const keys=new Set();let joy=[0,0],joyId=null,lookId=null,lastLook=[0,0],moving=false,phase=0;function blocked(x,z,r=.33){if(Math.abs(x)>WORLD-3||Math.abs(z)>WORLD-3)return true;if(waterBlocked(x,z,r)||slopeWallBlocked(x,z,r)||yardBlocked(x,z,r)||vegetationBlocked(x,z,r))return true;for(let b of (geoIndex.get(Math.floor(x/32)+','+Math.floor(z/32))||[])){let bb=b.bounds;if(x<bb[0]-r||x>bb[1]+r||z<bb[2]-r||z>bb[3]+r)continue;if(polygonDist(x,z,b.poly)<r)return true}if(parkingCarsOn&&parkedCarBlocked(x,z,r))return true;if(streetVisible&&(parkLineBlocked(x,z,r)||dividerObstructed(x,z,r)))return true;if(streetVisible)for(let p of parkObstacles.get(Math.floor(x/32)+','+Math.floor(z/32))||[])if((p.netLength?parkNetSolidDist(p,x,z):parkObstacleDist(p,x,z))<(p.netLength?.12:Math.min(p.r,(['swing','slopeSlide','climbNet','climbWall','combo','jungle'].includes(p.type)?1.25:.85)))+r)return true;if(streetVisible)for(let p of streetIndex.get(Math.floor(x/32)+','+Math.floor(z/32))||[]){if(Math.hypot(p.x-x,p.z-z)<streetRadius(p)+r)return true}return false}
+const keys=new Set();let joy=[0,0],joyId=null,lookId=null,lastLook=[0,0],moving=false,phase=0;function blocked(x,z,r=.33){if(Math.abs(x)>WORLD-3||Math.abs(z)>WORLD-3)return true;if(waterBlocked(x,z,r)||slopeWallBlocked(x,z,r)||sevenRetainingHit51(x,z,r)||yardBlocked(x,z,r)||vegetationBlocked(x,z,r))return true;for(let b of (geoIndex.get(Math.floor(x/32)+','+Math.floor(z/32))||[])){let bb=b.bounds;if(x<bb[0]-r||x>bb[1]+r||z<bb[2]-r||z>bb[3]+r)continue;if(polygonDist(x,z,b.poly)<r)return true}if(parkingCarsOn&&parkedCarBlocked(x,z,r))return true;if(streetVisible&&(parkLineBlocked(x,z,r)||dividerObstructed(x,z,r)))return true;if(streetVisible)for(let p of parkObstacles.get(Math.floor(x/32)+','+Math.floor(z/32))||[])if((p.netLength?parkNetSolidDist(p,x,z):parkObstacleDist(p,x,z))<(p.netLength?.12:Math.min(p.r,(['swing','slopeSlide','climbNet','climbWall','combo','jungle'].includes(p.type)?1.25:.85)))+r)return true;if(streetVisible)for(let p of streetIndex.get(Math.floor(x/32)+','+Math.floor(z/32))||[]){if(Math.hypot(p.x-x,p.z-z)<streetRadius(p)+r)return true}return false}
 function safeCamera(fx,fz,wanted){let d=.12;for(let t=.25;t<=wanted;t+=.15){if(blocked(player.x-fx*t,player.z-fz*t,.22))break;d=t}return d}
 
 function syncActions(){$('run').classList.toggle('on',player.run);$('run').setAttribute('aria-pressed',String(player.run));$('run').textContent=player.run?'走行 ON':'走る';$('crouch').classList.toggle('on',player.crouch);$('crouch').textContent=player.crouch?'立つ':'しゃがむ';$('jump').classList.toggle('air',player.jump>0);$('jump').textContent=player.jump>0?'空中':'ジャンプ'}
