@@ -817,6 +817,24 @@ const server=http.createServer((req,res)=>{
     });
     assert(retaining51?.tests.length>=3&&retaining51.entries&&retaining51.tests.every(t=>Object.values(t).every(Boolean)),JSON.stringify(retaining51));
 
+    const storeEdge52=await page.evaluate(()=>{
+      const old=geom,refs=sevenStoreEdge52;
+      try{
+        let n=0,bad=0,length=0;
+        for(const q of refs){
+          geom=[];drawSevenStoreEdge52(q);length+=Math.hypot(q.a[0]-q.b[0],q.a[1]-q.b[1]);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6),hit=roadContact(x,z,true,true);
+            if(![x,y,z,r,g,b].every(Number.isFinite)||hit?.road.id!==324180785||Math.abs(y-hit?.y-.021)>.001||nearJunction(x,z))bad++;
+            n++;
+          }
+        }
+        return {pieces:refs.length,length,n,bad};
+      }finally{geom=old;}
+    });
+    assert(storeEdge52.pieces>=8&&storeEdge52.pieces<=12&&storeEdge52.length>16&&storeEdge52.length<20&&storeEdge52.n>45&&storeEdge52.bad===0,JSON.stringify(storeEdge52));
+    console.log(JSON.stringify({storeEdge52}));
+
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
