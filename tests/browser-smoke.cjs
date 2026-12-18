@@ -673,6 +673,43 @@ const server=http.createServer((req,res)=>{
     assert(north44.mid<north44.before-.09&&north44.after>north44.mid+.08,JSON.stringify(north44));
     assert(south44.len>16&&south44.len<20&&south44.after-south44.before>1&&south44.sample[3].y-south44.sample[0].y>.70,JSON.stringify(south44));
     console.log(JSON.stringify({retrofit43}));
+    const northSeam66=await page.evaluate(()=>{
+      const q=sevenAccess43.find(q=>q.kind==='entry'),exit=sevenAccess43.find(q=>q.kind==='exit');
+      if(!q||!exit)return null;
+      const at=(r,u,v)=>[r.a[0]+r.ux*u-r.uz*v,r.a[1]+r.uz*u+r.ux*v];
+      let n=0,step=0,lookOK=true;
+      for(const v of [-1.2,-.6,0,.6,1.2]){
+        const a=at(q,q.len-.025,v),b=at(q,q.len+.025,v);
+        const y=sevenAccessGround43(...a),z=sevenEntryParking66(...b);
+        if(y===null||z===null||!inside(...a,q.parkingPoly)||Math.abs(z-walkGround(...b))>.001||
+          Math.abs(y-walkGround(...a))>.001||blocked(...a,.18)||blocked(...b,.18))continue;
+        n++;step=Math.max(step,Math.abs(y-z));
+      }
+      const p=at(q,q.len+2,0),far=at(q,q.len+3.2,0),wide=at(q,q.len+2,q.half+.20),
+        exitPoint=at(exit,exit.len+.025,0);
+      const spot=(x,z,y)=>Math.abs(terrain(x,z)-y)<.001;
+      lookOK=spot(-415,-940,49.505)&&spot(-415,-935,49.16)&&spot(-410,-935,49.47);
+      return {n,step,lookOK,parking:sevenEntryParking66(...p)!==null,
+        scope:[far,wide,exitPoint].every(p=>sevenEntryParking66(...p)===null)};
+    });
+    assert(northSeam66?.n>=4&&northSeam66.step<.02&&northSeam66.lookOK&&northSeam66.parking&&northSeam66.scope,JSON.stringify(northSeam66));
+    console.log(JSON.stringify({northSeam66}));
+    const entryPlayer66=await page.evaluate(()=>{
+      const old={...player},q=sevenAccess43.find(v=>v.kind==='entry'),u=q.len-.42;
+      Object.assign(player,{x:q.a[0]+q.ux*u,z:q.a[1]+q.uz*u,yaw:Math.atan2(q.ux,-q.uz),
+        pitch:-.21,third:false,jump:0,vy:0,bridgeId:null,run:false,crouch:false});
+      cameraGround21=null;
+      return old;
+    });
+    try{
+      await page.keyboard.down('KeyW');
+      try{await page.waitForFunction(()=>sevenEntryParking66(player.x,player.z)!==null,{},{timeout:10000});}
+      finally{await page.keyboard.up('KeyW');}
+      await page.screenshot({path:'browser-smoke-seven-north-entry-seam.png'});
+    }finally{
+      await page.evaluate(old=>{Object.assign(player,old);cameraGround21=null;},entryPlayer66);
+    }
+
     const hatch45=await page.evaluate(()=>{
       const old=geom,points=SEVEN_OBSERVED_HATCH45,parts=roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===SEVEN_FRONT_ROAD38);
       let sampled=0,valid=true,draw={lo:0,hi:0},near=0,far=0;const ids=new Set(),byLod=[new Set(),new Set()];
