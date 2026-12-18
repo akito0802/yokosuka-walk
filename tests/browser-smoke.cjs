@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.41/);
+    assert.match(await page.title(),/v0\.5\.42/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -552,6 +552,56 @@ const server=http.createServer((req,res)=>{
       }finally{geom=old}
     });
     assert(south41.every(v=>v.count>0&&v.paint&&v.finite),JSON.stringify(south41));
+    const north42=await page.evaluate(()=>{
+      const old=geom, segs=roadChunks.flatMap(c=>c.segments);
+      const points=SEVEN_NORTH42_NODES, gap=Math.hypot(points[0][0]-points[1][0],points[0][1]-points[1][1]);
+      const joints=points.map(p=>junctionIndex.get(junctionKey(p)));
+      const links=joints.map(j=>j?.approaches.map(a=>+a.r.id));
+      const connector=segs.find(s=>+s.r.id===72240549&&Math.hypot(s.a[0]-points[1][0],s.a[1]-points[1][1])<.03);
+      let clear=false,shot=null;
+      if(connector){
+        clear=Array.from({length:11},(_,i)=>roadPoint(connector,i/10,0))
+          .every(([x,,z])=>!!roadContact(x,z,true,true)&&!blocked(x,z,.28)&&Number.isFinite(walkGround(x,z)));
+      }
+      try{
+        const stats=[SEVEN_FRONT_ROAD38,SEVEN_OPPOSITE39,72240549].map(id=>{
+          let n=0,ok=true,wide=0,finish=0;
+          const parts=segs.filter(s=>+s.r.id===id&&points.some(p=>segmentDist(...p,s.a,s.b)<33));
+          for(const s of parts){
+            ok&&=s.r.w===roads.find(r=>+r.id===id).w;
+            const count=Math.ceil(s.l/1.4);
+            for(let i=0;i<count;i++){
+              geom=[];
+              const a=i/count,b=(i+1)/count,p=roadPoint(s,(a+b)/2,0);
+              const added=sevenNorthEdge42(s,a,b);
+              const near=sevenNorthDistance42(p[0],p[2]),base=roadColor(s.r);
+              if(near<=7&&sevenNorthTone42(p[0],p[2],base).some((c,k)=>Math.abs(c-base[k])>.02))finish++;
+              if(!added)continue;
+              n++;
+              if(!shot&&!blocked(p[0],p[2],.28)){
+                const near=points.slice().sort((u,v)=>Math.hypot(u[0]-p[0],u[1]-p[2])-Math.hypot(v[0]-p[0],v[1]-p[2]))[0];
+                shot={x:p[0],z:p[2],yaw:Math.atan2(near[0]-p[0],p[2]-near[1])};
+              }
+              for(let j=0;j<geom.length;j+=6){
+                const [x,y,z]=geom.slice(j,j+3),offset=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz;
+                if(!Number.isFinite(y)||offset>s.r.w/2+.01||offset<s.r.w/2-.40)wide++;
+              }
+            }
+          }
+          return {id,n,ok,wide,finish};
+        });
+        const signals=points.map(([x,z])=>streetItems.filter(p=>p.kind==='signal'&&Math.hypot(p.x-x,p.z-z)<.08).length);
+        return {gap,links,clear,stats,signals,shot};
+      }finally{geom=old}
+    });
+    assert(north42.gap>10&&north42.gap<13&&north42.clear&&north42.shot,JSON.stringify(north42));
+    assert(north42.links[0]?.includes(324180785)&&north42.links[1]?.includes(675827190)&&north42.links.every(ids=>ids.includes(72240549)),JSON.stringify(north42));
+    assert.deepEqual(north42.signals,[1,1]);
+    assert(north42.stats.every(s=>s.ok&&s.wide===0&&s.finish>0)&&north42.stats[0].n>0&&north42.stats[1].n>0&&north42.stats[2].n===0,JSON.stringify(north42));
+    console.log(JSON.stringify({north42}));
+    await page.evaluate(pos=>{Object.assign(player,pos,{third:false,pitch:-.11,jump:0,vy:0,bridgeId:null});cameraGround21=null},north42.shot);
+    await page.waitForFunction(()=>roadChunks.some(c=>Math.hypot(c.x-player.x,c.z-player.z)<96&&c.mesh?.count>0)&&!renderFailed,{},{timeout:20000});
+    await page.screenshot({path:'browser-smoke-seven-north42.png'});
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
