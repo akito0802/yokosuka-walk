@@ -630,7 +630,8 @@ const server=http.createServer((req,res)=>{
           const sample=[.2,.4,.65,.83].map(t=>{const x=q.a[0]+(q.b[0]-q.a[0])*t,z=q.a[1]+(q.b[1]-q.a[1])*t;
             const y=sevenAccessGround43(x,z);return {x,z,y,on:y!==null&&Math.abs(y-walkGround(x,z))<.001,clear:!blocked(x,z,.28)};
           });
-          return {kind:q.kind,start:q.a,end:q.b,sample,curb:sevenAccessCurb43(...q.a,q.seg.r),railGap:!rails.some(p=>segmentDist(...q.a,p.a,p.b)<q.half+.43)};
+          return {kind:q.kind,start:q.a,end:q.b,len:q.len,sample,curb:sevenAccessCurb43(...q.a,q.seg.r),railGap:!rails.some(p=>segmentDist(...q.a,p.a,p.b)<q.half+.43),
+            before:sevenAccessSurvey44(q,0,0),mid:sevenAccessSurvey44(q,8,0),after:sevenAccessSurvey44(q,q.len-1.8,0)};
         });
         return {stats,railParts:rails.length,terminal,hi,lo,paths};
       }finally{geom=old}
@@ -640,6 +641,9 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(retrofit43.paths.map(p=>p.kind),['entry','exit']);
     assert(retrofit43.paths.every(p=>p.railGap&&p.curb<.05&&p.sample.every(v=>Number.isFinite(v.y)&&v.on&&v.clear)),JSON.stringify(retrofit43));
     assert(Math.hypot(...retrofit43.paths[0].start.map((v,i)=>v-retrofit43.paths[1].start[i]))>25);
+    const [north44,south44]=retrofit43.paths;
+    assert(north44.mid<north44.before-.09&&north44.after>north44.mid+.08,JSON.stringify(north44));
+    assert(south44.len>16&&south44.len<20&&south44.after-south44.before>1&&south44.sample[3].y-south44.sample[0].y>.70,JSON.stringify(south44));
     console.log(JSON.stringify({retrofit43}));
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');

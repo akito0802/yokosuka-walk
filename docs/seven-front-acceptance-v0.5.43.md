@@ -14,3 +14,9 @@
 - [国土地理院 全国最新写真（シームレス）](https://maps.gsi.go.jp/#18/35.269110/139.640770/&base=seamlessphoto&ls=seamlessphoto&disp=1)：ズーム18、タイル 232755/103594・103595。確認日 2026-12-19、撮影年は未特定。横断歩道および駐車場2か所の接続位置の概形のみ。画像は同梱しない。[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)
 - Street View（2025年8月撮影、2026-12-19確認）：[横断歩道](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=35.26902,139.64092&heading=48)、[北側入口](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=35.2689284,139.6411912&heading=88)、[南側出口](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=35.2685922,139.6413937&heading=70)。入口・出口の使い分け、茶色の波形柵と端部、低い縁石と傾斜を目視照合。Google画像を転載・座標化していない。
 - OSM車道 `324180785`、`675827190` の形状と駐車場境界、既存の数値標高モデルで試作。舗装追加は既存地物との重なりを検査する。iPhone実機未確認。
+
+## 出入口の航空レーザー断面による更新
+- データ提供：神奈川県環境農政局緑政部森林再生課（[令和3年の航空レーザー測量・CC BY](https://catalog.opendata.pref.kanagawa.jp/dataset/e078cff42ece2e6f42dd395dd59cf8ae)）。[地表点TXT](https://kanagawa-pointcloud.s3.ap-northeast-1.amazonaws.com/2021/01/LP/Ground/TXT/09/MD/75/09MD7521.zip)・[0.5m標高グリッド](https://kanagawa-pointcloud.s3.ap-northeast-1.amazonaws.com/2021/01/LP/Grid/CSV/09/MD/75/09MD7521.zip)・[25cmオルソ](https://kanagawa-pointcloud.s3.ap-northeast-1.amazonaws.com/2021/01/LP/Ortho/TIFF/09/MD/75/09MD7521.zip)の同じ区画 `09MD7521` を2026-12-19に照合。水平座標はJGD2011平面直角第IX系（EPSG:6677）。画像・点群は同梱せず、断面の集計値を使用。
+- オルソで別々の開口を確認し、2025年8月のストリートビューで北入口と南出口の使い分け・縁石の切り下げを再確認。Street View画像から座標や高さを取得していない。
+- 北入口の模型車道縁付近 (E -17482.51, N -81090.35) から敷地側 (E -17469.65, N -81093.39) は、中央の地表点の半径0.75m内中央値を2m間隔で取ると約49.17→49.03→49.17m。南出口は短い斜め断面をやめ、舗装に沿い (E -17464.69, N -81126.98) から (E -17447.00, N -81127.00) へ延長すると、中央約46.86→48.1m（約17mで約1.2m上昇）。両端・側縁は既存の路面となめらかにつなぎ、描画と歩行高さは同じ関数を使う。
+- 点群で読める坂の傾向まで。縁石個別の実測高さ・完全な敷地境界や区画・2021年以降の全変更は未確認。6条件全体の合格・本番公開には至っていない。
