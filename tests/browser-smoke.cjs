@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.22\.2/);
+    assert.match(await page.title(),/v0\.5\.22\.3/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -119,6 +119,8 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify({boundary22}));
     await page.locator('#mapButton').click();await page.evaluate(()=>{refreshBoundary22();document.getElementById('boundaryOverlay22').checked=true;fillMap()});await page.screenshot({path:'browser-smoke-boundary22.png'});await page.locator('#closeMap').click();
     const rails22=await page.evaluate(()=>({audit:residentialRailAudit22,items:residentialRails22.length,allEstimated:residentialRails22.every(p=>p.source.includes('実在未確認')),allOutside:residentialRails22.every(p=>p.points.every(v=>!roadContact(...v,false,true))),nonBlocking:residentialRails22.every(p=>!roadDividerPieces.includes(p)),toggle:document.getElementById('residentialRailToggle22').checked}));console.log(JSON.stringify({rails22}));assert.equal(rails22.audit.generated,rails22.items);assert(rails22.items>240&&rails22.items<=720&&rails22.audit.expanded>0&&rails22.audit.pipe>0&&rails22.allEstimated&&rails22.allOutside&&rails22.nonBlocking&&rails22.toggle);
+    const pavement23=await page.evaluate(()=>{let records=roadChunks.flatMap(c=>c.segments.flatMap(s=>(s.apron23||[]).map(p=>({s,p}))));let a=records[0];let point=a?apronPoint23(a.s,(a.p.t0+a.p.t1)/2,a.p.sign,a.p.edge+a.p.w/2):null;let finite=point?Number.isFinite(apronGround23(...point)):false;let greenery=props.find(p=>['forest','park'].includes(p.kind)&&p.points?.length>3);let explicit=sideWidth({w:6,tags:{leftWidth:'2.1'}},1);return {audit:urbanPavementAudit23,count:records.length,finite,explicit,valid:records.every(({p})=>p.w>=.25&&p.w<=2.1),greenProtected:records.every(({s,p})=>urbanCoverKind23(...apronPoint23(s,(p.t0+p.t1)/2,p.sign,p.edge+p.w))!=='green'),greenery:!!greenery}});
+    console.log(JSON.stringify({pavement23}));assert.equal(pavement23.count,pavement23.audit.segments);assert(pavement23.count>0&&pavement23.finite&&pavement23.valid&&pavement23.greenProtected&&pavement23.explicit===2.1);
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
