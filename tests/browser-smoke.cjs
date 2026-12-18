@@ -694,6 +694,28 @@ const server=http.createServer((req,res)=>{
     });
     assert(northSeam66?.n>=4&&northSeam66.step<.02&&northSeam66.lookOK&&northSeam66.parking&&northSeam66.scope,JSON.stringify(northSeam66));
     console.log(JSON.stringify({northSeam66}));
+    const entryDrain67=await page.evaluate(()=>{
+      const saved=geom,q=sevenAccess43.find(q=>q.kind==='entry'),exit=sevenAccess43.find(q=>q.kind==='exit');
+      if(!q||!exit)return null;
+      const pieces=sevenEntryDrain67(q);
+      let bad=0,paint=0,span=0;
+      try{
+        const all=pieces.flat(),range=all.map(p=>sevenAccessLocal43(q,...p)[1]);
+        span=Math.max(...range)-Math.min(...range);
+        geom=[];drawSevenAccess43(q);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z,r,g,b]=geom.slice(i,i+6);
+          if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='94,96,93')continue;
+          paint++;const y0=sevenAccessGround43(x,z);
+          if(y0===null||Math.abs(y-y0-.019)>.001||roadContact(x,z,true,true)||
+            Math.abs(walkGround(x,z)-y0)>.001||blocked(x,z,.12))bad++;
+        }
+        return {n:pieces.length,paint,bad,span,onlyEntry:sevenEntryDrain67(exit).length===0};
+      }finally{geom=saved;}
+    });
+    assert(entryDrain67?.n>=2&&entryDrain67.paint>20&&entryDrain67.bad===0&&entryDrain67.onlyEntry&&
+      entryDrain67.span>3.5&&entryDrain67.span<6.3,JSON.stringify(entryDrain67));
+    console.log(JSON.stringify({entryDrain67}));
     const entryPlayer66=await page.evaluate(()=>{
       const old={...player},q=sevenAccess43.find(v=>v.kind==='entry'),u=q.len-.42;
       Object.assign(player,{x:q.a[0]+q.ux*u,z:q.a[1]+q.uz*u,yaw:Math.atan2(q.ux,-q.uz),

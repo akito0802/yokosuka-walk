@@ -1653,6 +1653,36 @@ function sevenNorthEntryInk53(q){
  }
  return result;
 }
+// The short dark boundary seen in the independent 09MD7521 ortho at the north mouth.
+const SEVEN_ENTRY_DRAIN67=[
+ [35.268922762,139.641197922],[35.268909262,139.641211693],
+ [35.268893509,139.641225470],[35.268875502,139.641239252]
+].map(p=>toXZ(...p));
+function sevenEntryDrain67(q){
+ if(mode!=='real'||q.kind!=='entry')return [];
+ const pts=SEVEN_ENTRY_DRAIN67,w=.21;
+ const edges=pts.map((p,i)=>{
+  const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],
+   dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),x=-dz*w/(2*l),z=dx*w/(2*l);
+  return [[p[0]-x,p[1]-z],[p[0]+x,p[1]+z]];
+ });
+ const surf=p=>sevenAccessLocal43(q,...p);
+ const a=[];
+ for(let i=1;i<edges.length;i++){
+  const [l,r]=[edges[i-1],edges[i]],poly=[l[0],r[0],r[1],l[1]];
+  let part=poly;
+  for(const cut of [p=>surf(p)[0]-.40,p=>q.len-2-surf(p)[0],p=>q.half-.04-surf(p)[1],p=>q.half-.04+surf(p)[1]])part=clipRoadPoly(part,cut);
+  if(part.length<3||Math.abs(area(part))<.015)continue;
+  const center=centroid(part);
+  if([...part,center].some(p=>roadContact(...p,true,true)||sevenAccessGround43(...p)===null||
+   urbanBuildingDist23(...p,.65)<.50||blocked(...p,.12)))continue;
+  a.push(part);
+ }
+ return a;
+}
+function drawSevenEntryDrain67(q){
+ for(const p of sevenEntryDrain67(q))roadDrape(p,rgb('5e605d'),v=>sevenAccessHeight43(q,...v)+.019);
+}
 function drawSevenAccess43(q){
  const at=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
  const s=q.seg,edge=p=>(p[0]-s.a[0])*s.nx+(p[1]-s.a[1])*s.nz-s.r.w/2;
@@ -1670,6 +1700,7 @@ function drawSevenAccess43(q){
    roadDrape(p,color,w=>sevenAccessHeight43(q,...w)+.009);
   }
  }
+ drawSevenEntryDrain67(q);
  const bar=sevenSouthStopPoly50(q);
  if(bar)roadDrape(bar,rgb('e7e5db'),p=>sevenAccessHeight43(q,...p)+.020);
  for(const {poly,lot} of sevenNorthEntryInk53(q)){
