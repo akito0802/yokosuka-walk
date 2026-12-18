@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.22\.1/);
+    assert.match(await page.title(),/v0\.5\.22\.2/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify({boundary22}));assert.equal(boundary22.count,boundary22.expected);assert(boundary22.count>=2&&boundary22.kinds.includes('retaining_wall')&&boundary22.meshes.every(n=>n>0));assert(boundary22.locked&&boundary22.open&&!boundary22.unknown&&boundary22.dedup===1);
     console.log(JSON.stringify({boundary22}));
     await page.locator('#mapButton').click();await page.evaluate(()=>{refreshBoundary22();document.getElementById('boundaryOverlay22').checked=true;fillMap()});await page.screenshot({path:'browser-smoke-boundary22.png'});await page.locator('#closeMap').click();
-    const rails22=await page.evaluate(()=>({audit:residentialRailAudit22,items:residentialRails22.length,allEstimated:residentialRails22.every(p=>p.source.includes('実在未確認')),allOutside:residentialRails22.every(p=>p.points.every(v=>!roadContact(...v,false,true))),nonBlocking:residentialRails22.every(p=>!roadDividerPieces.includes(p)),toggle:document.getElementById('residentialRailToggle22').checked}));console.log(JSON.stringify({rails22}));assert.equal(rails22.audit.generated,rails22.items);assert(rails22.items>0&&rails22.allEstimated&&rails22.allOutside&&rails22.nonBlocking&&rails22.toggle);
+    const rails22=await page.evaluate(()=>({audit:residentialRailAudit22,items:residentialRails22.length,allEstimated:residentialRails22.every(p=>p.source.includes('実在未確認')),allOutside:residentialRails22.every(p=>p.points.every(v=>!roadContact(...v,false,true))),nonBlocking:residentialRails22.every(p=>!roadDividerPieces.includes(p)),toggle:document.getElementById('residentialRailToggle22').checked}));console.log(JSON.stringify({rails22}));assert.equal(rails22.audit.generated,rails22.items);assert(rails22.items>240&&rails22.items<=720&&rails22.audit.expanded>0&&rails22.audit.pipe>0&&rails22.allEstimated&&rails22.allOutside&&rails22.nonBlocking&&rails22.toggle);
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
