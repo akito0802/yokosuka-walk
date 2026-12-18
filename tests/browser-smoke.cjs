@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.26\.2/);
+    assert.match(await page.title(),/v0\.5\.26\.3/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -172,6 +172,17 @@ const server=http.createServer((req,res)=>{
     const newGoal=await page.evaluate(()=>({goal,player:[player.x,player.z],road:roadContact(goal.x,goal.z,true,true)?.road.id}));
     assert.equal(newGoal.road,328323092);assert.deepEqual(newGoal.player,beforeGoal);
 
+    const ik4=await page.evaluate(()=>roadEdges251().filter(e=>e.district==='池上4丁目').map(e=>[String(e.id),String(e.edge),e.evidence]));
+    assert.equal(ik4.length,4);
+    for(const [id,edge,evidence] of ik4){
+      assert.match(evidence,/2025年8月撮影・2026年12月18日参照.*幅・現況は未確認.*画像で見えた範囲/);
+      await page.locator('#roadSelect25').selectOption(id);
+      await page.locator('#roadEdge251').selectOption(edge);
+      const note=await page.locator('#roadEdgeNote251').textContent();
+      assert(note.includes(evidence));
+      assert.match(note,/モデル幅/);
+    }
+    assert.deepEqual(await page.evaluate(()=>goal),newGoal.goal);
     await page.screenshot({path:'browser-smoke-road-review25.png'});await page.locator('#closeMap').click();
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
