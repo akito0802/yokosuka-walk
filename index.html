@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>YOKOSUKA WALK • v0.5.22.3</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>YOKOSUKA WALK • v0.5.22.4</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c25;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none}button{font:inherit;color:inherit;background:#243b47df;border:1px solid #ffffff30;border-radius:12px;padding:10px 13px;cursor:pointer;touch-action:none}button:active{background:#527b83}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 4px #000}#hud small{letter-spacing:.18em;font-size:10px}#hud h1{font-size:22px;margin:2px 0}#status{font-size:11px;background:#14232ccc;padding:5px 8px;border-radius:6px;display:inline-block;max-width:65vw}#metrics{font-size:12px;margin-top:5px}#topright{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:grid;gap:5px;justify-items:end}#mini{width:116px;height:116px;border:2px solid #ffffffae;border-radius:15px;background:#d1d9be;box-shadow:0 4px 16px #0004}#topright button{padding:7px 10px;font-size:11px}#joy{position:absolute;bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px));left:max(22px,env(safe-area-inset-left));height:112px;width:112px;border:2px solid #ffffff55;background:#13222e65;border-radius:50%;touch-action:none}#knob{position:absolute;left:32px;top:32px;width:44px;height:44px;border:1px solid #ffffff80;background:#e8f5ee80;border-radius:50%;pointer-events:none}#actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(34px,calc(env(safe-area-inset-bottom) + 18px));display:grid;grid-template-columns:repeat(2,57px);gap:9px}#actions{z-index:5;pointer-events:auto}#joy{z-index:5;user-select:none;-webkit-user-select:none}#actions button{height:54px;padding:0;border-radius:50%;font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#actions button:active{transform:scale(.95)}#jump.air{background:#426d9a}#actions .on{background:#2f8875e8}#tip{position:absolute;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:10px;color:white;background:#14232cb8;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}#cross{position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:50%;background:#fff9;pointer-events:none}#panel{position:absolute;inset:0;background:#0e2029b5;display:grid;place-items:center;padding:16px;z-index:10;touch-action:auto}#panel[hidden]{display:none}#panel article{width:min(430px,100%);max-height:92%;overflow:auto;touch-action:pan-y;background:#172c37;border:1px solid #ffffff30;border-radius:22px;padding:20px;box-shadow:0 18px 70px #0007}#panel h2{margin:0 0 8px;font-size:23px}#panel p{font-size:13px;line-height:1.65;color:#c6d8de}#panel button{width:100%;margin-top:8px}#panel .primary{background:#26866f;border:0;font-weight:700}#credits{font-size:10px!important}a{color:#9fe4d7}#error{position:absolute;inset:40% 10%;z-index:20;background:#1b303a;padding:20px;border-radius:15px;display:none}@media(min-width:700px){#mini{width:148px;height:148px}#actions{grid-template-columns:repeat(2,66px)}#actions button{height:62px}#joy{width:128px;height:128px}#knob{left:40px;top:40px}}
-</style></head><body><canvas id="scene"></canvas><div id="hud"><small>YOKOSUKA WALK / v0.5.22.3</small><h1>池上エリア</h1><div id="status">試作マップ（架空）</div><div id="metrics">徒歩 · 0 m</div><div id="explore" style="font-size:10px"></div><div id="destination" style="font-size:11px;color:#ffe4a3"></div><div id="nearPOI" style="font-size:12px;color:#fff4c7"></div><div id="coords" style="font-size:10px"></div><div id="source" style="font-size:9px">© OpenStreetMap contributors / 国土地理院（実地図時）</div></div><div id="topright"><canvas id="mini" width="160" height="160"></canvas><button id="menu">☰ メニュー</button><button id="mapButton">全体マップ</button><button id="day">☀ 昼 / 夜</button></div><div id="cross"></div><div id="joy"><div id="knob"></div></div><div id="actions"><button id="run" aria-pressed="false">走る</button><button id="view">視点</button><button id="jump">ジャンプ</button><button id="crouch">しゃがむ</button></div><div id="tip">左スティック＋走る／ジャンプ・スワイプで見回し</div><div id="panel"><article><small style="color:#8ed8c8;letter-spacing:.2em">STARTUP FIX / 03</small><h2>横須賀を、歩こう。</h2><p>最初の舞台は池上。簡易3Dの街を自由に散歩できる開発試作版。スマホは左スティックとスワイプ、PCは WASD・矢印・マウスドラッグで操作。</p><button class="primary" id="real">池上の実地図で散歩する</button><button id="refresh">地図・標高データを更新</button><button id="start">すぐ遊ぶ（現在のマップ）</button><button id="cancelLoad" hidden>読み込みを中止</button><button id="importOSM">保存したOSM地図（JSON / OSM）を読み込む</button><input id="osmFile" type="file" accept=".json,.osm,.xml" hidden><p style="font-size:11px">通信に失敗する場合は、<a href="https://www.openstreetmap.org/export#map=16/35.26048/139.64588" target="_blank" rel="noopener">OSMのエクスポート画面</a>から池上周辺のOSMファイルを取得して読み込めます。</p><details style="font-size:11px;margin-top:8px"><summary>通信診断</summary><pre id="mapDiagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bde0df"></pre></details><p><a href="./legacy.html">旧版 v0.2.0 で遊ぶ（起動できないとき）</a></p><label style="display:block;margin-top:12px;font-size:13px">建物品質 <select id="quality" style="background:#243b47;color:white;padding:7px;border-radius:7px"><option value="low">軽量</option><option value="normal" selected>標準</option><option value="high">高品質</option></select></label><button id="import">PLATEAU変換済みGeoJSONを読み込む</button><input type="file" id="plateau" accept=".geojson,.json" hidden><button id="clearPlateau">追加建物データを解除</button><p style="font-size:11px">屋根・窓・外壁・庭などはデータがない場合、推定した外観です。PLATEAUは建物の地表面ポリゴンに変換済みのWGS84 GeoJSONのみ対応。</p><label style="display:block;font-size:13px;margin:10px 0"><input type="checkbox" id="streetVisible" checked> 街の設備を表示</label><p id="streetInfo" style="font-size:11px">設備の外観・信号周期は簡易再現。</p><p id="sidewalkInfo" style="font-size:11px;line-height:1.6">歩道情報は地図読込時に集計。</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">航空写真で照合</a> / <a href="https://www.openstreetmap.org/#map=17/35.260478/139.6458827" target="_blank" rel="noopener">OSMで照合</a>。未登録の歩道・縁石は実在しないという意味ではありません。</p><label style="display:block;font-size:13px;margin:10px 0"><input id="autoQuality" type="checkbox" checked> 自動画質調整</label><label style="display:block;font-size:13px">時間帯 <select id="clock"><option value="6">朝 06:00</option><option value="12" selected>昼 12:00</option><option value="17">夕方 17:00</option><option value="22">夜 22:00</option></select></label><label>季節 <select id="season"><option value="spring">春</option><option value="summer" selected>夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></label><label>風 <select id="vegWind"><option value="0">無風</option><option value="1" selected>弱風</option><option value="2">中風</option><option value="3">強風</option></select></label><p id="vegetationInfo" style="font-size:11px"></p><button id="restorePos">保存位置から再開</button><button id="savePos">現在位置を保存</button><button id="reset">スタート地点に戻る</button><p id="notice">仮の街は実際の池上の道路・建物ではありません。公開データの取得には通信が必要です。</p><p id="credits">地理データ：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（ODbL）</a> / 標高：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>（取得時）。実在の住宅内部・住民情報は含みません。</p></article></div><div id="error"></div><div id="mapPanel" hidden style="position:absolute;inset:0;z-index:15;background:#13232ef5;padding:12px;overflow:auto;touch-action:pan-y"><div style="max-width:620px;margin:auto"><h2 style="margin:4px 0">池上・全体マップ</h2><p id="mapSummary" style="font-size:12px"></p><section style="font-size:12px;margin:10px 0;padding:10px;background:#213844;border-radius:10px"><strong>現在地の実景比較</strong><p id="streetCompareNote" style="margin:5px 0"></p><a id="streetCompare" target="_blank" rel="noopener noreferrer" hidden>Google ストリートビューで開く</a><a id="streetCompareAerial" target="_blank" rel="noopener noreferrer" hidden style="margin-left:12px">地理院航空写真</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>建物の個別データ</strong><p style="font-size:12px">全体マップの建物をタップ、または現在地に近い建物を選択。外観は資料で確認できた属性と推定を区別します。</p><button id="nearBuilding">近くの建物を確認</button><pre id="buildingRecord" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui;line-height:1.6"></pre><a id="buildingAerial" hidden target="_blank" rel="noopener noreferrer">地理院航空写真</a> <a id="buildingStreet" hidden target="_blank" rel="noopener noreferrer">ストリートビュー</a> <a id="buildingOSM" hidden target="_blank" rel="noopener noreferrer">OSM元データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>標高・地形情報</strong><label style="display:block;margin:8px 0"><input id="contours" type="checkbox"> 10m間隔の等高線・標高色</label><button id="terrainHere">現在地の地形を確認</button><p id="urbanPavementInfo23" style="font-size:11px;line-height:1.5"></p><details><summary>地形・建物・道路の総合整合性 v0.5.22.3</summary><button id="contactRun21">全域の接地・重複候補を検査</button><label style="display:block"><input type="checkbox" id="contactOverlay21"> 検査箇所を地図に表示</label><button id="contactExport21">検査結果・修正前後CSV</button><pre id="contactSummary21" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><p style="font-size:11px">元の地形・輪郭は保持。検査結果は保存DEMと道路幅からの推定。実景写真で確認してください。</p></details><pre id="terrainRecord" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><details><summary>町丁目別標高・道路の集計</summary><pre id="terrainDistricts" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></details><p style="font-size:11px">標高は公開DEMの補間値。勾配・等高線・地表外観は算出・推定であり現地測量ではありません。</p><a href="https://www.gsi.go.jp/gazochosa/gazochosa41019.html" target="_blank" rel="noopener noreferrer">国土地理院 標高データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>電柱・架空線の景観</strong><label style="display:block;margin:8px 0"><input id="utilityScenery" type="checkbox"> 推定の住宅街電柱・通信線を表示（初期ON）</label><p style="font-size:11px">公開地図に住宅街の配電柱が登録されていない場合の架空景観。実際の設備位置・接続・仕様とは異なります。登録位置と推定外観も区別します。</p><pre id="utilityInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>駐車場・駐車車両</strong><label style="display:block;margin:8px 0"><input id="parkingCarsToggle" type="checkbox" checked> 推定の駐車車両を表示</label><p style="font-size:11px">実車の位置・車種・登録番号・現在の空車状況ではありません。駐車場の公開境界と写真由来区画、推定区画を区別。</p><pre id="parkingCarsInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><button id="nearestParkingCar">近くの駐車車両を地図に表示</button><pre id="parkingCarRecord" style="white-space:pre-wrap;font:12px system-ui"></pre></section><details><summary>塀・擁壁・フェンスの個別台帳 v0.5.22.3</summary><button id="boundaryRun22">登録構造物を検査</button><label style="display:block"><input id="boundaryOverlay22" type="checkbox"> 地図に構造物を表示</label><pre id="boundarySummary22" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><select id="boundarySelect22"></select><pre id="boundaryRecord22" style="white-space:pre-wrap;font:12px system-ui"></pre><a id="boundaryAerial22" hidden target="_blank" rel="noopener">航空写真</a> <a id="boundaryStreet22" hidden target="_blank" rel="noopener">ストリートビュー</a> <a id="boundaryOsm22" hidden target="_blank" rel="noopener">OSM</a><button id="boundaryExport22">個別台帳CSV保存</button><label style="display:block;margin-top:8px"><input id="residentialRailToggle22" type="checkbox" checked> 住宅街の推定防護柵・フェンスを表示</label><p id="residentialRailInfo22" style="font-size:11px"></p><button id="residentialRailExport22">推定防護柵の座標CSV</button><p style="font-size:11px">住宅街の傾斜・高低差から推定。最大720区間。紫線は推定景観（通行判定なし）。実在位置の調査候補：池上7丁目の団地カーブ、池上4丁目の道路沿いフェンス。</p><a href="https://www.komei.or.jp/km/t-hironobu/%E5%9C%B0%E5%9F%9F%E3%81%AE%E5%AE%9F%E7%B8%BE/%E6%B1%A0%E4%B8%8A%E3%82%A8%E3%83%AA%E3%82%A2/" target="_blank" rel="noopener">池上の整備記録（参考）</a><p style="font-size:11px">位置は保存地図、材質・寸法が不明な場合は推定。未登録の壁は追加しない。</p></details><button id="buildingOverlapExport" style="margin:6px 0">建物重複検査の結果をJSON保存</button><p style="font-size:11px"><a href="docs/building-overlap-v0.5.20.6.csv" download>1,176組の個別照合・判定一覧（CSV）</a> / 実景未確認の輪郭照合結果</p><p id="precisionInfo" style="font-size:11px;overflow-wrap:anywhere">高精度レイヤー未取得</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">国土地理院の航空写真で照合</a>（手動）</p><canvas id="fullMap" width="512" height="512" style="width:100%;max-height:52vh;object-fit:contain;background:#bdc9b2;border-radius:12px"></canvas><label style="display:block;margin:8px 0">目的地・開始地点 <select id="poiSelect" style="max-width:100%;padding:8px"></select></label><button id="setGoal">目的地に設定</button> <button id="startPOI">付近から開始</button> <button id="clearGoal">解除</button><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3 style="margin:0 0 8px">店舗を探す</h3><label>業種 <select id="shopFilter" style="max-width:100%;padding:7px"><option value="all">すべて</option></select></label><input id="shopQuery" type="search" placeholder="店舗名を検索" style="width:100%;padding:10px;margin:8px 0;touch-action:auto"><select id="shopSelect" style="width:100%;padding:8px"></select><p id="shopDetail" style="font-size:12px;white-space:pre-line"></p><label style="font-size:12px">ゲーム内曜日 <select id="shopDay"><option value="0">日</option><option value="1">月</option><option value="2" selected>火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></label><button id="shopGoal" style="margin-top:8px">店舗入口を目的地に設定</button><p style="font-size:12px">入口の位置を調整：下の拡大地図で建物の外壁をタップ（手動補正として端末保存）</p><canvas id="entranceMap" width="320" height="240" style="width:100%;height:auto;touch-action:none;border:1px solid #83979b;border-radius:8px"></canvas><button id="resetEntrance" style="margin-top:8px">入口補正を解除</button><p style="font-size:12px"><a id="shopAerial" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">地理院地図の航空写真で確認</a> <a id="shopStreetView" target="_blank" rel="noopener noreferrer" hidden>ストリートビュー</a> <a id="shopOfficialLink" target="_blank" rel="noopener noreferrer" hidden>公式サイト</a> <a id="shopPhotoLink" target="_blank" rel="noopener noreferrer" hidden>外観写真の出典</a><p id="shopEvidenceSummary" style="font-size:11px;line-height:1.5"></p>（出典：国土地理院）</p></section><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3>公共施設を探す</h3><select id="facilityFilter" style="width:100%;padding:8px"><option value="all">すべて</option></select><input id="facilityQuery" type="search" placeholder="施設名で検索" style="width:100%;padding:8px;margin:8px 0;touch-action:auto"><select id="facilitySelect" style="width:100%;padding:8px"></select><p id="facilityDetail" style="font-size:12px;white-space:pre-line"></p><a id="facilitySource" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">公式・公開情報</a><a id="facilityAerial" target="_blank" rel="noopener noreferrer" style="display:block;color:#aee1ff;margin-top:8px">地理院航空写真を開く</a><div id="parkEditor" hidden style="margin-top:12px;padding:9px;background:#132c36;border-radius:8px"><h4 style="margin:0 0 7px">公園の設備配置補正</h4><select id="parkEditType" style="width:100%;padding:7px"></select><p id="parkEditHelp" style="font-size:12px"></p><canvas id="parkEditMap" width="640" height="360" style="width:100%;height:auto;touch-action:none;border:1px solid #9caaa1"></canvas><p id="parkEditStatus" style="font-size:12px"></p><button id="parkEditReset">配置補正を解除</button> <button id="parkEditCopy">配置データを表示</button><textarea id="parkEditExport" readonly hidden style="width:100%;height:100px;touch-action:auto"></textarea></div><button id="facilityGoal" style="display:block;margin-top:8px">施設付近を目的地に設定</button></section><button id="closeMap" style="display:block;width:100%;margin-top:12px">閉じる</button><p style="font-size:11px">探索率はマップ範囲内40m区画の目安。目的地は直線案内。</p></div></div>
+</style></head><body><canvas id="scene"></canvas><div id="hud"><small>YOKOSUKA WALK / v0.5.22.4</small><h1>池上エリア</h1><div id="status">試作マップ（架空）</div><div id="metrics">徒歩 · 0 m</div><div id="explore" style="font-size:10px"></div><div id="destination" style="font-size:11px;color:#ffe4a3"></div><div id="nearPOI" style="font-size:12px;color:#fff4c7"></div><div id="coords" style="font-size:10px"></div><div id="source" style="font-size:9px">© OpenStreetMap contributors / 国土地理院（実地図時）</div></div><div id="topright"><canvas id="mini" width="160" height="160"></canvas><button id="menu">☰ メニュー</button><button id="mapButton">全体マップ</button><button id="day">☀ 昼 / 夜</button></div><div id="cross"></div><div id="joy"><div id="knob"></div></div><div id="actions"><button id="run" aria-pressed="false">走る</button><button id="view">視点</button><button id="jump">ジャンプ</button><button id="crouch">しゃがむ</button></div><div id="tip">左スティック＋走る／ジャンプ・スワイプで見回し</div><div id="panel"><article><small style="color:#8ed8c8;letter-spacing:.2em">YOKOSUKA WALK / 0.5.22.4</small><h2>横須賀を、歩こう。</h2><p>最初の舞台は池上。簡易3Dの街を自由に散歩できる開発試作版。スマホは左スティックとスワイプ、PCは WASD・矢印・マウスドラッグで操作。</p><button class="primary" id="real">池上の実地図で散歩する</button><details id="roadScenes24" style="margin:8px 0;padding:10px;background:#213a47;border-radius:12px"><summary style="color:#9be1ce;font-weight:bold;cursor:pointer">実景と見比べる・池上の道路</summary><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><select id="route24" aria-label="見に行く場所" style="flex:1;min-width:0;color:white;background:#142a35;border:1px solid #446573;border-radius:8px;padding:10px 6px;font-size:14px"></select><button id="visit24" style="width:auto;flex:none;margin:0;padding:10px 12px;background:#7ad9bd;color:#16343a">ここへ移動</button></div><p id="sceneNote24" style="font-size:12px;line-height:1.6"></p><div style="display:flex;gap:14px;font-size:13px"><a id="air24" style="color:#b6e2ff" target="_blank" rel="noopener">国土地理院の航空写真</a><a id="pano24" style="color:#b6e2ff" target="_blank" rel="noopener">ストリートビュー</a></div></details><button id="refresh">地図・標高データを更新</button><button id="start">すぐ遊ぶ（現在のマップ）</button><button id="cancelLoad" hidden>読み込みを中止</button><button id="importOSM">保存したOSM地図（JSON / OSM）を読み込む</button><input id="osmFile" type="file" accept=".json,.osm,.xml" hidden><p style="font-size:11px">通信に失敗する場合は、<a href="https://www.openstreetmap.org/export#map=16/35.26048/139.64588" target="_blank" rel="noopener">OSMのエクスポート画面</a>から池上周辺のOSMファイルを取得して読み込めます。</p><details style="font-size:11px;margin-top:8px"><summary>通信診断</summary><pre id="mapDiagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bde0df"></pre></details><p><a href="./legacy.html">旧版 v0.2.0 で遊ぶ（起動できないとき）</a></p><label style="display:block;margin-top:12px;font-size:13px">建物品質 <select id="quality" style="background:#243b47;color:white;padding:7px;border-radius:7px"><option value="low">軽量</option><option value="normal" selected>標準</option><option value="high">高品質</option></select></label><button id="import">PLATEAU変換済みGeoJSONを読み込む</button><input type="file" id="plateau" accept=".geojson,.json" hidden><button id="clearPlateau">追加建物データを解除</button><p style="font-size:11px">屋根・窓・外壁・庭などはデータがない場合、推定した外観です。PLATEAUは建物の地表面ポリゴンに変換済みのWGS84 GeoJSONのみ対応。</p><label style="display:block;font-size:13px;margin:10px 0"><input type="checkbox" id="streetVisible" checked> 街の設備を表示</label><p id="streetInfo" style="font-size:11px">設備の外観・信号周期は簡易再現。</p><p id="sidewalkInfo" style="font-size:11px;line-height:1.6">歩道情報は地図読込時に集計。</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">航空写真で照合</a> / <a href="https://www.openstreetmap.org/#map=17/35.260478/139.6458827" target="_blank" rel="noopener">OSMで照合</a>。未登録の歩道・縁石は実在しないという意味ではありません。</p><label style="display:block;font-size:13px;margin:10px 0"><input id="autoQuality" type="checkbox" checked> 自動画質調整</label><label style="display:block;font-size:13px">時間帯 <select id="clock"><option value="6">朝 06:00</option><option value="12" selected>昼 12:00</option><option value="17">夕方 17:00</option><option value="22">夜 22:00</option></select></label><label>季節 <select id="season"><option value="spring">春</option><option value="summer" selected>夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></label><label>風 <select id="vegWind"><option value="0">無風</option><option value="1" selected>弱風</option><option value="2">中風</option><option value="3">強風</option></select></label><p id="vegetationInfo" style="font-size:11px"></p><button id="restorePos">保存位置から再開</button><button id="savePos">現在位置を保存</button><button id="reset">スタート地点に戻る</button><p id="notice">仮の街は実際の池上の道路・建物ではありません。公開データの取得には通信が必要です。</p><p id="credits">地理データ：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（ODbL）</a> / 標高：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>（取得時）。実在の住宅内部・住民情報は含みません。</p></article></div><div id="error"></div><div id="mapPanel" hidden style="position:absolute;inset:0;z-index:15;background:#13232ef5;padding:12px;overflow:auto;touch-action:pan-y"><div style="max-width:620px;margin:auto"><h2 style="margin:4px 0">池上・全体マップ</h2><p id="mapSummary" style="font-size:12px"></p><section style="font-size:12px;margin:10px 0;padding:10px;background:#213844;border-radius:10px"><strong>現在地の実景比較</strong><p id="streetCompareNote" style="margin:5px 0"></p><a id="streetCompare" target="_blank" rel="noopener noreferrer" hidden>Google ストリートビューで開く</a><a id="streetCompareAerial" target="_blank" rel="noopener noreferrer" hidden style="margin-left:12px">地理院航空写真</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>建物の個別データ</strong><p style="font-size:12px">全体マップの建物をタップ、または現在地に近い建物を選択。外観は資料で確認できた属性と推定を区別します。</p><button id="nearBuilding">近くの建物を確認</button><pre id="buildingRecord" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui;line-height:1.6"></pre><a id="buildingAerial" hidden target="_blank" rel="noopener noreferrer">地理院航空写真</a> <a id="buildingStreet" hidden target="_blank" rel="noopener noreferrer">ストリートビュー</a> <a id="buildingOSM" hidden target="_blank" rel="noopener noreferrer">OSM元データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>標高・地形情報</strong><label style="display:block;margin:8px 0"><input id="contours" type="checkbox"> 10m間隔の等高線・標高色</label><button id="terrainHere">現在地の地形を確認</button><p id="urbanPavementInfo23" style="font-size:11px;line-height:1.5"></p><details><summary>地形・建物・道路の総合整合性 v0.5.22.3</summary><button id="contactRun21">全域の接地・重複候補を検査</button><label style="display:block"><input type="checkbox" id="contactOverlay21"> 検査箇所を地図に表示</label><button id="contactExport21">検査結果・修正前後CSV</button><pre id="contactSummary21" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><p style="font-size:11px">元の地形・輪郭は保持。検査結果は保存DEMと道路幅からの推定。実景写真で確認してください。</p></details><pre id="terrainRecord" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><details><summary>町丁目別標高・道路の集計</summary><pre id="terrainDistricts" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></details><p style="font-size:11px">標高は公開DEMの補間値。勾配・等高線・地表外観は算出・推定であり現地測量ではありません。</p><a href="https://www.gsi.go.jp/gazochosa/gazochosa41019.html" target="_blank" rel="noopener noreferrer">国土地理院 標高データ</a></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>電柱・架空線の景観</strong><label style="display:block;margin:8px 0"><input id="utilityScenery" type="checkbox"> 推定の住宅街電柱・通信線を表示（初期ON）</label><p style="font-size:11px">公開地図に住宅街の配電柱が登録されていない場合の架空景観。実際の設備位置・接続・仕様とは異なります。登録位置と推定外観も区別します。</p><pre id="utilityInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre></section><section style="margin:12px 0;padding:12px;background:#213844;border-radius:12px"><strong>駐車場・駐車車両</strong><label style="display:block;margin:8px 0"><input id="parkingCarsToggle" type="checkbox" checked> 推定の駐車車両を表示</label><p style="font-size:11px">実車の位置・車種・登録番号・現在の空車状況ではありません。駐車場の公開境界と写真由来区画、推定区画を区別。</p><pre id="parkingCarsInfo" style="white-space:pre-wrap;font:12px system-ui;line-height:1.6"></pre><button id="nearestParkingCar">近くの駐車車両を地図に表示</button><pre id="parkingCarRecord" style="white-space:pre-wrap;font:12px system-ui"></pre></section><details><summary>塀・擁壁・フェンスの個別台帳 v0.5.22.3</summary><button id="boundaryRun22">登録構造物を検査</button><label style="display:block"><input id="boundaryOverlay22" type="checkbox"> 地図に構造物を表示</label><pre id="boundarySummary22" style="white-space:pre-wrap;font:12px system-ui">未検査</pre><select id="boundarySelect22"></select><pre id="boundaryRecord22" style="white-space:pre-wrap;font:12px system-ui"></pre><a id="boundaryAerial22" hidden target="_blank" rel="noopener">航空写真</a> <a id="boundaryStreet22" hidden target="_blank" rel="noopener">ストリートビュー</a> <a id="boundaryOsm22" hidden target="_blank" rel="noopener">OSM</a><button id="boundaryExport22">個別台帳CSV保存</button><label style="display:block;margin-top:8px"><input id="residentialRailToggle22" type="checkbox" checked> 住宅街の推定防護柵・フェンスを表示</label><p id="residentialRailInfo22" style="font-size:11px"></p><button id="residentialRailExport22">推定防護柵の座標CSV</button><p style="font-size:11px">住宅街の傾斜・高低差から推定。最大720区間。紫線は推定景観（通行判定なし）。実在位置の調査候補：池上7丁目の団地カーブ、池上4丁目の道路沿いフェンス。</p><a href="https://www.komei.or.jp/km/t-hironobu/%E5%9C%B0%E5%9F%9F%E3%81%AE%E5%AE%9F%E7%B8%BE/%E6%B1%A0%E4%B8%8A%E3%82%A8%E3%83%AA%E3%82%A2/" target="_blank" rel="noopener">池上の整備記録（参考）</a><p style="font-size:11px">位置は保存地図、材質・寸法が不明な場合は推定。未登録の壁は追加しない。</p></details><button id="buildingOverlapExport" style="margin:6px 0">建物重複検査の結果をJSON保存</button><p style="font-size:11px"><a href="docs/building-overlap-v0.5.20.6.csv" download>1,176組の個別照合・判定一覧（CSV）</a> / 実景未確認の輪郭照合結果</p><p id="precisionInfo" style="font-size:11px;overflow-wrap:anywhere">高精度レイヤー未取得</p><p style="font-size:11px"><a href="https://maps.gsi.go.jp/#17/35.260478/139.6458827/&base=ort&ls=ort&disp=1" target="_blank" rel="noopener">国土地理院の航空写真で照合</a>（手動）</p><canvas id="fullMap" width="512" height="512" style="width:100%;max-height:52vh;object-fit:contain;background:#bdc9b2;border-radius:12px"></canvas><label style="display:block;margin:8px 0">目的地・開始地点 <select id="poiSelect" style="max-width:100%;padding:8px"></select></label><button id="setGoal">目的地に設定</button> <button id="startPOI">付近から開始</button> <button id="clearGoal">解除</button><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3 style="margin:0 0 8px">店舗を探す</h3><label>業種 <select id="shopFilter" style="max-width:100%;padding:7px"><option value="all">すべて</option></select></label><input id="shopQuery" type="search" placeholder="店舗名を検索" style="width:100%;padding:10px;margin:8px 0;touch-action:auto"><select id="shopSelect" style="width:100%;padding:8px"></select><p id="shopDetail" style="font-size:12px;white-space:pre-line"></p><label style="font-size:12px">ゲーム内曜日 <select id="shopDay"><option value="0">日</option><option value="1">月</option><option value="2" selected>火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></label><button id="shopGoal" style="margin-top:8px">店舗入口を目的地に設定</button><p style="font-size:12px">入口の位置を調整：下の拡大地図で建物の外壁をタップ（手動補正として端末保存）</p><canvas id="entranceMap" width="320" height="240" style="width:100%;height:auto;touch-action:none;border:1px solid #83979b;border-radius:8px"></canvas><button id="resetEntrance" style="margin-top:8px">入口補正を解除</button><p style="font-size:12px"><a id="shopAerial" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">地理院地図の航空写真で確認</a> <a id="shopStreetView" target="_blank" rel="noopener noreferrer" hidden>ストリートビュー</a> <a id="shopOfficialLink" target="_blank" rel="noopener noreferrer" hidden>公式サイト</a> <a id="shopPhotoLink" target="_blank" rel="noopener noreferrer" hidden>外観写真の出典</a><p id="shopEvidenceSummary" style="font-size:11px;line-height:1.5"></p>（出典：国土地理院）</p></section><section style="margin:16px 0;padding:12px;background:#213844;border-radius:12px"><h3>公共施設を探す</h3><select id="facilityFilter" style="width:100%;padding:8px"><option value="all">すべて</option></select><input id="facilityQuery" type="search" placeholder="施設名で検索" style="width:100%;padding:8px;margin:8px 0;touch-action:auto"><select id="facilitySelect" style="width:100%;padding:8px"></select><p id="facilityDetail" style="font-size:12px;white-space:pre-line"></p><a id="facilitySource" target="_blank" rel="noopener noreferrer" style="color:#aee1ff">公式・公開情報</a><a id="facilityAerial" target="_blank" rel="noopener noreferrer" style="display:block;color:#aee1ff;margin-top:8px">地理院航空写真を開く</a><div id="parkEditor" hidden style="margin-top:12px;padding:9px;background:#132c36;border-radius:8px"><h4 style="margin:0 0 7px">公園の設備配置補正</h4><select id="parkEditType" style="width:100%;padding:7px"></select><p id="parkEditHelp" style="font-size:12px"></p><canvas id="parkEditMap" width="640" height="360" style="width:100%;height:auto;touch-action:none;border:1px solid #9caaa1"></canvas><p id="parkEditStatus" style="font-size:12px"></p><button id="parkEditReset">配置補正を解除</button> <button id="parkEditCopy">配置データを表示</button><textarea id="parkEditExport" readonly hidden style="width:100%;height:100px;touch-action:auto"></textarea></div><button id="facilityGoal" style="display:block;margin-top:8px">施設付近を目的地に設定</button></section><button id="closeMap" style="display:block;width:100%;margin-top:12px">閉じる</button><p style="font-size:11px">探索率はマップ範囲内40m区画の目安。目的地は直線案内。</p></div></div>
 <script>
 // Public facility layer; mapped positions are not measured entrances.
 const FACILITY_LABELS={school:'学校',kindergarten:'幼稚園・保育施設',community:'地域施設',administration:'行政施設',postoffice:'郵便局',police:'交番',firestation:'消防施設',park:'公園',temple:'神社・寺院',hospital:'医療施設',welfare:'福祉施設',toilets:'公共トイレ',bus:'バス停',bicycle:'駐輪場'};
@@ -370,7 +370,7 @@ let stairIndex=new Map();var stairAudit={},slopeAudit={},slopeWallIndex=new Map(
 function stairKey(x,z){return Math.floor(x/16)+','+Math.floor(z/16)}
 function stairSurface(x,z){let best=null,dmin=Infinity;for(let t of stairIndex.get(stairKey(x,z))||[]){let u=((x-t.a[0])*t.dx+(z-t.a[1])*t.dz)/t.l;let d=Math.abs((x-t.a[0])*t.dz-(z-t.a[1])*t.dx);if(u>=0&&u<=1&&d<t.w/2+.12&&d<dmin){best=t.y;dmin=d}}return best}
 function roadJointGround(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of roadJointCells.get((ix+i)+','+(iz+j))||[]){if(Math.hypot(x-p.p[0],z-p.p[1])<=p.w/2+.02&&p.pieces.some(poly=>inside(x,z,poly)))return terrain(x,z)+.172}return null}
-function walkGround(x,z){return bridgeWalkSurface(x,z)??park3StepGround(x,z)??stairSurface(x,z)??roadContact(x,z,false,true)?.y??roadJointGround(x,z)??createParkingSurface(x,z)??apronGround23(x,z)??terrain(x,z)}
+function walkGround(x,z){return bridgeWalkSurface(x,z)??park3StepGround(x,z)??stairSurface(x,z)??crossingGround24(x,z)??roadContact(x,z,false,true)?.y??roadJointGround(x,z)??createParkingSurface(x,z)??apronGround23(x,z)??terrain(x,z)}
 function stairCounts(r){let lengths=r.points.slice(1).map((p,i)=>Math.hypot(p[0]-r.points[i][0],p[1]-r.points[i][1])),total=lengths.reduce((a,b)=>a+b,0),valid=lengths.filter(l=>l>=.05).length,tagged=Number.isInteger(r.stepCount)&&r.stepCount>=valid&&r.stepCount<=1000&&r.stepCount>0;if(!tagged)return lengths.map(l=>l<.05?0:Math.max(1,Math.min(500,Math.round(l/.32))));let n=lengths.map(l=>l<.05?0:1),remain=r.stepCount-valid,weights=lengths.map(l=>l<.05?0:l);let sum=weights.reduce((a,b)=>a+b,0);if(sum<=0)return n;let fractions=weights.map(l=>remain*l/sum);for(let i=0;i<n.length;i++)n[i]+=Math.floor(fractions[i]);let left=r.stepCount-n.reduce((a,b)=>a+b,0),order=fractions.map((v,i)=>({i,f:v-Math.floor(v)})).filter(v=>lengths[v.i]>=.05).sort((a,b)=>b.f-a.f);for(let j=0;j<left;j++)n[order[j%order.length].i]++;return n}
 function makeStairs(r){let counts=stairCounts(r),total=0;for(let i=1;i<r.points.length;i++)total+=Math.hypot(r.points[i][0]-r.points[i-1][0],r.points[i][1]-r.points[i-1][1]);if(total<.1)return;stairAudit.ways=(stairAudit.ways||0)+1;stairAudit.tagged=(stairAudit.tagged||0)+(Number.isFinite(r.stepCount)&&r.stepCount>0?1:0);stairAudit.steps=(stairAudit.steps||0)+counts.reduce((a,b)=>a+b,0);let col=rgb(r.surface==='wood'?'a08b6e':r.surface==='paving_stones'?'a9a497':'bcb8ae');for(let i=1;i<r.points.length;i++){let a=r.points[i-1],b=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)continue;let n=counts[i-1],ux=dx/l,uz=dz/l,nx=-uz*r.w/2,nz=ux*r.w/2;let at=t=>[a[0]+dx*t,a[1]+dz*t];for(let k=0;k<n;k++){let p=at(k/n),q=at((k+1)/n),y=Math.max(terrain(...p),terrain(...q))+.12,prevY=k?Math.max(terrain(...at((k-1)/n)),terrain(...p))+.12:terrain(...p)+.11;let A=[p[0]+nx,y,p[1]+nz],B=[p[0]-nx,y,p[1]-nz],C=[q[0]-nx,y,q[1]-nz],D=[q[0]+nx,y,q[1]+nz];quad(A,B,C,D,shade(col,k%2?.98:1));let stripT=Math.min(.22,.045/(l/n)),E=[A[0]+(D[0]-A[0])*stripT,y+.009,A[2]+(D[2]-A[2])*stripT],F=[B[0]+(C[0]-B[0])*stripT,y+.009,B[2]+(C[2]-B[2])*stripT];quad([A[0],y+.009,A[2]],[B[0],y+.009,B[2]],F,E,shade(col,.76));quad(A,B,[B[0],Math.min(prevY,terrain(...p)),B[2]],[A[0],Math.min(prevY,terrain(...p)),A[2]],rgb('8f8d85'));quad(A,D,[D[0],terrain(...q)-.08,D[2]],[A[0],terrain(...p)-.08,A[2]],rgb('a7a39a'));quad(B,C,[C[0],terrain(...q)-.08,C[2]],[B[0],terrain(...p)-.08,B[2]],rgb('a7a39a'));let t={a:p,dx:ux,dz:uz,l:l/n,w:r.w,y,roadId:r.id};for(let ix=Math.floor((Math.min(p[0],q[0])-r.w)/16);ix<=Math.floor((Math.max(p[0],q[0])+r.w)/16);ix++)for(let iz=Math.floor((Math.min(p[1],q[1])-r.w)/16);iz<=Math.floor((Math.max(p[1],q[1])+r.w)/16);iz++){let key=ix+','+iz;if(!stairIndex.has(key))stairIndex.set(key,[]);stairIndex.get(key).push(t)}let rails=r.tags?.railBoth==='no'?[]:r.tags?.railLeft||r.tags?.railRight?[...(r.tags.railLeft==='yes'?[1]:[]),...(r.tags.railRight==='yes'?[-1]:[])]:r.handrail==='both'||r.handrail==='yes'?[1,-1]:r.handrail==='left'?[1]:r.handrail==='right'?[-1]:[];if(rails.length){for(let sign of rails){let V=sign===1?A:B,W=sign===1?D:C;let h=.85,railY=k+1<n?Math.max(terrain(...q),terrain(...at((k+2)/n)))+.12:y;beam([V[0],y+h,V[2]],[W[0],railY+h,W[2]],.045,rgb('8a9293'));if(k%5===0||k===n-1)box(V[0],y,V[2],.055,h,.055,rgb('8a9293'))}}}}}
 let roadChunks=[],roadIndex=new Map(),junctionIndex=new Map(),drivewayIndex=new Map(),junctionCells=new Map(),roadJointCells=new Map(),roadAudit={};
@@ -452,16 +452,16 @@ function roadKey(x,z){return Math.floor(x/roadCell)+','+Math.floor(z/roadCell)}
 function junctionKey(p){return Math.round(p[0]*5)+','+Math.round(p[1]*5)}
 function registerRoadIndex(seg){let margin=seg.r.w/2+6;for(let x=Math.floor((Math.min(seg.a[0],seg.b[0])-margin)/roadCell);x<=Math.floor((Math.max(seg.a[0],seg.b[0])+margin)/roadCell);x++)for(let z=Math.floor((Math.min(seg.a[1],seg.b[1])-margin)/roadCell);z<=Math.floor((Math.max(seg.a[1],seg.b[1])+margin)/roadCell);z++){let k=x+','+z;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(seg)}}
 function curbHeight(x,z,r){if(r.tags?.service==='driveway')return 0;let h=sideAccessHeight(x,z);if(h!==null)return h;let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of drivewayIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p[0],z-p[1]);if(d<3)return .035+.115*clamp((d-1.2)/1.8,0,1)}return .15}
-function sidewalkHeight(seg,x,z,d){if(nearJunction(x,z))return 0;let sign=d>=0?1:-1,half=seg.r.w/2,edgeX=x+(sign*half-d)*seg.nx,edgeZ=z+(sign*half-d)*seg.nz;return curbHeight(edgeX,edgeZ,seg.r)}
+function sidewalkHeight(seg,x,z,d){if(nearJunction(x,z))return 0;if(seg.r.photo24){let h=rampHeight24(x,z);if(h!==null)return h}let sign=d>=0?1:-1,half=seg.r.w/2,edgeX=x+(sign*half-d)*seg.nx,edgeZ=z+(sign*half-d)*seg.nz;return curbHeight(edgeX,edgeZ,seg.r)}
 function roadContact(x,z,vehicleOnly=false,groundOnly=false){let best=null,dist=Infinity;for(let s of roadIndex.get(roadKey(x,z))||[]){if(s.r.bridge)continue;if(vehicleOnly&&roadFoot(s.r))continue;let d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz,t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l;if(t<0||t>1)continue;let half=s.r.w/2,sw=!vehicleOnly&&hasSide(s.r,d>=0?1:-1)?sideWidth(s.r,d>=0?1:-1):0;if(Math.abs(d)>half+sw)continue;let off=Math.abs(d)<=half?0:sidewalkHeight(s,x,z,d);let score=Math.abs(d)+(mappedCrossing(s.r)?100:0);if(score<dist){dist=score;best={y:roadHeight(s.r,x,z,d)+off,kind:s.r.kind,surface:Math.abs(d)>half?'sidewalk':mappedSidewalk(s.r)?'sidewalk':roadMat(s.r),road:s.r}}}if(!best&&!groundOnly){let score=Infinity;for(let s of bridgeIndex.get(roadKey(x,z))||[]){if(vehicleOnly&&roadFoot(s.r))continue;let t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz)/s.l,d=(x-s.a[0])*s.nx+(z-s.a[1])*s.nz;if(t<0||t>1||Math.abs(d)>bridgeHalf(s.r)||Math.abs(d)>=score)continue;score=Math.abs(d);best={y:bridgeDeck(s,t),kind:s.r.kind,surface:roadMat(s.r),road:s.r}}}return best}
 function roadSeg(r,a,b,offset){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return l>.03?{r,a,b,l,ux:dx/l,uz:dz/l,nx:dz/l,nz:-dx/l,offset}:null}
-function road(r){if(r.bridge){prepareBridgeRoad(r);return}if(r.kind==='steps'){makeStairs(r);return}let offset=0;for(let i=1;i<r.points.length;i++){let a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/24);for(let j=0;j<n;j++){let p=a.map((v,k)=>v+(b[k]-v)*j/n),q=a.map((v,k)=>v+(b[k]-v)*(j+1)/n),seg=roadSeg(r,p,q,offset+l*j/n);if(!seg)continue;let mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];roadGroup(mid).segments.push(seg);registerRoadIndex(seg)}offset+=l;for(let [p,q] of [[a,b],[b,a]]){let key=junctionKey(p),j=junctionIndex.get(key);if(!j){j={p,arms:[],approaches:[],w:0,r};junctionIndex.set(key,j)}let angle=Math.atan2(q[1]-p[1],q[0]-p[0]);if(!j.arms.some(v=>Math.abs(Math.atan2(Math.sin(v-angle),Math.cos(v-angle)))<.12)){j.arms.push(angle);j.approaches.push({angle,w:r.w,r})}if(r.w>j.w){j.w=r.w;j.r=r}}}}
+function road(original){let r=original;if(r.bridge){prepareBridgeRoad(r);return}if(r.kind==='steps'){makeStairs(r);return}let offset=0;for(let i=1;i<r.points.length;i++){r=section24(original,i-1);let a=r.points[i-1],b=r.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.03)continue;let n=Math.ceil(l/24);for(let j=0;j<n;j++){let p=a.map((v,k)=>v+(b[k]-v)*j/n),q=a.map((v,k)=>v+(b[k]-v)*(j+1)/n),seg=roadSeg(r,p,q,offset+l*j/n);if(!seg)continue;let mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];roadGroup(mid).segments.push(seg);registerRoadIndex(seg);if(r.photo24)paths24.get(r.id).push(seg)}offset+=l;for(let [p,q] of [[a,b],[b,a]]){let key=junctionKey(p),j=junctionIndex.get(key);if(!j){j={p,arms:[],approaches:[],w:0,r};junctionIndex.set(key,j)}let angle=Math.atan2(q[1]-p[1],q[0]-p[0]);if(!j.arms.some(v=>Math.abs(Math.atan2(Math.sin(v-angle),Math.cos(v-angle)))<.12)){j.arms.push(angle);j.approaches.push({angle,w:r.w,r})}if(r.w>j.w){j.w=r.w;j.r=r}}}}
 let roadGroups=new Map();
 function roadGroup(p){let key=roadKey(...p);if(!roadGroups.has(key)){let x=Math.floor(p[0]/roadCell),z=Math.floor(p[1]/roadCell);roadGroups.set(key,{x:(x+.5)*roadCell,z:(z+.5)*roadCell,segments:[],joints:[],mesh:null})}return roadGroups.get(key)}
 var sideAccessIndex=new Map(),sidewalkAudit={};
 function prepareSideAccess(){sideAccessIndex=new Map();for(let p of props||[]){if(p.points||!['crossing','kerb','entrance','gate'].includes(p.kind)||!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;let k=roadKey(p.x,p.z);if(!sideAccessIndex.has(k))sideAccessIndex.set(k,[]);sideAccessIndex.get(k).push(p)}}
 function sideAccessHeight(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell),h=null;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of sideAccessIndex.get((ix+i)+','+(iz+j))||[]){let d=Math.hypot(x-p.x,z-p.z),k=p.tags?.kerb;if(p.kind==='kerb'&&!['lowered','flush','rolled'].includes(k))continue;if(d<2.6){let low=k==='flush'?.005:.035;let v=low+(.15-low)*clamp((d-.7)/1.9,0,1);h=h===null?v:Math.min(h,v)}}return h}
-function prepareRoads(){prepareSideAccess();bridgeIndex=new Map();bridgeAudit={mapped:0,walkable:0,restricted:0,boardwalk:0,meters:0};player.bridgeId=null;for(let c of roadChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);roadGroups=new Map();roadIndex=new Map();junctionIndex=new Map();drivewayIndex=new Map();stairIndex=new Map();stairAudit={ways:0,tagged:0,steps:0};for(let r of roads){if(r.tags?.service==='driveway'&&r.points.length>1){for(let p of [r.points[0],r.points.at(-1)]){let k=roadKey(...p);if(!drivewayIndex.has(k))drivewayIndex.set(k,[]);drivewayIndex.get(k).push(p)}}road(r)}junctionCells=new Map();roadJointCells=new Map();for(let j of junctionIndex.values()){roadGroup(j.p).joints.push(j);j.pieces=jointPieces(j)||[];if(j.pieces.length){let k=roadKey(...j.p);if(!roadJointCells.has(k))roadJointCells.set(k,[]);roadJointCells.get(k).push(j)}if(j.arms.length>=3){let k=roadKey(...j.p);if(!junctionCells.has(k))junctionCells.set(k,[]);junctionCells.get(k).push(j)}}roadChunks=[...roadGroups.values()];sidewalkAudit={mapped:roads.filter(mappedSidewalk).length,crossings:roads.filter(r=>r.tags?.footway==='crossing').length,widthTagged:roads.filter(r=>mappedSidewalk(r)&&r.widthSource==='OSM width').length,surfaceTagged:roads.filter(r=>mappedSidewalk(r)&&r.surface).length,attached:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>hasSide(r,sign))).length,unknown:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>sidewalkState(r,sign)==='unknown')).length};roadAudit={roads:roads.length,surfaceTagged:roads.filter(r=>!!r.surface).length,widthRange:roads.filter(r=>r.widthSource==='OSM est_width range').length,oneway:roads.filter(r=>roadLaneLayout(r).oneway).length,widthTagged:roads.filter(r=>r.widthSource==='OSM width').length,markingTagged:roads.filter(r=>{let m=centreMark(r);return m&&!m.estimated}).length,markingEstimated:roads.filter(r=>centreMark(r)?.estimated).length,junctions:[...junctionIndex.values()].filter(j=>j.arms.length>=3).length};}
+function prepareRoads(){beginSurvey24();prepareSideAccess();bridgeIndex=new Map();bridgeAudit={mapped:0,walkable:0,restricted:0,boardwalk:0,meters:0};player.bridgeId=null;for(let c of roadChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);roadGroups=new Map();roadIndex=new Map();junctionIndex=new Map();drivewayIndex=new Map();stairIndex=new Map();stairAudit={ways:0,tagged:0,steps:0};for(let r of roads){if(r.tags?.service==='driveway'&&r.points.length>1){for(let p of [r.points[0],r.points.at(-1)]){let k=roadKey(...p);if(!drivewayIndex.has(k))drivewayIndex.set(k,[]);drivewayIndex.get(k).push(p)}}road(r)}junctionCells=new Map();roadJointCells=new Map();for(let j of junctionIndex.values()){roadGroup(j.p).joints.push(j);j.pieces=jointPieces(j)||[];if(j.pieces.length){let k=roadKey(...j.p);if(!roadJointCells.has(k))roadJointCells.set(k,[]);roadJointCells.get(k).push(j)}if(j.arms.length>=3){let k=roadKey(...j.p);if(!junctionCells.has(k))junctionCells.set(k,[]);junctionCells.get(k).push(j)}}surveyPaint24();roadChunks=[...roadGroups.values()];sidewalkAudit={mapped:roads.filter(mappedSidewalk).length,crossings:roads.filter(r=>r.tags?.footway==='crossing').length,widthTagged:roads.filter(r=>mappedSidewalk(r)&&r.widthSource==='OSM width').length,surfaceTagged:roads.filter(r=>mappedSidewalk(r)&&r.surface).length,attached:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>hasSide(r,sign))).length,unknown:roads.filter(r=>!roadFoot(r)&&[1,-1].some(sign=>sidewalkState(r,sign)==='unknown')).length};roadAudit={roads:roads.length,surfaceTagged:roads.filter(r=>!!r.surface).length,widthRange:roads.filter(r=>r.widthSource==='OSM est_width range').length,oneway:roads.filter(r=>roadLaneLayout(r).oneway).length,widthTagged:roads.filter(r=>r.widthSource==='OSM width').length,markingTagged:roads.filter(r=>{let m=centreMark(r);return m&&!m.estimated}).length,markingEstimated:roads.filter(r=>centreMark(r)?.estimated).length,junctions:[...junctionIndex.values()].filter(j=>j.arms.length>=3).length};}
 function nearJunction(x,z){let ix=Math.floor(x/roadCell),iz=Math.floor(z/roadCell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of junctionCells.get((ix+i)+','+(iz+j))||[]){if(Math.hypot(x-p.p[0],z-p.p[1])<p.w*.68+1)return true}return false}
 function roadPaint(seg,t0,t1,d,w,col){roadBand(seg,t0,t1,d-w/2,d+w/2,col,.017)}
 function roadArrow(seg,t,d,turn,dir){let C=rgb('dedfd3'),a=1/seg.l;let at=(u,v)=>roadPoint(seg,t+u*a*dir,d+v,.023);beam(at(-.65,0),at(.3,0),.10,C);if(turn==='left'||turn==='right'){let sign=(turn==='left'?1:-1)*dir;beam(at(.25,0),at(.25,sign*.48),.10,C);tri(at(.25,sign*.63),at(.08,sign*.32),at(.42,sign*.32),C)}else tri(at(.72,0),at(.19,-.24),at(.19,.24),C)}
@@ -485,10 +485,10 @@ function crossingMarked(r){return r.tags?.crossingMarkings!=='no'&&r.tags?.cross
 function crossingSurface(seg,t,d){let p=roadPoint(seg,t,d);return roadContact(p[0],p[2],true)?.y??p[1]}
 function crossingPaint(seg){let r=seg.r,half=r.w/2,n=Math.max(1,Math.ceil(seg.l/.35)),pt=(t,d)=>{let p=roadPoint(seg,t,d);return[p[0],p[2]]};for(let k=0;k<n;k++){let a=k/n,b=(k+1)/n,m=(a+b)/2,p=pt(m,0),car=roadContact(...p,true);if(!car){let q=[pt(a,-half),pt(b,-half),pt(b,half),pt(a,half)];roadDrape(q,rgb('a8aaa3'),v=>terrain(...v)+.146);continue}if(!crossingMarked(r))continue;let pos=seg.offset+m*seg.l;if(pos%.82>=.42)continue;let w=Math.min(half,1.45),q=[pt(a,-w),pt(b,-w),pt(b,w),pt(a,w)];roadDrape(q,rgb('e8e7dd'),v=>(roadContact(...v,true)?.y??terrain(...v)+.145)+.023)}}
 function hasMappedCrossingNear(p){for(let seg of roadIndex.get(roadKey(p.x,p.z))||[])if(mappedCrossing(seg.r)&&segmentDist(p.x,p.z,seg.a,seg.b)<1.2)return true;return false}
-function roadDetail(seg,detail){drawUrbanApron23(seg);if(seg.r.bridge){drawBridgeSegment(seg,detail);return}if(mappedCrossing(seg.r)){crossingPaint(seg);return}let r=seg.r,mat=roadMat(r),base=roadColor(r),half=r.w/2,step=detail?Math.min(groundStep()/2,1.5):Math.min(groundStep()/2,4),n=Math.ceil(seg.l/step),mark=centreMark(r),foot=roadFoot(r);for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2,P=roadPoint(seg,mid,0),h=hashRoad(P[0],P[2],r.id||0),color=shade(base,1+(.10*h-.05)*roadWearProfile(r).wear);for(let [a,b] of [[-half,0],[0,half]])roadBand(seg,t0,t1,a,b,color);roadVisualFinish(seg,t0,t1,base,detail);if(mappedSidewalk(r))sidewalkFinish(seg,t0,t1,detail);if(!detail){for(let sign of [-1,1])if(!foot&&hasSide(r,sign))sidewalkFinish(seg,t0,t1,0,sign);continue;}
+function roadDetail(seg,detail){if(corner24&&seg.r.id===1023290273)return;drawUrbanApron23(seg);if(seg.r.photo24)roadInk24(seg,detail);if(seg.r.curb24)linkCurb24(seg);if(seg.r.bridge){drawBridgeSegment(seg,detail);return}if(mappedCrossing(seg.r)){crossingPaint(seg);return}let r=seg.r,mat=roadMat(r),base=roadColor(r),half=r.w/2,step=detail?Math.min(groundStep()/2,1.5):Math.min(groundStep()/2,4),n=Math.ceil(seg.l/step),mark=centreMark(r),foot=roadFoot(r);for(let k=0;k<n;k++){let t0=k/n,t1=(k+1)/n,mid=(t0+t1)/2,P=roadPoint(seg,mid,0),h=hashRoad(P[0],P[2],r.id||0),color=shade(base,1+(.10*h-.05)*roadWearProfile(r).wear);for(let [a,b] of [[-half,0],[0,half]])roadBand(seg,t0,t1,a,b,color);roadVisualFinish(seg,t0,t1,base,detail);if(mappedSidewalk(r))sidewalkFinish(seg,t0,t1,detail);if(!detail){for(let sign of [-1,1])if(!foot&&hasSide(r,sign))sidewalkFinish(seg,t0,t1,0,sign);continue;}
 if(!foot&&mat==='asphalt'&&r.w>=2.8&&!nearJunction(P[0],P[2])){for(let sign of [-1,1]){let e=sign*half;roadBand(seg,t0,t1,Math.min(e,e-sign*.13),Math.max(e,e-sign*.13),shade(base,.78),.008);if(!hasSide(r,sign)&&detail>1&&r.tags?.shoulder==='yes'){let outer=e+sign*.20;roadBand(seg,t0,t1,Math.min(e,outer),Math.max(e,outer),rgb('989a92'),-.025);if(h>.91){let a=Math.min(e,outer),b=Math.max(e,outer);roadBand(seg,t0,t1,a,b,rgb('50575a'),-.009);for(let u=t0;u<t1;u+=.12/seg.l)roadBand(seg,u,Math.min(t1,u+.027/seg.l),a,b,rgb('8d9696'),.004)}}}}
 for(let sign of [-1,1]){let edge=sign*half;edgeFace(seg,t0,t1,edge,-.13,0,shade(base,.77));if(!foot&&hasSide(r,sign)){sidewalkFinish(seg,t0,t1,detail,sign)}else if(!foot&&(r.tags?.shoulder==='yes'||r.tags?.shoulder==='both'||r.tags?.shoulder===(sign===1?'left':'right'))){roadBand(seg,t0,t1,Math.min(edge,edge+sign*.45),Math.max(edge,edge+sign*.45),rgb('a4a49a'),-.02)}}
-if(mark&&!nearJunction(P[0],P[2])){let pos=seg.offset+mid*seg.l,lanes=roadLaneLayout(r),f=parseInt(r.tags?.lanesBackward),d=Number.isFinite(f)&&f>0&&f<lanes.widths.length?lanes.bounds[f-1]:0;if(mark.solid||pos%7<4)roadPaint(seg,t0,t1,d,.12,shade(rgb(mark.color),.83+h*.17));}if(!foot&&r.tags?.marking==='yes'&&roadLaneLayout(r).oneway&&!nearJunction(P[0],P[2])){let pos=seg.offset+mid*seg.l;if(pos%7<4)for(let d of roadLaneLayout(r).bounds)roadPaint(seg,t0,t1,d,.10,rgb('e4e1d6'))}
+if(mark&&!nearJunction(P[0],P[2])){let pos=seg.offset+mid*seg.l,lanes=roadLaneLayout(r),f=parseInt(r.tags?.lanesBackward),d=Number.isFinite(f)&&f>0&&f<lanes.widths.length?lanes.bounds[f-1]:0;if(!(r.photo24&&r.id===KINU24&&pos>1051&&pos<1107)&&(mark.solid||pos%7<4))roadPaint(seg,t0,t1,d,.12,shade(rgb(mark.color),.83+h*.17));}if(!foot&&r.tags?.marking==='yes'&&roadLaneLayout(r).oneway&&!nearJunction(P[0],P[2])){let pos=seg.offset+mid*seg.l;if(pos%7<4)for(let d of roadLaneLayout(r).bounds)roadPaint(seg,t0,t1,d,.10,rgb('e4e1d6'))}
 if(!foot&&r.tags?.edge==='yes'&&!nearJunction(P[0],P[2]))for(let sign of [-1,1])roadPaint(seg,t0,t1,sign*(half-.19),.105,rgb('e0dfd2'));
 if(detail>1&&!foot){let d=seg.offset+mid*seg.l;if(r.tags?.turn&&seg.l>4&&t0<=.5&&t1>.5){let turns=r.tags.turn.split('|');let v=turns.find(v=>['left','right','through'].includes(v));if(v){let lay=roadLaneLayout(r);roadArrow(seg,.5,lay.oneway?0:Math.min(half*.5,1.3)*lay.dir,v,lay.dir)}}if(r.tags?.speedPaint==='yes'&&/^\d{2,3}$/.test(r.tags?.maxspeed||'')&&r.w>=4&&seg.l>4&&Math.floor((seg.offset+t0*seg.l)/90)!==Math.floor((seg.offset+t1*seg.l)/90)&&mid>.1&&mid<.9)speedDigits(seg,mid,half*.48,Number(r.tags.maxspeed),1);if(mark&&d%10<1&&r.w>=6&&h>.85){let p=roadPoint(seg,mid,0,.026);disk([p[0],p[2]],.065,rgb('cdc8ae'),p[1]-terrain(p[0],p[2]))}}
 if(detail>0&&mat==='asphalt'){let wear=roadWearProfile(r).wear;if(h>.89&&r.w>2&&wear>.5&&!nearJunction(P[0],P[2])){let d=(h-.5)*half*.60,lo=t0+(t1-t0)*.08,hi=t0+(t1-t0)*.92,w=Math.min(half*.55,.31+(.25*h));roadBand(seg,lo,hi,d-w,d+w,shade(base,.77+.07*h),.011);if(detail>1){roadBand(seg,lo,hi,d-w-.025,d-w+.025,shade(base,.62),.014);roadBand(seg,lo,hi,d+w-.025,d+w+.025,shade(base,.62),.014)}}if(detail>1&&h<.13&&r.w>2&&wear>.5){let q=roadPoint(seg,t0,-half*.31,.015),v=roadPoint(seg,t1,half*.24,.015),c=roadPoint(seg,mid,0,.015);beam(q,c,.032,rgb('303539'));beam(c,v,.021,rgb('303539'));beam(c,roadPoint(seg,Math.min(t1,mid+.13),half*.18,.015),.012,rgb('383e40'))}for(let j=0;j<(detail>1?1:0);j++){let h2=hashRoad(P[0]+j,P[2],17),d=(h2-.5)*r.w*.94,t=t0+(t1-t0)*hashRoad(P[0],P[2]+j,21);let p=roadPoint(seg,t,d,.012);disk([p[0],p[2]],.027,shade(base,.73+h2*.55),p[1]-terrain(p[0],p[2]))}}
@@ -499,7 +499,7 @@ if(detail>1&&!foot&&Math.abs((terrain(...seg.b)-terrain(...seg.a))/seg.l)>.17&&m
 }}
 function jointPieces(j){let radius=j.w/2,out=[];if(j.arms.length===2){let diff=Math.abs(Math.atan2(Math.sin(j.arms[0]-j.arms[1]),Math.cos(j.arms[0]-j.arms[1])));if(diff>3.06)return}if(j.approaches?.length>1){let arms=j.approaches.slice().sort((a,b)=>a.angle-b.angle);for(let i=0;i<arms.length;i++){let a=arms[i],b=arms[(i+1)%arms.length],gap=(b.angle-a.angle+Math.PI*2)%(Math.PI*2);if(gap<.02)continue;let start=a.angle+Math.PI/2,end=a.angle+gap-Math.PI/2;if(end<=start)continue;let steps=Math.max(2,Math.ceil((end-start)/.18)),p=[j.p];for(let k=0;k<=steps;k++){let t=k/steps,angle=start+(end-start)*t,w=(a.w+(b.w-a.w)*t)/2;p.push([j.p[0]+Math.cos(angle)*w,j.p[1]+Math.sin(angle)*w])}for(let k=1;k<p.length-1;k++)out.push([p[0],p[k],p[k+1]])}return out}let p=Array.from({length:20},(_,i)=>[j.p[0]+radius*Math.cos(i*Math.PI/10),j.p[1]+radius*Math.sin(i*Math.PI/10)]);return [p]}
 function jointMesh(j){if(mappedCrossing(j.r))return;for(let p of j.pieces||(j.pieces=jointPieces(j)||[]))roadDrape(p,roadColor(j.r),v=>terrain(...v)+.172)}
-function roadMesh(c,detail){geom=[];for(let seg of c.segments)roadDetail(seg,detail);for(let j of c.joints)jointMesh(j);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);let count=geom.length/6;geom=[];return{buf,count,detail}}
+function roadMesh(c,detail){geom=[];for(let seg of c.segments)roadDetail(seg,detail);for(let j of c.joints)jointMesh(j);for(let paint of c.paint24||[])paint(detail);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);let count=geom.length/6;geom=[];return{buf,count,detail}}
 // Shared streaming allowance and cached nearby chunk lists.
 var chunkCache=new WeakMap(),shadowKey='',shadowCount=0,renderBudget=null;
 function roadDrawRange(){return quality==='high'?480:quality==='normal'?340:225}
@@ -655,7 +655,7 @@ function vegPalette(p,season){let profile=TREE_PROFILES[p.species],base=rgb(prof
 function treeSpeciesModel(p,lod,season,leaf){let {x,y,z,h,w,radius}=p,profile=TREE_PROFILES[p.species],form=profile[2],col=vegPalette(p,season),bark=rgb(form==='bamboo'?'70885b':'78644e'),n=lod===2?5:lod===1?6:8;if(p.kind!=='tree'){if(!leaf||lod===2)return;if(p.kind==='shrub'){vegCrown(x,y+h*.52,z,w*.55,h*.58,w*.55,6,shade(col,.95));return}for(let i=0;i<(lod===0?7:3);i++){let a=i*2.4,dx=Math.cos(a)*w*.38,dz=Math.sin(a)*w*.38;tri([x-.035,y,z],[x+.035,y,z],[x+dx,y+h*(p.kind==='fern'?.66:1),z+dz],col);tri([x,y,z-.035],[x,y,z+.035],[x+dx,y+h,z+dz],shade(col,.86))}return}let bare=season==='winter'&&profile[4];if(!leaf){if(form==='bamboo'){let stems=lod===0?5:lod===1?3:1;for(let i=0;i<stems;i++){let a=i*2.399,xx=x+Math.cos(a)*w*.22,zz=z+Math.sin(a)*w*.22,hh=h*(.84+.04*(i%4));vegTaper([xx,terrain(xx,zz)-.04,zz],[xx,terrain(xx,zz)+hh,zz],radius*.28,radius*.12,n,bark)}return}vegTaper([x,y-.04,z],[x,y+h*.88,z],radius,radius*.20,n,bark);if(lod===0){for(let i=0;i<4;i++){let a=i*Math.PI/2;beam([x+Math.cos(a)*radius*1.9,y+.03,z+Math.sin(a)*radius*1.9],[x,y+.35,z],radius*.42,bark)}}if(lod<2||bare){for(let i=0;i<(lod===0?6:3);i++){let a=i*2.399+parkHash(x,z,7),f=.38+i*.075,reach=w*(form==='pine'?.46:.30);beam([x,y+h*f,z],[x+Math.cos(a)*reach,y+h*(f+.21),z+Math.sin(a)*reach],radius*.55,bark)}}return}if(bare)return;if(form==='bamboo'){let stems=lod===0?5:lod===1?3:1;for(let i=0;i<stems;i++){let a=i*2.399,reach=w*.25,cy=y+h*(.63+(i%3)*.12),rx=w*.32;vegCrown(x+Math.cos(a)*reach,cy,z+Math.sin(a)*reach,rx,h*.19,rx,n,shade(col,.88+.04*i))}return}if(form==='cone'){let tiers=lod===0?(p.species==='sugi'?5:6):lod===1?3:2;for(let i=0;i<tiers;i++){let t=i/tiers,rr=w*.52*(1-(p.species==='hinoki'?.50:.72)*t);vegCrown(x,y+h*(.43+.47*t),z,rr,h*.24,rr,n,shade(col,.88+t*.18),true)}return}if(lod===2){vegCrown(x,y+h*.72,z,w*.52,h*.31,w*.52,n,col);return}let num=lod===0?7:3;for(let i=0;i<num;i++){let a=i*2.399+parkHash(x,z,9),f=i===0?0:(form==='pine'?.39:form==='fan'?.36:.27),cy=y+h*(form==='fan'?.61+(i%3)*.14:.63+(i%3)*.12),rx=w*(form==='pine'?.31:form==='oval'?.25:.32),ry=h*(form==='pine'?.12:form==='oval'?.26:form==='fan'?.18:.20);vegCrown(x+Math.cos(a)*w*f,cy,z+Math.sin(a)*w*f,rx,ry,rx,n,shade(col,.86+.04*(i%4)))}}
 function vegetationMesh(c,lod){let upload=()=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);let count=geom.length/6;geom=[];return {b,count}};geom=[];for(let p of c.items)treeSpeciesModel(p,lod,vegetationSeason,false);let a=upload(),weights=[];for(let p of c.items){let start=geom.length;treeSpeciesModel(p,lod,vegetationSeason,true);if(lod<2)for(let i=start;i<geom.length;i+=6){let h=clamp((geom[i+1]-p.y)/Math.max(.1,p.h),0,1);weights.push(h*h)}}let b=upload(),wb=null;if(weights.length){wb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(weights),gl.STATIC_DRAW)}return {wood:a.b,woodCount:a.count,leaf:b.b,leafCount:b.count,weights:wb,weightCount:weights.length,lod,season:vegetationSeason}}
 function drawVegetation(t){if(!streetVisible)return;let far=quality==='low'?160:quality==='high'?410:280;for(let {c,d} of nearChunks(vegetationChunks,far+110)){if(d>far+70){if(c.mesh){freeVegetationMesh(c.mesh);c.mesh=null}continue}if(d>far+38)continue;let lod=quality==='low'?2:d<(c.mesh?.lod===0?55:42)?0:d<(c.mesh?.lod===1?125:105)?1:2;if((!c.mesh||c.mesh.lod!==lod||c.mesh.season!==vegetationSeason)&&takeMeshSlot('vegetation')){let m=vegetationMesh(c,lod);if(c.mesh){freeVegetationMesh(c.mesh)}c.mesh=m}if(!c.mesh)continue;draw(c.mesh.wood,c.mesh.woodCount);gl.uniform1f(loc.foliageTime,(t%(Math.PI*20000))*.001);let moving=quality!=='low'&&c.mesh.lod<2&&!!c.mesh.weights&&vegetationWind>0;gl.uniform1f(loc.foliageWind,moving?vegetationWind:0);if(moving){gl.bindBuffer(gl.ARRAY_BUFFER,c.mesh.weights);gl.enableVertexAttribArray(loc.windWeight);gl.vertexAttribPointer(loc.windWeight,1,gl.FLOAT,false,0,0)}try{draw(c.mesh.leaf,c.mesh.leafCount)}finally{if(moving)gl.disableVertexAttribArray(loc.windWeight);gl.uniform1f(loc.foliageWind,0)}}}
-function setSeason(v){if(!['spring','summer','autumn','winter'].includes(v))return;vegetationSeason=v;$('season').value=v;shadowKey='';try{localStorage.setItem('yokosuka-season',v)}catch(e){}}
+function setSeason(v){if(!['spring','summer','autumn','winter'].includes(v))return;vegetationSeason=v;for(let c of streetChunks)if(c.items.some(p=>p.kind==='roadTree24'))c.detail=null;$('season').value=v;shadowKey='';try{localStorage.setItem('yokosuka-season',v)}catch(e){}}
 function tree(x,z){let y=terrain(x,z),h=3.2+parkHash(x,z,1)*3.8,w=1.5+parkHash(x,z,2)*1.7;box(x,y,z,.25+h*.025,h*.59,.25+h*.025,rgb('79634d'));for(let i=0;i<(quality==='low'?2:4);i++){let a=i*1.57+parkHash(x,z,3),u=Math.cos(a)*w*.29,v=Math.sin(a)*w*.29;beam([x,y+h*.36,z],[x+u,y+h*.71,z+v],.09,rgb('79634d'));box(x+u,y+h*.49,z+v,w*.74,h*.38,w*.72,rgb(i%2?'648f60':'54865b'))}box(x,y+h*.7,z,w*.72,h*.30,w*.73,rgb('719867'))}function pole(x,z,kind){let y=terrain(x,z);box(x,y,z,.15,5,.15,rgb('6a7475'));if(kind==='signal'){box(x,y+4,z,1.1,.35,.27,rgb('26373f'));box(x-.32,y+4.08,z-.16,.18,.17,.08,rgb('55bc78'))}else if(kind==='bus'){box(x,y+2,z,.5,.65,.12,rgb('dce8e6'))}else {box(x+.42,y+4.8,z,.95,.12,.25,rgb('b7c8c9'))}}
 const SHOP_LABELS={familymart:'ファミリーマート',seven:'セブンイレブン',lawson:'ローソン',convenience:'コンビニ',supermarket:'スーパー',drugstore:'ドラッグストア',ramen:'ラーメン',teishoku:'定食',izakaya:'居酒屋',cafe:'喫茶店',bakery:'パン屋',bento:'弁当',washoku:'和食',yoshoku:'洋食',restaurant:'飲食店',beauty:'美容室',barber:'理容室',laundry:'クリーニング・ランドリー',osteopath:'整骨院',dentist:'歯科',pharmacy:'薬局',bicycle:'自転車店',auto:'自動車関連',realestate:'不動産',clinic:'診療所',specialty:'専門店'};
 function shopCategory(t){let n=[t.name,t.brand,t.cuisine,t.shop,t.healthcare].filter(Boolean).join(' ').toLowerCase(),a=t.amenity||'',k=t.shop||'';if(!t.name&&!t.brand)return null;if(t.disused==='yes'||t.abandoned==='yes'||t.shop==='vacant')return null;if(/familymart|ファミリーマート/.test(n))return 'familymart';if(/7.eleven|seven.eleven|セブン.?イレブン/.test(n))return 'seven';if(/lawson|ローソン/.test(n))return 'lawson';if(k==='convenience')return 'convenience';if(k==='supermarket')return 'supermarket';if(k==='chemist'||k==='drugstore')return 'drugstore';if(/整骨|接骨|osteopath/.test(n))return 'osteopath';if(a==='dentist'||t.healthcare==='dentist')return 'dentist';if(a==='pharmacy'||k==='pharmacy'||t.healthcare==='pharmacy')return 'pharmacy';if(k==='hairdresser')return /理容|barber/.test(n)?'barber':'beauty';if(k==='barber')return 'barber';if(['laundry','dry_cleaning'].includes(k))return 'laundry';if(k==='bakery')return 'bakery';if(k==='bicycle')return 'bicycle';if(['car','car_repair','motorcycle','motorcycle_repair','car_parts'].includes(k))return 'auto';if(t.office==='estate_agent'||k==='estate_agent')return 'realestate';if(a==='cafe')return 'cafe';if(['pub','bar','biergarten'].includes(a)||/居酒屋|やきとり/.test(n))return 'izakaya';if(['restaurant','fast_food'].includes(a)){if(/ramen|ラーメン/.test(n))return 'ramen';if(/定食|食堂/.test(n))return 'teishoku';if(/弁当|bento/.test(n))return 'bento';if(/和食|寿司|sushi|japanese|釜めし/.test(n))return 'washoku';if(/洋食|italian|french|western/.test(n))return 'yoshoku';return 'restaurant'}if(['clinic','doctors'].includes(a)||t.healthcare==='clinic')return 'clinic';return k?'specialty':null}
@@ -825,11 +825,487 @@ function refreshShopEvidence(q){let ids=['shopStreetView','shopOfficialLink','sh
 function refreshShopList(){let f=$('shopFilter'),prev=f.value||'all';f.replaceChildren();for(let k of ['all',...new Set(shopList.map(q=>q.category))]){let o=document.createElement('option');o.value=k;o.textContent=k==='all'?'すべて':SHOP_LABELS[k];f.appendChild(o)}f.value=['all',...shopList.map(q=>q.category)].includes(prev)?prev:'all';let sel=$('shopSelect');sel.replaceChildren();for(let [i,q] of filteredShops().entries()){let o=document.createElement('option');o.value=String(i);o.textContent=q.name+' / '+(districtAt(q.x,q.z)?.name||'周辺');sel.appendChild(o)}showShopDetail()}
 function poiKind(t){if(shopCategory(t))return 'shop';if(t.shop)return ({convenience:'convenience',supermarket:'supermarket',chemist:'drugstore',pharmacy:'drugstore'})[t.shop]||'shop';return ({restaurant:'restaurant',cafe:'restaurant',fast_food:'restaurant',school:'school',kindergarten:'kindergarten',hospital:'hospital',clinic:'hospital',doctors:'hospital',post_office:'postoffice',police:'police',fire_station:'firestation',community_centre:'community',place_of_worship:'temple'})[t.amenity]||null}
 function streetNode(t){if(t.man_made==='street_cabinet')return 'cabinet';if(t.man_made==='drain'||t.man_made==='gully')return 'gully';if(t.highway==='milestone'||t.highway==='delineator')return 'delineator';if(t.information==='board')return 'noticeboard';if(t.amenity==='waste_disposal')return 'waste';if(t.amenity==='shelter'&&t.shelter_type==='public_transport')return 'busShelter';if(t.barrier==='kerb')return 'kerb';if(t.amenity==='drinking_water')return 'drinkingWater';return ({traffic_signals:'signal',bus_stop:'bus',street_lamp:'lamp',crossing:'crossing',stop:'stop',give_way:'sign'})[t.highway]||({bench:'bench',vending_machine:'vending',post_box:'postbox'})[t.amenity]||(t.power==='pole'?'utility':t.emergency==='fire_hydrant'?'hydrant':t.man_made==='manhole'?'manhole':t.traffic_mirror?'mirror':t.traffic_sign?'sign':t.barrier==='bollard'?'bollard':t.leisure==='playground'?'playground':poiKind(t))}
-function streetRadius(p){return ({drinkingWater:.28,utility:.22,lamp:.17,signal:.18,bus:.18,bollard:.16,vending:.55,postbox:.3,hydrant:p.tags?.hydrant==='underground'?0:.2,cabinet:.25,delineator:.1,noticeboard:.2,waste:.35,busShelter:0,bench:.45,mirror:.15,sign:.15,stop:.15})[p.kind]||0}
+function streetRadius(p){return ({roadTree24:.12,mast24:.14,pin24:.105,schoolPost24:.06,drinkingWater:.28,utility:.22,lamp:.17,signal:.18,bus:.18,bollard:.16,vending:.55,postbox:.3,hydrant:p.tags?.hydrant==='underground'?0:.2,cabinet:.25,delineator:.1,noticeboard:.2,waste:.35,busShelter:0,bench:.45,mirror:.15,sign:.15,stop:.15})[p.kind]||0}
 function dedupStreet(list,extent=WORLD){list=boundaryDedup22(list);let out=[],seen=new Set();for(let p of list){if(p.points){let k=p.kind+':'+JSON.stringify(p.points);if(!seen.has(k)){seen.add(k);out.push(p)}continue}if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.abs(p.x)>extent+5||Math.abs(p.z)>extent+5)continue;let k=p.kind+':'+Math.round(p.x*2)+':'+Math.round(p.z*2);if(seen.has(k))continue;seen.add(k);out.push(p)}return out}
 function beam(a,b,w,col){let dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;quad([a[0]+nx,a[1],a[2]+nz],[b[0]+nx,b[1],b[2]+nz],[b[0]-nx,b[1],b[2]-nz],[a[0]-nx,a[1],a[2]-nz],col);quad([a[0],a[1]-w/2,a[2]],[b[0],b[1]-w/2,b[2]],[b[0],b[1]+w/2,b[2]],[a[0],a[1]+w/2,a[2]],col)}
 function closestRoad(p){let best=Infinity,out=null;for(let r of roads)for(let i=1;i<r.points.length;i++){if((p.kind==='crossing'||p.kind==='stop')&&roadFoot(r))continue;let a=r.points[i-1],b=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;let t=clamp(((p.x-a[0])*dx+(p.z-a[1])*dz)/(l*l),0,1),x=a[0]+dx*t,z=a[1]+dz*t,d=Math.hypot(p.x-x,p.z-z);if(d<best){best=d;out={x,z,dx:dx/l,dz:dz/l,w:r.w,d,road:r}}}return out}
 function paintStreetMark(p,detail){if(p.kind==='crossing'&&hasMappedCrossingNear(p)&&p.tags?.tactile!=='yes')return;let r=p.road||(p.road=closestRoad(p));if(!r||r.d>6)return;let dir=p.kind==='stop'&&p.tags?.direction==='backward'?-1:1,nx=-r.dz*dir,nz=r.dx*dir,pt=(a,b)=>[r.x+r.dx*a*dir+nx*b,r.z+r.dz*a*dir+nz*b];if(p.kind==='crossing'){if(p.tags?.markings==='no'||p.tags?.crossing==='unmarked'||(mode==='real'&&!p.tags?.markings&&!['marked','uncontrolled','traffic_signals','zebra'].includes(p.tags?.crossing)))return;let half=r.w/2;for(let b=-half+.24;b<half-.1;b+=.82){let a=pt(-1.55,b-.20),c=pt(1.55,b-.20),d=pt(1.55,Math.min(half-.04,b+.20)),e=pt(-1.55,Math.min(half-.04,b+.20));roadDrape([a,c,d,e],rgb('ebece1'),v=>roadHeight(r.road,v[0],v[1],(v[0]-r.x)*nx+(v[1]-r.z)*nz)+.022)}if(detail&&p.tags?.tactile==='yes'){for(let sign of [-1,1])if(hasSide(r.road,-sign)){let d=sign*(half+.30);strip(pt(-1.3,d),pt(1.3,d),.47,rgb('d1af3d'),.28);for(let a=-1.12;a<1.2;a+=.22)for(let delta of [-.12,.12])disk(pt(a,d+delta),.036,rgb('a88b2f'),.29)}}}else{let stopPoly=[pt(-.51,-r.w/2+.06),pt(-.19,-r.w/2+.06),pt(-.19,-.05),pt(-.51,-.05)];roadDrape(stopPoly,rgb('eae8dc'),v=>roadHeight(r.road,v[0],v[1],(v[0]-r.x)*nx+(v[1]-r.z)*nz)+.022);if(detail&&r.w>=2.6){let cx=-r.w/4,scale=Math.min(.75,r.w*.21);let strokes=[[[.08,.4],[.08,-.4]],[[-.29,.1],[.08,.1]],[[.08,-.2],[.35,-.2]],[[-.38,.4],[.39,.4]],[[-.28,-.10],[.31,-.10]],[[-.26,.1],[.30,.1]],[[.06,-.38],[.06,.32],[-.20,.4],[-.30,.24],[-.15,.14],[.30,.38]],[[-.18,-.40],[-.18,.43]],[[-.38,-.12],[.18,-.25],[-.15,.14],[.25,-.14],[.35,.03],[.27,.30],[.41,.35]]];for(let i=0;i<strokes.length;i++){let index=i<4?0:i<7?1:2,offset=-1.05-index*.95*scale,points=strokes[i].map(([x,z])=>pt(offset-z*scale,cx+x*scale));for(let j=1;j<points.length;j++)strip(points[j-1],points[j],.075,rgb('e8e7db'),.19)}}}}
+// v0.5.22.4 • 池上の道路。距離は同梱 OSM の起点からの概算 m。
+// 国土地理院 全国最新写真 2021-11 と Google ストリートビューを目視照合 (2026-12-18)。
+// 写真は同梱せず、形状と色は既存の描画部品で表現。幅・端点・周期は推定。
+const walks24=[
+ // [name, game camera x,z, heading, reference latitude, longitude, imagery date, note]
+ ['池上十字路',13,-637.5,348,35.2663838,139.6459795,'2025.08','斜め横断帯・歩車分離・黒黄の車止め'],
+ ['池上小学校前',89,-43,179,35.2607674,139.6468706,'2024.06','白いパイプ柵・赤色舗装・横断標識'],
+ ['小学校南のカーブ',39,59,86,35.2599471,139.6463476,'2024.06','両側の白い波形防護柵・ひし形の予告表示'],
+ ['住宅街の片側歩道',-1.9,-3,180,35.260478,139.6458827,'2025.08','東側のレンガ調舗装と白い車止め・反対側の側溝'],
+ ['しょうぶ沼入口',189,-334,308,35.2635673,139.6478168,'2022.08','横型信号・歩行者用信号・濃色の柵'],
+ ['衣笠通り',88,-447,155,35.2644848,139.6468607,'2025.08','黒茶のパイプ柵・中央の斜線帯'],
+ ['池上十字路の西',-215,-605.7,84,35.265924,139.6435004,'2025.08','淡い青の金網柵・黄橙色の中央線']
+];
+const SCHOOL24=206834087, HOME24=686225767, KINU24=34238952, WEST24=207694102;
+const profiles24=new Map([
+ // vertex count, reference vertex, x,z, then [first edge, end, road width, left/right walk width, paving, centre]
+ [HOME24,[10,7,-1.9,-7.4,[[6,9,4.55,1.65,0,'brick','']]]],
+ [SCHOOL24,[46,18,90,-24,[[0,12,6.6,1.8,1.55,'brick','dashed'],[12,16,6.6,1.65,1.45,'brick','dashed'],[16,19,6.6,1.72,1.7,'asphalt','solid'],[19,29,6.6,1.8,1.6,'asphalt','dashed']]]],
+ [KINU24,[47,31,175.6,-343.5,[[28,34,8.6,2.05,1.95,'asphalt','solid'],[34,41,9,2,2.05,'asphalt','dashed'],[41,46,9.3,2.05,2.15,'asphalt','dashed']]]],
+ [WEST24,[14,0,8.8,-656.7,[[0,12,8.45,2.2,2.1,'asphalt','yellow']]]],
+ // North and east have separately mapped footways. Keep the original axes.
+ [1057982298,[15,0,8.8,-656.7,[[0,5,9.3,0,0,'','yellow']]]],
+ [1057982299,[12,11,8.8,-656.7,[[6,11,10.5,0,0,'','yellow']]]]
+]);
+const footways24=new Set([1022716203,1023075995,1023290272,1023290274,1023290275,1023290271]);
+let paths24,signals24,extras24,ramps24,crossings24,corner24,sections24,intersection24;
+function beginSurvey24(){
+ intersection24=null;paths24=new Map();signals24=[];extras24=[];ramps24=[];crossings24=[];sections24=new Map();
+ corner24=mode==='real'&&roads.some(r=>r.id===1023290273&&mappedCrossing(r)&&crossingMarked(r)&&r.points.length===13&&Math.hypot(r.points[0][0]-14.1,r.points[0][1]+668.7)<1);
+ if(mode!=='real')return;
+ for(let r of roads){
+  if(r.bridge)continue;
+  if(footways24.has(r.id)&&mappedSidewalk(r)&&!r.surface){
+   sections24.set(r,[[0,r.points.length-1,{...r,w:r.widthSource==='OSM width'?r.w:2.45,surface:'asphalt',curb24:r.id<1023200000?1057982299:1057982298}]]);
+   continue
+  }
+  let spec=profiles24.get(r.id);if(!spec)continue;
+  let [count,idx,x,z,bands]=spec;
+  if(r.points.length!==count||Math.hypot(r.points[idx][0]-x,r.points[idx][1]-z)>1.5)continue;
+  let sections=bands.map(([start,end,w,left,right,paving,mark])=>{
+   let tags={...r.tags};
+   for(let [k,sign,width] of [['left',1,left],['right',-1,right]]){
+    if(!width||sidewalkState(r,sign)!=='unknown')continue;
+    tags[k+'Side']='yes';tags[k+'Width']||=String(width);tags[k+'Surface']||=paving;
+   }
+   if(mark&&!tags.centre&&!tags.colour&&!tags.marking){tags.centre=mark==='dashed'?'dashed':'solid';tags.colour=mark==='yellow'?'yellow':'white'}
+   if((r.id===SCHOOL24||r.id===KINU24)&&!tags.edge)tags.edge='yes';
+   return [start,end,{...r,tags,w:r.widthSource==='OSM width'?r.w:w,photo24:true}]
+  });
+  sections24.set(r,sections);paths24.set(r.id,[])
+ }
+}
+function section24(r,i){return sections24.get(r)?.find(([a,b])=>i>=a&&i<b)?.[2]||r}
+function along24(id,m,side=0,offset=.2){
+ let s=paths24.get(id)?.find(v=>m>=v.offset-.001&&m<=v.offset+v.l+.001);
+ if(!s)return null;
+ let u=clamp(m-s.offset,0,s.l),d=side*(s.r.w/2+offset);
+ return {x:s.a[0]+u*s.ux+s.nx*d,z:s.a[1]+u*s.uz+s.nz*d,s}
+}
+function flat24(p){return [p.x,p.z]}
+function addRoadWork24(p,paint){let c=roadGroup(p);(c.paint24??=[]).push(paint)}
+function surveyCross24(a,b,width=3.2,options={}){
+ let L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+ let walk={a,b,width,L,ux,uz,...options};crossings24.push(walk);
+ if(!options.diagonal)ramps24.push(a,b);
+ addRoadWork24(a,detail=>zebra24(walk,detail))
+}
+// Join separately mapped pavements to the carriageway without a second sidewalk.
+function linkCurb24(s){
+ let cars=paths24.get(s.r.curb24);if(!cars?.length)return;
+ let n=Math.ceil(s.l/2.2);
+ function edge(t){
+  let a=apronPoint23(s,t,1,0),best=null,dist=10;
+  for(let c of cars){
+   let u=clamp(((a[0]-c.a[0])*c.ux+(a[1]-c.a[1])*c.uz)/c.l,0,1),b=apronPoint23(c,u,1,0);
+   let d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>=dist||d<.01)continue;
+   let normal=(b[0]-a[0])*s.nx+(b[1]-a[1])*s.nz;
+   if(Math.abs(normal)<.8*d)continue;
+   let sign=Math.sign(normal),gap=Math.abs(normal)-c.r.w/2;
+   let pt=w=>apronPoint23(s,t,sign,w);
+   best=[pt(s.r.w/2-.025),pt(Math.max(gap-.11,0)),pt(Math.max(gap+.06,.15))];dist=d
+  }
+  return best
+ }
+ let a=edge(0);for(let i=1;i<=n;i++){
+  let b=edge(i/n);
+  if(a&&b){
+   let path=[a[0],b[0],b[2],a[2]],lip=[a[1],b[1],b[2],a[2]];
+   if(Math.abs(area(path))>.015){
+    roadDrape(path,rgb('777c7b'),p=>terrain(...p)+.141);
+    roadDrape(lip,rgb('bbbcb3'),p=>terrain(...p)+.159)
+   }
+  }
+  a=b
+ }
+}
+function surveyPaint24(){
+ if(corner24){
+
+  // Pull the southwest landing clear of the PLATEAU corner facade.
+  let corners=[[1.1,-663.6],[14.55,-667.65],[17.8,-652.05],[3.65,-648.55]];
+  intersection24=corners.map(([x,z])=>[9+(x-9)*1.22,-658+(z+658)*1.22]);
+  addRoadWork24(corners[0],()=>roadDrape(intersection24,rgb('575e62'),p=>terrain(...p)+.182));
+  for(let i=0;i<4;i++)surveyCross24(corners[i],corners[(i+1)%4],3.15,{ring:true});
+  for(let i=0;i<2;i++)surveyCross24(corners[i],corners[i+2],2.8,{diagonal:true})
+ }
+ for(let [id,m,w] of [[SCHOOL24,347,3.5],[SCHOOL24,492.5,3.15],[KINU24,962,3.6],[SCHOOL24,9.2,3.15]]){
+  let a=along24(id,m,1,0),b=along24(id,m,-1,0);if(!a||!b)continue;
+  if(props.some(p=>p.kind==='crossing'&&Math.hypot(p.x-(a.x+b.x)/2,p.z-(a.z+b.z)/2)<6))continue;
+  if((roadIndex.get(roadKey(a.x,a.z))||[]).some(s=>mappedCrossing(s.r)&&segmentDist(a.x,a.z,s.a,s.b)<5))continue;
+  surveyCross24(flat24(a),flat24(b),w)
+ }
+ if(paths24.has(WEST24)&&roads.some(r=>r.id===328323093))surveyCross24([-219.2,-599.4],[-214.2,-599.1],2.6,{faded:true});
+ for(let segments of paths24.values())for(let i=1;i<segments.length;i++){
+  let s=segments[i-1],t=segments[i];if(Math.abs(s.nx-t.nx)+Math.abs(s.nz-t.nz)<.002)continue;
+  for(let side of [1,-1])if(hasSide(s.r,side)&&hasSide(t.r,side)){
+   let edge=(u,w)=>[t.a[0]+side*u.nx*(u.r.w/2+w),t.a[1]+side*u.nz*(u.r.w/2+w)];
+   let poly=[edge(s,0),edge(t,0),edge(t,sideWidth(t.r,side)),edge(s,sideWidth(s.r,side))];
+   if((s.ux*t.uz-s.uz*t.ux)*side<=0)continue;
+   addRoadWork24(t.a,()=>roadDrape(poly,rgb(sidewalkMaterial(s.r,side)),p=>terrain(...p)+.144+sidewalkHeight(s,...p,side*s.r.w/2)))
+  }
+ }
+}
+function crossingGround24(x,z){
+ if(intersection24&&x> -2&&x<21&&z< -645&&z> -672&&inside(x,z,intersection24))return terrain(x,z)+.182;
+ if(paths24?.has(WEST24)&&Math.abs(x+216.7)<2.6&&Math.abs(z+599.25)<1.45)return terrain(x,z)+.16;
+ return null
+}
+function rampHeight24(x,z){
+ for(let [a,b] of ramps24){if(Math.abs(a-x)>3.05||Math.abs(b-z)>3.05)continue;let d=Math.hypot(a-x,b-z);if(d<3.05)return .012+.138*clamp((d-1.75)/1.3,0,1)}
+ if(corner24&&Math.abs(x-9)<14&&Math.abs(z+657)<15)return .012;
+ return null
+}
+function zebra24(q,detail){
+ let {a,b,width,L,ux,uz,diagonal,ring,faded}=q;
+ let pt=(u,v)=>[a[0]+ux*u-uz*v,a[1]+uz*u+ux*v];
+ let band=(u,v,l,r,col,h)=>roadDrape([pt(u,l),pt(v,l),pt(v,r),pt(u,r)],rgb(col),p=>terrain(...p)+h);
+ let n=Math.max(3,Math.round(L/.92)),step=L/n;
+ for(let i=0;i<n;i++){
+  let u=step*(i+.25),v=step*(i+.75);
+  if(diagonal&&(u<3.5||L-v<3.5||Math.abs((u+v-L)/2)<2.25))continue;
+  if(ring&&(u<1.5||v>L-1.5))continue;
+  band(u,v,-width/2,width/2,faded?'c2c2b6':'e6e5dc',diagonal?.216:.211)
+ }
+ if(diagonal||faded)return;
+ for(let sign of [-1,1]){
+  let u=sign<0?-.56:L+.56;
+  let height=p=>Math.max(terrain(...p)+.187,walkGround(...p))+.012;
+  let tile=(lo,hi,left,right,c,h)=>roadDrape([pt(lo,left),pt(hi,left),pt(hi,right),pt(lo,right)],rgb(c),p=>height(p)+h);
+  tile(u-.29,u+.29,-.84,.84,'d0ad57',0);
+  if(detail>1)for(let j=-2;j<=2;j++)tile(u-.28,u+.28,j*.3-.014,j*.3+.014,'b69753',.005);
+  if(!ring)band(sign<0?.34:L/2,sign<0?L/2:L-.34,sign*(width/2+1.3),sign*(width/2+1.63),'dcddd4',.205)
+ }
+}
+function roadInk24(s,detail){
+ let id=s.r.id,m=s.offset,end=m+s.l,half=s.r.w/2;
+ let band=(a,b,left,right,c,h=.024)=>{
+  if(end<=a||m>=b)return;
+  roadBand(s,clamp((a-m)/s.l,0,1),clamp((b-m)/s.l,0,1),left,right,rgb(c),h)
+ };
+ if(id===HOME24){
+  band(132,225,-half,-half+.30,'a5a498',.009);
+  if(detail)for(let k=138;k<221;k+=8){
+   band(k,k+.53,-half,-half+.29,'51595b');
+   for(let j=0;j<6;j++)band(k+j*.09,k+j*.09+.027,-half,-half+.29,'909896',.03)
+  }
+ }
+ if(id===SCHOOL24){
+  band(325,343,.1,half-.29,'914f4c');band(351,369,-half+.29,-.1,'914f4c');
+  for(let k=398;k<457;k+=2.4)for(let sign of [1,-1]){
+   band(k,k+1.05,sign*.18,sign*.33,'dedfd5');
+   band(k,k+1.05,sign*(half-.55),sign*(half-.37),'dedfd5')
+  }
+  for(let [pos,side] of [[309,1],[384,-1],[455,1]])if(pos>=m&&pos<end){
+   let v=(u,d)=>roadPoint(s,(pos+u-m)/s.l,side*1.55+d,.036);
+   let rh=(k)=>[v(-1.65*k,0),v(0,.69*k),v(1.65*k,0),v(0,-.69*k)];
+   let a=rh(1),b=rh(.66);
+   for(let i=0;i<4;i++)quad(a[i],a[(i+1)%4],b[(i+1)%4],b[i],rgb('e5e3d8'))
+  }
+ }
+ if(id===KINU24||id===WEST24){
+  let [from,to]=id===KINU24?[1052,1106]:[198,225],w=id===KINU24?.96:.78;
+  if(to<m||from>end)return;
+  for(let side of [-1,1])band(from,to,side*w-.055,side*w+.055,'d6d8ce');
+  for(let k=from;k<to-1;k+=2.25)if(k>=m&&k<end){
+   let v=(u,d)=>roadPoint(s,(k+u-m)/s.l,d,.033);
+   quad(v(0,-w),v(.31,-w),v(1.21,w),v(.9,w),rgb('dbdcd2'))
+  }
+ }
+}
+// Each rail run has its own gaps, including the school gate, bus bays and driveways.
+const rails24=[
+ [SCHOOL24,1,'ivory',[[218,238],[293,339]]],
+ [SCHOOL24,-1,'white',[[352,359],[366,482]]],
+ [SCHOOL24,1,'white',[[377,440]]],
+ [SCHOOL24,1,'ivory',[[443,480]]],
+ [KINU24,1,'brown',[[913,934],[967,986],[1015,1041],[1075,1095],[1102,1117],[1187,1219],[1236,1251]]],
+ [KINU24,-1,'brown',[[912,929],[970,974],[982,1000],[1060,1079],[1089,1101],[1248,1264]]],
+ [WEST24,1,'brown',[[55,78],[86,96]]],
+ [WEST24,1,'aqua',[[179,203],[209,220],[246,259]]],
+ [WEST24,-1,'aqua',[[170,188],[194,222],[246,266]]]
+];
+function railRuns24(){
+ let mapped=props.filter(p=>['guardrail','guardpipe','wall','fence','retaining_wall'].includes(p.kind)&&p.points?.length>1);
+ let access=[...streetItems,...extraEntrances].filter(p=>!p.points&&['crossing','bus','entrance','gate','signal','stop','schoolPost24','mast24','pin24'].includes(p.kind));
+ for(let [id,sign,style,runs] of rails24)for(let [start,end] of runs){
+  let steps=Math.ceil((end-start)/(style==='white'?3.45:2.55)),last=null;
+  let points=[];
+  for(let k=0;k<=steps;k++){
+   let m=start+(end-start)*k/steps,q=along24(id,m,sign,.22);
+   if(!q||!hasSide(q.s.r,sign)){points.push(null);continue}
+   // Miter rail axes at bends to keep the supports on the kerb.
+   let left=along24(id,m-1.9,sign,.22),right=along24(id,m+1.9,sign,.22);
+   if(left&&right){q.x=q.x*.5+(left.x+right.x)*.25;q.z=q.z*.5+(left.z+right.z)*.25}
+   points.push(flat24(q))
+  }
+  let clear=([x,z])=>{
+   if(blocked(x,z,.13)||nearJunction(x,z)||sideAccessHeight(x,z)!==null||yardBoundaryBlocked(x,z,.18))return false;
+   if(crossings24.some(c=>segmentDist(x,z,c.a,c.b)<c.width/2+.8))return false;
+   if(access.some(p=>Math.hypot(x-p.x,z-p.z)<(p.kind==='bus'?3.6:p.kind==='entrance'?2:.75)))return false;
+   if(mapped.some(p=>p.points.slice(1).some((b,i)=>segmentDist(x,z,p.points[i],b)<.75)))return false;
+   for(let s of roadIndex.get(roadKey(x,z))||[])if(s.r.id!==id&&segmentDist(x,z,s.a,s.b)<s.r.w/2+.48)return false;
+   return true
+  };
+  for(let i=1;i<points.length;i++){
+   let a=points[i-1],b=points[i];
+   if(!a||!b||![0,.25,.5,.75,1].every(t=>clear([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]))) {last=null;continue}
+   let rail={kind:'roadDivider',a,b,style,points:[a,b],source:'survey24',confidence:'形式を目視照合、端点推定',r:along24(id,start).s.r,sign,start:!last,end:true};
+   if(last)last.end=false;last=rail;roadDividerPieces.push(rail);
+   roadDividerAudit.segments++;roadDividerAudit.length+=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  }
+ }
+ let seen=new Set();
+ for(let p of roadDividerPieces)if(p.source==='survey24'){
+  seen.add(p.style);
+  urbanInsert23(roadDividerIndex,p,waterBounds(p.points),1)
+ }
+ roadDividerAudit.styles+=seen.size
+}
+function railMesh24(p,detail){
+ let {a,b,style}=p,C=rgb,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+ let pt=(u,h,d=0)=>{let x=a[0]+dx*u,z=a[1]+dz*u;return [x+dz/l*p.sign*d,walkGround(x,z)+h,z-dx/l*p.sign*d]};
+ let white=style==='white',mesh=style==='aqua',col=C(({white:'d6dad6',ivory:'dfdfd4',brown:'534b43',aqua:'97b6bd'})[style]);
+ for(let u of p.end?[0,1]:[0]){
+  let [x,y,z]=pt(u,-.075);equipCylinder(x,y,z,white?.063:.047,white?.061:.045,white?.75:.92,col,detail?7:4);
+  if(detail){equipCylinder(x,y+.06,z,.085,.073,.065,C('979d98'),6);equipCylinder(x,y+(white?.74:.91),z,.05,.039,.024,shade(col,1.08),6)}
+ }
+ if(white){
+  let profile=[[.34,-.055],[.39,-.104],[.49,-.06],[.59,-.104],[.65,-.055]];
+  for(let i=1;i<profile.length;i++){
+   let lo=profile[i-1],hi=profile[i];quad(pt(0,...lo),pt(1,...lo),pt(1,...hi),pt(0,...hi),shade(col,[0,.79,1.04,.86,1][i]))
+  }
+  if(detail)for(let h of [.405,.58])beam(pt(0,h,-.11),pt(.014,h,-.11),.032,C('848c8d'));
+  for(let u of [p.start?0:null,p.end?1:null])if(u!==null){
+   let U=u+(u?1:-1)*.18/l;
+   quad(pt(u,.34,-.055),pt(U,.39,-.02),pt(U,.60,-.02),pt(u,.65,-.055),col)
+  }
+ }else{
+  for(let h of mesh?[.24,.8]:[.26,.52,.8])beam(pt(0,h),pt(1,h),h>.7?.055:.038,col);
+  if(detail&&mesh){
+   let n=Math.ceil(l/.16);
+   for(let i=-2;i<n;i++)for(let dir of [-1,1]){
+    let a=Math.max(i,0),b=Math.min(i+2,n);if(b<=a)continue;
+    let v=t=>pt(t/n,.52+dir*(t-i-1)*.275);beam(v(a),v(b),.009,shade(col,.91))
+   }
+  }
+ }
+}
+// Light positions are local to a pole. Bearings face the approaching player.
+function prepareFurniture24(items){
+ if(mode!=='real')return items;
+ let replace=new Set();
+ function place(kind,x,z,data={}){
+  if(Math.abs(x)>=WORLD-3||Math.abs(z)>=WORLD-3||urbanBuildingDist23(x,z,.24)<.18)return null;
+  let p={x,z,kind,...data};extras24.push(p);return p
+ }
+ function group(id,specs,scramble=false){
+  let node=items.find(p=>p.kind==='signal'&&p.osmId===id);if(!node)return;
+  for(let [x,z,bearing,arm,axis,walks,label] of specs){
+   let mast=place('mast24',x,z,{bearing,arm,axis,walks,label,site:id,scramble});
+   if(mast){signals24.push(mast);replace.add(node)}
+  }
+ }
+ if(corner24){
+  group(392667437,[
+   [.25,-666.15,170,3.45,1,[72,139,174],'池上十字路'],
+   [16.85,-668.8,250,3.55,0,[168,221,252],'池上十字路'],
+   [19.45,-649.6,70,3.3,0,[253,309,348],'池上十字路'],
+   [2.15,-648.2,350,-3.55,1,[354,39,70],'池上十字路']
+  ],true);
+  for(let [x,z] of [[-.55,-662.4],[2.5,-665.8],[13.1,-670],[17.6,-666],[20.4,-653.6],[17.1,-649.3],[5.1,-645.1],[.3,-648.9]])place('pin24',x,z,{dark:true});
+ }
+ if(paths24.has(KINU24)&&paths24.has(SCHOOL24)){
+  group(2168791034,[
+   [165.5,-345.2,128,2.55,0,[38,128],'しょうぶ沼入口'],
+   [171.6,-353.05,128,-2.5,0,[218],''],
+   [185.2,-342.45,308,2.85,0,[],'しょうぶ沼入口'],
+   [179.2,-347.3,227,2.5,1,[227],'']
+  ]);
+ }
+ if(paths24.has(WEST24))group(3351485377,[[-223,-600.8,88,2.6,0,[],''],[-209.3,-610.9,268,2.6,0,[],'']]);
+ for(let m of [146,153,161,165.8,170.6,175.4,180.2,185,199,204,209]){
+  let q=along24(HOME24,m,1,.27);if(q)place('pin24',q.x,q.z)
+ }
+ for(let [m,side,dir] of [[342,1,356],[352,-1,172],[489,-1,272],[496,1,88]]){
+  let q=along24(SCHOOL24,m,side,.21);if(q)place('schoolPost24',q.x,q.z,{bearing:dir})
+ }
+ // Planted edges are kept outside the clear walking strip and driveway openings.
+ for(let [id,side,start,end,h] of [[HOME24,1,158,184,1.1],[HOME24,1,192,210,1.1],[SCHOOL24,-1,367,398,1.08],[SCHOOL24,-1,404,484,1.25],[SCHOOL24,1,398,434,.87]]){
+  for(let m=start;m<end-1.5;m+=2.25){
+   let line=[m,m+1.125,m+2.25].map(pos=>{let a=along24(id,pos,side);if(a)return along24(id,pos,side,sideWidth(a.s.r,side)+.43)});
+   if(line.some(q=>!q||roadContact(q.x,q.z)||urbanBuildingDist23(q.x,q.z,1)<.52||sideAccessHeight(q.x,q.z)!==null||yardBoundaryBlocked(q.x,q.z,.48)||waterHit(q.x,q.z)))continue;
+   place('hedge24',line[1].x,line[1].z,{h,line:line.map(flat24)})
+  }
+ }
+ for(let [id,side,positions] of [[WEST24,1,[60,76,109,141,182,202,249]],[WEST24,-1,[48,86,114,134,177,205,255]],[KINU24,-1,[997,1068,1096,1143,1231,1255]],[KINU24,1,[978,1028,1084,1108,1189,1244]]]){
+  for(let pos of positions){
+   let q=along24(id,pos,side,.52);if(!q||urbanBuildingDist23(q.x,q.z,2)<1.36||nearJunction(q.x,q.z)||sideAccessHeight(q.x,q.z)!==null)continue;
+   if(items.some(p=>!p.points&&Math.hypot(q.x-p.x,q.z-p.z)<2.7))continue;
+   place('roadTree24',q.x,q.z)
+  }
+ }
+ return [...items.filter(p=>!replace.has(p)),...extras24]
+}
+function local24(p,bearing,u=0,v=0,d=0){
+ let a=bearing*rad,c=Math.cos(a),s=Math.sin(a),y=walkGround(p.x,p.z);
+ return (x,h,z=0)=>[p.x-c*(x+u)+s*(d+z),y+h+v,p.z-s*(x+u)-c*(d+z)]
+}
+function disc24(P,u,h,d,r,col,n=12){
+ for(let i=0;i<n;i++){
+  let q=k=>P(u+r*Math.cos(k*2*Math.PI/n),h+r*Math.sin(k*2*Math.PI/n),d);
+  tri(P(u,h,d),q(i),q(i+1),rgb(col))
+ }
+}
+function shell24(P,w,h,depth){
+ let x=w/2,y=h/2,z=depth/2;
+ let a=P(-x,-y,z),b=P(x,-y,z),c=P(x,y,z),d=P(-x,y,z),A=P(-x,-y,-z),B=P(x,-y,-z),C=P(x,y,-z),D=P(-x,y,-z);
+ quad(a,b,c,d,rgb('2b373b'));quad(A,B,C,D,rgb('99a5a7'));
+ quad(a,A,D,d,rgb('889496'));quad(B,b,c,C,rgb('758186'));quad(c,d,D,C,rgb('c8cfcd'));quad(a,b,B,A,rgb('586469'))
+}
+function signalState24(p,t){
+ let s=(t/1000+(p.scramble?0:p.site%13))%(p.scramble?48:40),start=p.axis?20:0,green=p.scramble?15:16;
+ let lamp=s<start||s>=start+green+3?2:s<start+green?0:1;
+ let walk=p.scramble?s>=39&&s<47:s>=start&&s<start+green-1;
+ return {lamp,walk}
+}
+function walkingIcon24(P,on){
+ let col=on?'61dda8':'f26960',v=on?-.158:.158;
+ disc24(P,0,v+.085,.105,.03,col,8);
+ let line=(a,b,c,d)=>beam(P(a,b+v,.106),P(c,d+v,.106),.024,rgb(col));
+ line(0,.047,0,-.023);
+ for(let s of [-1,1]){line(0,.036,s*.052,on?.012:-.023);line(0,-.023,s*(on?.055:.024),-.10)}
+}
+function lightMesh24(p,detail,t=null){
+ let y=walkGround(p.x,p.z),P=local24(p,p.bearing),C=rgb,h=5.02,u=p.arm;
+ let live=t!==null,state=live?signalState24(p,t):null;
+ if(!live){
+  let pole=C(p.scramble?'555352':'849096');
+  equipCylinder(p.x,y-.16,p.z,.108,.077,h+.58,pole,detail?10:5);
+  equipCylinder(p.x,y-.06,p.z,.165,.145,.24,C('8e9391'),8);
+  beam(P(0,h-.08),P(u,h-.08),.1,pole);beam(P(0,h+.32),P(u*.68,h-.08),.059,pole);
+  shell24((x,v,d)=>P(u+x,h+v,d),1.21,.44,.21);
+  if(detail){
+   for(let k of [.24,.87,2.8,4.78,5.23])equipCylinder(p.x,y+k,p.z,.113,.113,.044,C('b7bcb5'),8);
+   for(let i=-1;i<=1;i++){
+    disc24(P,u+i*.39,h,.107,.157,'18272a');
+    for(let k=0;k<6;k++){
+     let pt=(j,d)=>P(u+i*.39+.162*Math.cos(j*Math.PI/6),h+.163*Math.sin(j*Math.PI/6),d);
+     quad(pt(k,.11),pt(k+1,.11),pt(k+1,.26),pt(k,.26),C(k<3?'657073':'4d595b'))
+    }
+   }
+  }else for(let i=-1;i<=1;i++)disc24(P,u+i*.39,h,.109,.14,'192731',8);
+  if(p.label){
+   let a=u*.47;
+   quad(P(a-.75,h-.13,.055),P(a+.75,h-.13,.055),P(a+.75,h+.23,.055),P(a-.75,h+.23,.055),C('cad1cd'))
+  }
+ }else{
+  let i=state.lamp;
+  disc24(P,u+(i-1)*.39,h,.114,.13,['45e9b3','ffcb58','ff5451'][i],detail?14:8)
+ }
+ for(let dir of p.walks){
+  let Q=local24(p,dir,0,2.69,.53);
+  if(live){
+   let walk=p.scramble?state.walk:signalState24({site:p.site,axis:dir===128?0:1},t).walk;
+   if(detail)walkingIcon24(Q,walk);else disc24(Q,0,walk?-.15:.15,.105,.082,walk?'61dda8':'f26960',7)
+  }else{
+   beam(Q(0,0,-.5),Q(0,0,0),.052,p.scramble?C('555352'):C('98a4a7'));shell24(Q,.34,.65,.2);
+   if(detail)for(let h of [0,.32])quad(Q(-.17,h,.1),Q(.17,h,.1),Q(.17,h,.245),Q(-.17,h,.245),C('727e83'))
+  }
+ }
+}
+function furnitureMesh24(p,detail){
+ if(p.kind==='mast24'){lightMesh24(p,detail);return}
+ let x=p.x,z=p.z,y=walkGround(x,z),C=rgb;
+ if(p.kind==='roadTree24'){
+  let k=hashRoad(x,z,19),tree={kind:'tree',species:'ginkgo',radius:.118,x,y,z,h:5.4+k*1.8,w:2.65+k*.62};
+  treeSpeciesModel(tree,detail?1:2,vegetationSeason,false);treeSpeciesModel(tree,detail?1:2,vegetationSeason,true);return
+ }
+ if(p.kind==='hedge24'){
+  mappedBoundaryMesh({kind:'hedge',height:p.h,points:p.line},detail);
+  if(detail)for(let i=0;i<4;i++){
+   let a=p.line[0],b=p.line[2],u=a[0]+(b[0]-a[0])*i/4,v=a[1]+(b[1]-a[1])*i/4,k=hashRoad(u,v);
+   vegCrown(u,terrain(u,v)+p.h-.1+k*.055,v,.46,.19,.45,7,shade(C('778e57'),.94+k*.12))
+  }
+  return
+ }
+ if(p.kind==='pin24'){
+  let c=C(p.dark?'363a3b':'dcdcd5'),h=p.dark?.81:.65;
+  equipCylinder(x,y-.11,z,p.dark?.07:.105,p.dark?.063:.096,h+.11,c,detail?8:5);
+  equipCylinder(x,y+h,z,p.dark?.063:.096,.04,.046,c,8);
+  if(p.dark)equipCylinder(x,y+h-.2,z,.069,.069,.106,C('d6aa51'),8);
+  return
+ }
+ let P=local24(p,p.bearing,0,2.59,.066);
+ equipCylinder(x,y-.16,z,.048,.039,2.94,C('bfc6c2'),detail?8:5);
+ for(let [k,d,c] of [[1,0,'e3e4de'],[.91,.009,'355f96']]){
+  let r=.37*k;quad(P(-r,-.26*k,d),P(r,-.26*k,d),P(.1*k,.31*k,d),P(-.1*k,.31*k,d),C(c))
+ }
+ for(let [u,k] of [[-.081,1],[.09,.77]]){
+  disc24(P,u,-.17+.284*k,.017,.045*k,'e4e6dc',7);
+  let v=(a,b)=>P(u+a*k,-.17+b*k,.018);
+  beam(v(0,.22),v(0,.1),.044,C('e4e6dc'));
+  for(let sign of [-1,1]){beam(v(0,.11),v(sign*.063,0),.029,C('e4e6dc'));beam(v(0,.19),v(sign*.075,.13),.025,C('e4e6dc'))}
+ }
+}
+function junctionNames24(){
+ if(!shopFrameMatrix||quality==='low')return;
+ for(let p of signals24){
+  if(!p.label||!p.ready24||Math.hypot(player.x-p.x,player.z-p.z)>55)continue;
+  let sn=Math.sin(p.bearing*rad),cs=-Math.cos(p.bearing*rad);
+  if((player.x-p.x)*sn+(player.z-p.z)*cs<=0)continue;
+  if(!p.equipLabel&&takeTextureSlot()&&initShopText()){
+   let el=document.createElement('canvas');el.width=512;el.height=128;let ctx=el.getContext('2d');if(!ctx?.fillText)continue;
+   ctx.fillStyle='#e1e4d9';ctx.fillRect(0,0,512,128);ctx.fillStyle='#325985';ctx.textAlign='center';ctx.font='bold 70px sans-serif';ctx.fillText(p.label,256,77,492);
+   ctx.font='34px sans-serif';ctx.fillText(p.scramble?'Ikegami Jct.':'Shobunuma Iriguchi',256,116,486);
+   let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   let P=local24(p,p.bearing,p.arm*.47),a=P(-.75,0),b=P(.75,0);
+   p.equipLabel={label:tex,face:{a:[a[0],a[2]],c:[b[0],b[2]],l:1.5,nx:sn,nz:cs}}
+  }
+  let h=walkGround(p.x,p.z)+5.02;
+  if(p.equipLabel)drawShopSign(p.equipLabel,p.equipLabel.label,{u:0,v:1.5,top:h+.23,bottom:h-.13,depth:.068},night?.64:1)
+ }
+}
+function routeInfo24(){
+ let [,,,h,lat,lon,date,note]=walks24[+$('route24').value];
+ $('sceneNote24').textContent=note+'。航空写真 2021年11月／街路画像 '+date.replace('.','年')+'月。幅・柵の端点・信号の位置と周期は推定。';
+ $('air24').href='https://maps.gsi.go.jp/#18/'+lat+'/'+lon+'/&base=seamlessphoto&ls=seamlessphoto&disp=1';
+ $('pano24').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+h;
+}
+async function visit24(){
+ if(busy)return;
+ let i=+$('route24').value,[name,x,z,h]=walks24[i];
+ if(mode!=='real'||WORLD!==1440){
+  let expected=loadToken+1;await real(false);if(loadToken!==expected)return
+ }
+ if(mode!=='real'||Math.max(Math.abs(x),Math.abs(z))>=WORLD-3)return;
+ let yaw=h*rad;
+ for(let d of [0,-1,1,-2,2,-4,4]){
+  let a=x+Math.sin(yaw)*d,b=z-Math.cos(yaw)*d;
+  if(blocked(a,b)||!roadContact(a,b,true))continue;
+  Object.assign(player,{x:a,z:b,yaw,pitch:-.045,jump:0,vy:0,bridgeId:null});
+  cameraGround21=null;syncActions();$('panel').hidden=true;updateLocation();minimap();return
+ }
+ $('panel').hidden=false;$('sceneNote24').textContent=name+'の移動先が塞がっています。'
+}
+function startRoute24(){
+ let key=['#ikegami','#school','#curve','#sidewalk','#shobu','#kinugasa','#west'].indexOf(window.location?.hash);
+ if(key<0)return;
+ $('route24').value=String(key);$('roadScenes24').open=true;routeInfo24();visit24().catch(showFailure)
+}
+function setupRoutes24(){
+ let sel=$('route24');if(!sel?.options)return;for(let [i,[name]] of walks24.entries()){let o=document.createElement('option');o.value=i;o.textContent=name;sel.appendChild(o)}
+ sel.onchange=routeInfo24;$('visit24').onclick=visit24;routeInfo24()
+}
+
 // Photo-observed styles; exact extents and coordinates are provisional, not surveyed.
 const ROAD_DIVIDER_SURVEY=[
  {id:'ikegami7-photo-wbeam',roadId:324180785,from:5,to:7,start:.28,end:.55,side:1,kind:'wbeam',source:'https://www.komei.or.jp/km/t-hironobu/2023/10/25/',photo:'https://www.komei.or.jp/km/t-hironobu/files/2023/10/IMG_8185-768x1024.jpeg',date:'2023-10-25',confidence:'photo type observed; road-side placement and extent estimated'},
@@ -843,7 +1319,7 @@ function prepareRoadDividers(){roadDividerPieces=[];roadDividerIndex=new Map();r
  // Connect only small corner gaps, never across another road or junction.
  let pieces=[];for(let s of sections){let last=pieces.at(-1);if(last){let gap=Math.hypot(s.a[0]-last.b[0],s.a[1]-last.b[1]);if(gap>.02&&gap<.65&&dividerFit(r,(s.a[0]+last.b[0])/2,(s.a[1]+last.b[1])/2))pieces.push({a:last.b,b:s.a})}pieces.push(s)}
  if(!pieces.length)continue;roadDividerAudit.styles++;for(let p of pieces){let item={...p,kind:'roadDivider',style:spec.kind,source:spec.id,confidence:spec.confidence,points:[p.a,p.b],r};roadDividerPieces.push(item);roadDividerAudit.segments++;roadDividerAudit.length+=Math.hypot(p.a[0]-p.b[0],p.a[1]-p.b[1]);let key=dividerKey(...p.a),ix=Math.floor(p.a[0]/32),iz=Math.floor(p.a[1]/32);for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){let k=i+','+j;if(!roadDividerIndex.has(k))roadDividerIndex.set(k,[]);roadDividerIndex.get(k).push(item)}}}
- roadDividerAudit.provisional=roadDividerAudit.styles;
+ railRuns24();roadDividerAudit.provisional=roadDividerAudit.styles;
  let groups=new Map();for(let p of roadDividerPieces){let a=p.a,b=p.b,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,ix=Math.floor(x/48),iz=Math.floor(z/48),k=ix+','+iz;if(!groups.has(k))groups.set(k,{x:(ix+.5)*48,z:(iz+.5)*48,items:[],buffer:null});groups.get(k).items.push(p)}streetChunks.push(...groups.values())
 }
 
@@ -864,7 +1340,7 @@ function prepareResidentialRails22(){
  const overlaps=(x,z)=>mapped.some(p=>p.points.slice(1).some((b,i)=>segmentDist(x,z,p.points[i],b)<.9))||dividerObstructed(x,z,.6);
  let legacy=[],expanded=[];
  for(let r of roads){if(!['residential','unclassified','living_street','tertiary','service'].includes(r.kind)||r.bridge||r.w<2||r.w>9||['private','no'].includes(r.access)||['driveway','parking_aisle','drive-through','emergency_access'].includes(r.tags?.service))continue;
- for(let i=1;i<r.points.length;i++){let seg=roadSeg(r,r.points[i-1],r.points[i],0);if(!seg||seg.l<5)continue;let n=Math.ceil(seg.l/2.2);for(let sign of [-1,1]){let side=r.w/2+(hasSide(r,sign)?sideWidth(r,sign):0)+.35;
+ for(let i=1;i<r.points.length;i++){if(section24(r,i-1).photo24)continue;let seg=roadSeg(r,r.points[i-1],r.points[i],0);if(!seg||seg.l<5)continue;let n=Math.ceil(seg.l/2.2);for(let sign of [-1,1]){let side=r.w/2+(hasSide(r,sign)?sideWidth(r,sign):0)+.35;
  let sample=(t,d)=>[seg.a[0]+(seg.b[0]-seg.a[0])*t+seg.nx*sign*d,seg.a[1]+(seg.b[1]-seg.a[1])*t+seg.nz*sign*d];
  let run=[],oldRun=[];const flush=(arr,dest,min)=>{if(arr.length>=min){let score=arr.reduce((a,b)=>a+b.drop,0)/arr.length,m=arr[Math.floor(arr.length/2)],district=districtAt((m.a[0]+m.b[0])/2,(m.a[1]+m.b[1])/2)?.name||'周辺';dest.push({r,run:arr.slice(),score,district})}arr.length=0};
  for(let j=1;j<n-1;j++){let a=sample(j/n,side),b=sample((j+1)/n,side),m=sample((j+.5)/n,side),out=sample((j+.5)/n,side+2),inner=sample((j+.5)/n,Math.max(0,side-.7)),drop=terrain(...inner)-terrain(...out);
@@ -893,7 +1369,7 @@ function drawResidentialRail22(p,detail){if(p.style==='mesh'){boundaryMesh22({ki
 function refreshResidentialRail22(){let a=residentialRailAudit22;$('residentialRailInfo22').textContent='推定景観 '+a.generated+'区間 / '+Math.round(a.length)+'m（波形 '+(a.wbeam||0)+' / パイプ '+(a.pipe||0)+' / 金網 '+(a.mesh||0)+'）｜対象道路 '+(a.roads||0)+'本 / 追加候補 '+(a.expanded||0)+'区間。実在未確認・通行判定なし。写真由来の既存防護柵は別管理。'}
 function drawResidentialRailMap22(ctx,P){if(!residentialRailOn22||!$('boundaryOverlay22').checked)return;ctx.strokeStyle='#8c65ad';ctx.lineWidth=1;ctx.beginPath();for(let p of residentialRails22){ctx.moveTo(...P(...p.a));ctx.lineTo(...P(...p.b))}ctx.stroke()}
 
-function drawRoadDivider(p,detail){let a=p.a,b=p.b,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)return;let nx=-dz/l,nz=dx/l,C=rgb,at=(q,h,o=0)=>[q[0]+nx*o,Math.max(terrain(...q)+.16,roadContact(...q)?.y??-Infinity)+h,q[1]+nz*o];let post=(q,h,c)=>{let t=at(q,0);box(t[0],t[1]-.08,t[2],.095,h+.08,.095,C(c));if(detail)box(t[0],t[1]-.04,t[2],.18,.06,.18,C('a5a8a4'))};if(p.style==='pipe'){post(a,.86,'e2e2d8');post(b,.86,'e2e2d8');for(let h of [.25,.52,.79])beam(at(a,h),at(b,h),.055,C('e3e4db'));return}
+function drawRoadDivider(p,detail){if(p.source==='survey24')return railMesh24(p,detail);let a=p.a,b=p.b,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)return;let nx=-dz/l,nz=dx/l,C=rgb,at=(q,h,o=0)=>[q[0]+nx*o,Math.max(terrain(...q)+.16,roadContact(...q)?.y??-Infinity)+h,q[1]+nz*o];let post=(q,h,c)=>{let t=at(q,0);box(t[0],t[1]-.08,t[2],.095,h+.08,.095,C(c));if(detail)box(t[0],t[1]-.04,t[2],.18,.06,.18,C('a5a8a4'))};if(p.style==='pipe'){post(a,.86,'e2e2d8');post(b,.86,'e2e2d8');for(let h of [.25,.52,.79])beam(at(a,h),at(b,h),.055,C('e3e4db'));return}
  post(a,.69,'a9b0ad');post(b,.69,'a9b0ad');let rows=[[.38,.00],[.43,.045],[.50,-.02],[.57,.045],[.64,0]];for(let i=1;i<rows.length;i++){let [h,o]=rows[i-1],[h2,o2]=rows[i];quad(at(a,h,o),at(b,h,o),at(b,h2,o2),at(a,h2,o2),C(['a3aaa8','cbd0cc','9ea6a5','c4cbc7'][i-1]));quad(at(a,h,o-.02),at(a,h2,o2-.02),at(b,h2,o2-.02),at(b,h,o-.02),C('939b99'))}if(detail){beam(at(a,.51,.064),at(a,.51,.11),.045,C('757d7d'));beam(at(a,.56,.065),at(a,.56,.10),.032,C('d7d9d0'))}}
 // v0.5.15: tag-aware roadside models. Dimensions and missing orientation are illustrative.
 const STREET_EQUIPMENT_KINDS=new Set(['utility','lamp','bus','signal','sign','stop','mirror','bollard','manhole','hydrant','gully','cabinet','delineator','noticeboard','waste','busShelter','vending','postbox','bench','powerline','drain']);
@@ -960,7 +1436,7 @@ if(k==='cabinet'||k==='waste'){B(0,0,0,.62,.72,.44,k==='waste'?'8c9a94':'879598'
 if(k==='noticeboard'){post(1.9,.055);face(-.64,1.0,1.28,.86,.03,'587064');face(-.59,1.05,1.18,.76,.05,'d8d8c7');return true}
 if(k==='busShelter'){for(let a of [-1,1]){let v=P(a,0);equipCylinder(v[0],v[1],v[2],.055,.055,2.25,C('7d9094'),6)}B(0,2.2,0,2.35,.10,1.1,'7f9599');face(-1.03,.36,2.06,1.72,-.43,'a4c2c7');if(t.bench==='yes')B(0,.43,-.21,1.6,.10,.38,'a69d84');return true}
 return false}
-function streetModel(p,detail=true){if(p.kind==='residentialRail22'){drawResidentialRail22(p,detail);return}if(p.kind==='utilitySpan'){utilitySpanMesh(p,detail?2:0);return}if(p.kind==='utilitySceneryPole'){utilityPoleMesh(p,detail?2:0);return}if(['tree','forest','scrub','grassland'].includes(p.kind))return;if(!p.points&&enhancedStreetModel(p,detail))return;if(p.kind==='roadDivider'){drawRoadDivider(p,detail);return}if(p.kind==='facilityRecord')return;let x=p.x,z=p.z,y=p.points?terrain(x,z):equipmentBase(p),k=p.kind,C=rgb,B=(dx,dy,dz,w,h,d,c)=>box(x+dx,y+dy,z+dz,w,h,d,C(c));if(p.points){if(k==='park'||k==='playgroundArea'||k==='forest'){let q=cleanPoly(p.points);if(q.length>=3){if(k!=='forest'&&!p.facilityGround){for(let t of facilityTriangles(q))roadDrape(t,C('89a86b'),v=>terrain(...v)+.025);}}return}if(k==='powerline'){if(p.utilitySplit)return;for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.min(24,Math.max(1,Math.ceil(l/(detail?8:22)))),h=clamp(p.tags?.height||(p.tags?.power==='line'?19:7),4,60),ay=terrain(...a)+h,by=terrain(...b)+h,sag=Math.min(h*.22,l*.025),nx=-(b[1]-a[1])/(l||1),nz=(b[0]-a[0])/(l||1),num=detail?Math.min(3,Math.max(1,parseInt(p.tags?.cables)||1)):1;for(let v=0;v<num;v++)for(let j=0;j<n;j++){let off=(v-(num-1)/2)*.32,at=t=>{let X=a[0]+(b[0]-a[0])*t,Z=a[1]+(b[1]-a[1])*t;return[X+nx*off,ay+(by-ay)*t-sag*4*t*(1-t),Z+nz*off]};beam(at(j/n),at((j+1)/n),.035,C('343c40'))}}return}if(k==='guardpipe'){for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(l/1.8);for(let j=0;j<n;j++){let t=j/n,u=(j+1)/n,A=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],B=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];box(A[0],terrain(...A),A[1],.075,.85,.075,C('d0d4ce'));for(let h of [.42,.82])beam(ground(A,h),ground(B,h),.065,C('d0d4ce'))}}return}if(k==='guardrail'||k==='drain'){for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i];if(k==='drain'){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.02)continue;let nx=-dz/l,nz=dx/l,n=Math.ceil(l/1.1);for(let j=0;j<n;j++){let p=[a[0]+dx*j/n,a[1]+dz*j/n],q=[a[0]+dx*(j+1)/n,a[1]+dz*(j+1)/n];strip(p,q,.36,C('b1b1a7'),.07);strip(p,q,.22,C('555e61'),.082);if(detail){for(let u=0;u<1;u+=.16){let m=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];strip([m[0]-nx*.105,m[1]-nz*.105],[m[0]+nx*.105,m[1]+nz*.105],.027,C('90999b'),.10)}}}}else {beam(ground(a,.65),ground(b,.65),.15,C('c6cdce'));if(detail){beam(ground(a,.50),ground(b,.50),.10,C('a8b2b4'));beam(ground(a,.77),ground(b,.77),.07,C('e0e4e1'))}let n=Math.min(80,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let j=0;j<n;j++){let t=j/n,X=a[0]+(b[0]-a[0])*t,Z=a[1]+(b[1]-a[1])*t;box(X,terrain(X,Z),Z,.11,.75,.11,C('b0b6b6'))}}}return}mappedYard(p,detail);return}
+function streetModel(p,detail=true){if(['mast24','pin24','schoolPost24','hedge24','roadTree24'].includes(p.kind))return furnitureMesh24(p,detail);if(p.kind==='residentialRail22'){drawResidentialRail22(p,detail);return}if(p.kind==='utilitySpan'){utilitySpanMesh(p,detail?2:0);return}if(p.kind==='utilitySceneryPole'){utilityPoleMesh(p,detail?2:0);return}if(['tree','forest','scrub','grassland'].includes(p.kind))return;if(!p.points&&enhancedStreetModel(p,detail))return;if(p.kind==='roadDivider'){drawRoadDivider(p,detail);return}if(p.kind==='facilityRecord')return;let x=p.x,z=p.z,y=p.points?terrain(x,z):equipmentBase(p),k=p.kind,C=rgb,B=(dx,dy,dz,w,h,d,c)=>box(x+dx,y+dy,z+dz,w,h,d,C(c));if(p.points){if(k==='park'||k==='playgroundArea'||k==='forest'){let q=cleanPoly(p.points);if(q.length>=3){if(k!=='forest'&&!p.facilityGround){for(let t of facilityTriangles(q))roadDrape(t,C('89a86b'),v=>terrain(...v)+.025);}}return}if(k==='powerline'){if(p.utilitySplit)return;for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.min(24,Math.max(1,Math.ceil(l/(detail?8:22)))),h=clamp(p.tags?.height||(p.tags?.power==='line'?19:7),4,60),ay=terrain(...a)+h,by=terrain(...b)+h,sag=Math.min(h*.22,l*.025),nx=-(b[1]-a[1])/(l||1),nz=(b[0]-a[0])/(l||1),num=detail?Math.min(3,Math.max(1,parseInt(p.tags?.cables)||1)):1;for(let v=0;v<num;v++)for(let j=0;j<n;j++){let off=(v-(num-1)/2)*.32,at=t=>{let X=a[0]+(b[0]-a[0])*t,Z=a[1]+(b[1]-a[1])*t;return[X+nx*off,ay+(by-ay)*t-sag*4*t*(1-t),Z+nz*off]};beam(at(j/n),at((j+1)/n),.035,C('343c40'))}}return}if(k==='guardpipe'){for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(l/1.8);for(let j=0;j<n;j++){let t=j/n,u=(j+1)/n,A=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],B=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];box(A[0],terrain(...A),A[1],.075,.85,.075,C('d0d4ce'));for(let h of [.42,.82])beam(ground(A,h),ground(B,h),.065,C('d0d4ce'))}}return}if(k==='guardrail'||k==='drain'){for(let i=1;i<p.points.length;i++){let a=p.points[i-1],b=p.points[i];if(k==='drain'){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.02)continue;let nx=-dz/l,nz=dx/l,n=Math.ceil(l/1.1);for(let j=0;j<n;j++){let p=[a[0]+dx*j/n,a[1]+dz*j/n],q=[a[0]+dx*(j+1)/n,a[1]+dz*(j+1)/n];strip(p,q,.36,C('b1b1a7'),.07);strip(p,q,.22,C('555e61'),.082);if(detail){for(let u=0;u<1;u+=.16){let m=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];strip([m[0]-nx*.105,m[1]-nz*.105],[m[0]+nx*.105,m[1]+nz*.105],.027,C('90999b'),.10)}}}}else {beam(ground(a,.65),ground(b,.65),.15,C('c6cdce'));if(detail){beam(ground(a,.50),ground(b,.50),.10,C('a8b2b4'));beam(ground(a,.77),ground(b,.77),.07,C('e0e4e1'))}let n=Math.min(80,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let j=0;j<n;j++){let t=j/n,X=a[0]+(b[0]-a[0])*t,Z=a[1]+(b[1]-a[1])*t;box(X,terrain(X,Z),Z,.11,.75,.11,C('b0b6b6'))}}}return}mappedYard(p,detail);return}
 if(k==='kerb')return;if(k==='tree'){tree(x,z);return}if(k==='crossing'||k==='stop'){paintStreetMark(p,detail);if(k==='crossing')return}
 if(k==='signal'){B(0,0,0,.19,4.8,.19,'737e83');B(.55,4.5,0,1.3,.48,.33,'26373c');for(let i=0;i<3;i++)B(.12+i*.4,4.61,-.18,.23,.23,.08,'3b4748');B(0,2.05,0,.42,.68,.25,'303b3e');return}
 if(k==='utility'){B(0,0,0,.32,8,.32,'929b9b');B(0,7.3,0,1.6,.12,.16,'505d5e');if(detail){B(.35,5.7,0,.47,.8,.49,'79868a');for(let j=-1;j<=1;j++)B(j*.65,7.4,0,.13,.25,.13,'555f62')}return}
@@ -977,11 +1453,11 @@ if(k==='playground'){B(-.6,0,0,.1,1.7,.1,'c57d50');B(.6,0,0,.1,1.7,.1,'c57d50');
 if(p.poi){if(p.shop&&shopById.has(p.shop.id)&&shopById.get(p.shop.id).building)return;let colors={convenience:'52988a',supermarket:'527f9a',restaurant:'af835e',drugstore:'c9a64e',shop:'89949a',school:'a2a29a',kindergarten:'dbaf77',hospital:'7fa6b1',postoffice:'bc5b56',police:'677c9b',firestation:'bd6354'};let c=colors[k]||'8a9898';B(0,0,0,.16,1.9,.16,'687477');B(0,1.65,0,1.1,.5,.13,c);B(0,1.81,-.075,.72,.12,.025,'f2eee5');return}
 }
 var equipmentAudit={};
-function prepareStreet(){for(let p of streetItems||[])if(p.equipLabel){freeShopLabels(p.equipLabel);p.equipLabel=null}for(let c of streetChunks)if(c.buffer)gl.deleteBuffer(c.buffer);streetChunks=[];streetIndex=new Map();streetItems=dedupStreet(props.filter(p=>!['waterway','waterarea'].includes(p.kind)));equipmentAudit={};for(let p of streetItems)if(STREET_EQUIPMENT_KINDS.has(p.kind)){equipmentAudit[p.kind]=(equipmentAudit[p.kind]||0)+1;p.evidence={source:p.source|| (mode==='real'?'OSM':'架空'),position:mode==='real'?'OSM登録位置':'架空',orientation:p.tags?.direction||'推定',appearance:'未実測モデル'}}let groups=new Map();for(let p of streetItems){let pos=p.points?p.points[0]:[p.x,p.z],ix=Math.floor(pos[0]/48),iz=Math.floor(pos[1]/48),key=ix+','+iz;if(!groups.has(key))groups.set(key,{x:(ix+.5)*48,z:(iz+.5)*48,items:[],buffer:null});groups.get(key).items.push(p);let radius=streetRadius(p);if(radius&&p.kind!=='signal'&&p.kind!=='bus'&&p.kind!=='stop'){let a=Math.floor((p.x-radius-1)/32),b=Math.floor((p.x+radius+1)/32),c=Math.floor((p.z-radius-1)/32),d=Math.floor((p.z+radius+1)/32);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){let k=i+','+j;if(!streetIndex.has(k))streetIndex.set(k,[]);streetIndex.get(k).push(p)}}}streetChunks=[...groups.values()];$('streetInfo').textContent='設備・施設 '+streetItems.length+' 件｜道路設備 '+Object.values(equipmentAudit).reduce((a,b)=>a+b,0)+' 件（OSM位置・外観寸法は推定、未登録は未確認）'}
+function prepareStreet(){for(let p of streetItems||[])if(p.equipLabel){freeShopLabels(p.equipLabel);p.equipLabel=null}for(let c of streetChunks)if(c.buffer)gl.deleteBuffer(c.buffer);streetChunks=[];streetIndex=new Map();streetItems=prepareFurniture24(dedupStreet(props.filter(p=>!['waterway','waterarea'].includes(p.kind))));equipmentAudit={};for(let p of streetItems)if(STREET_EQUIPMENT_KINDS.has(p.kind)){equipmentAudit[p.kind]=(equipmentAudit[p.kind]||0)+1;p.evidence={source:p.source|| (mode==='real'?'OSM':'架空'),position:mode==='real'?'OSM登録位置':'架空',orientation:p.tags?.direction||'推定',appearance:'未実測モデル'}}let groups=new Map();for(let p of streetItems){let pos=p.points?p.points[0]:[p.x,p.z],ix=Math.floor(pos[0]/48),iz=Math.floor(pos[1]/48),key=ix+','+iz;if(!groups.has(key))groups.set(key,{x:(ix+.5)*48,z:(iz+.5)*48,items:[],buffer:null});groups.get(key).items.push(p);let radius=streetRadius(p);if(radius&&p.kind!=='signal'&&p.kind!=='bus'&&p.kind!=='stop'){let a=Math.floor((p.x-radius-1)/32),b=Math.floor((p.x+radius+1)/32),c=Math.floor((p.z-radius-1)/32),d=Math.floor((p.z+radius+1)/32);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){let k=i+','+j;if(!streetIndex.has(k))streetIndex.set(k,[]);streetIndex.get(k).push(p)}}}streetChunks=[...groups.values()];$('streetInfo').textContent='設備・施設 '+streetItems.length+' 件｜道路設備 '+Object.values(equipmentAudit).reduce((a,b)=>a+b,0)+' 件（OSM位置・外観寸法は推定、未登録は未確認）'}
 function signalPhase(t){let v=Math.floor(t/1000)%30;return v<14?0:v<17?1:2}
 function drawBusStopLabels(){if(!shopFrameMatrix||quality==='low')return;let far=quality==='high'?45:28,near=streetItems.filter(p=>p.kind==='bus'&&p.name&&Math.hypot(p.x-player.x,p.z-player.z)<far).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,4);for(let p of streetItems)if(p.equipLabel&&Math.hypot(p.x-player.x,p.z-player.z)>far+20){freeShopLabels(p.equipLabel);p.equipLabel=null}for(let p of near){let yaw=equipmentYaw(p),nx=Math.sin(yaw),nz=Math.cos(yaw),cs=Math.cos(yaw),h=clamp(p.tags?.height||2.8,1.9,4),y=equipmentBase(p);if((player.x-p.x)*nx+(player.z-p.z)*nz<0)continue;if(!p.equipLabel&&takeTextureSlot()&&initShopText()){let c=document.createElement('canvas');c.width=256;c.height=128;let ctx=c.getContext?.('2d');if(!ctx||!ctx.fillText)continue;ctx.fillStyle='#e5e9dd';ctx.fillRect(0,0,256,128);ctx.fillStyle='#25495b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 36px sans-serif';ctx.fillText(p.name,128,64,238);let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);p.equipLabel={label:tex,face:{a:[p.x-cs*.29,p.z+nx*.29],c:[p.x+cs*.29,p.z-nx*.29],l:.58,nx,nz}}}if(p.equipLabel)drawShopSign(p.equipLabel,p.equipLabel.label,{u:0,v:.58,top:y+h-.31,bottom:y+h-.69,depth:.076},night?.60:1)}}
-function drawStreet(t){if(!streetVisible)return;let budget=1,utilityBudget=1,far=quality==='low'?80:quality==='high'?240:140;for(let {c,d} of nearChunks(streetChunks,far+100).slice().sort((a,b)=>a.d-b.d)){if(c.residentialRailChunk&&!residentialRailOn22)continue;if(d>far+90&&c.buffer){gl.deleteBuffer(c.buffer);c.buffer=null}if(d>far+38)continue;let detailed=quality!=='low'&&d<(quality==='high'?105:62)+(c.detail?12:0);if((!c.buffer||c.detail!==detailed||c.night!==night)&&(c.utilityChunk?utilityBudget>0:budget>0&&takeMeshSlot('street'))){geom=[];for(let p of c.items)if(c.utilityChunk&&p.kind==='utilitySceneryPole')utilityPoleMesh(p,detailed?2:quality==='low'?0:1);else if(c.utilityChunk&&p.kind==='utilitySpan')utilitySpanMesh(p,detailed?2:quality==='low'?0:1);else streetModel(p,detailed);if(c.buffer)gl.deleteBuffer(c.buffer);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);c.buffer=b;c.detail=detailed;c.night=night;c.count=geom.length/6;geom=[];if(c.utilityChunk)utilityBudget--;else budget--}if(c.buffer)draw(c.buffer,c.count)}drawBusStopLabels()
-geom=[];let phase=signalPhase(t);for(let p of streetItems){if(p.points||Math.hypot(p.x-player.x,p.z-player.z)>95)continue;let x=p.x,z=p.z,y=terrain(x,z);if(p.kind==='signal'){let col=rgb(['63e5ab','ffd66b','ff6660'][phase]);box(x+.12+phase*.4,y+4.61,z-.228,.18,.18,.025,col);box(x,y+2.1,z-.14,.16,.19,.04,rgb(phase===2?'60dca3':'ed665e'))}if(night&&p.kind==='lamp')box(x+.8,y+4.73,z,.36,.11,.23,rgb('fff3ac'));if(night&&p.poi&&!(p.shop&&shopById.get(p.shop.id)?.building))box(x,y+1.81,z-.077,.68,.10,.024,rgb('fff3c4'))}if(geom.length){gl.uniform1f(loc.light,1);gl.bindBuffer(gl.ARRAY_BUFFER,streetDynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.DYNAMIC_DRAW);draw(streetDynamic,geom.length/6);gl.uniform1f(loc.light,night?.40:clockHour===6||clockHour===17?.78:1)}geom=[]}
+function drawStreet(t){if(!streetVisible)return;let budget=1,utilityBudget=1,far=quality==='low'?80:quality==='high'?240:140;for(let {c,d} of nearChunks(streetChunks,far+100).slice().sort((a,b)=>a.d-b.d)){if(c.residentialRailChunk&&!residentialRailOn22)continue;if(d>far+90&&c.buffer){gl.deleteBuffer(c.buffer);c.buffer=null;for(let p of c.items)if(p.kind==='mast24')p.ready24=false}if(d>far+38)continue;let detailed=quality!=='low'&&d<(quality==='high'?105:62)+(c.detail?12:0);if((!c.buffer||c.detail!==detailed||c.night!==night)&&(c.utilityChunk?utilityBudget>0:budget>0&&takeMeshSlot('street'))){geom=[];for(let p of c.items)if(c.utilityChunk&&p.kind==='utilitySceneryPole')utilityPoleMesh(p,detailed?2:quality==='low'?0:1);else if(c.utilityChunk&&p.kind==='utilitySpan')utilitySpanMesh(p,detailed?2:quality==='low'?0:1);else streetModel(p,detailed);if(c.buffer)gl.deleteBuffer(c.buffer);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);c.buffer=b;c.detail=detailed;c.night=night;c.count=geom.length/6;geom=[];for(let p of c.items)if(p.kind==='mast24')p.ready24=true;if(c.utilityChunk)utilityBudget--;else budget--}if(c.buffer)draw(c.buffer,c.count)}drawBusStopLabels();junctionNames24()
+geom=[];let phase=signalPhase(t);for(let p of streetItems){if(p.kind==='mast24'){if(p.ready24&&Math.hypot(p.x-player.x,p.z-player.z)<95)lightMesh24(p,quality!=='low',t);continue}if(p.points||Math.hypot(p.x-player.x,p.z-player.z)>95)continue;let x=p.x,z=p.z,y=terrain(x,z);if(p.kind==='signal'){let col=rgb(['63e5ab','ffd66b','ff6660'][phase]);box(x+.12+phase*.4,y+4.61,z-.228,.18,.18,.025,col);box(x,y+2.1,z-.14,.16,.19,.04,rgb(phase===2?'60dca3':'ed665e'))}if(night&&p.kind==='lamp')box(x+.8,y+4.73,z,.36,.11,.23,rgb('fff3ac'));if(night&&p.poi&&!(p.shop&&shopById.get(p.shop.id)?.building))box(x,y+1.81,z-.077,.68,.10,.024,rgb('fff3c4'))}if(geom.length){gl.uniform1f(loc.light,1);gl.bindBuffer(gl.ARRAY_BUFFER,streetDynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.DYNAMIC_DRAW);draw(streetDynamic,geom.length/6);gl.uniform1f(loc.light,night?.40:clockHour===6||clockHour===17?.78:1)}geom=[]}
 function nearestPOI(){let best=null,dist=65;for(let p of streetItems){if((!p.poi&&p.kind!=='bus')||!p.name)continue;let d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){best=p;dist=d}}$('nearPOI').textContent=streetVisible&&best?best.name+' · '+Math.round(dist)+'m'+(best.shop?' / '+SHOP_LABELS[best.shop.category]:''):''}
 function drawAtmosphere(){if(quality==='low')return;let key=[Math.floor(player.x/4),Math.floor(player.z/4),clockHour,quality,streetVisible].join(':');if(key===shadowKey){if(shadowCount)draw(shadeBuffer,shadowCount);return}shadowKey=key;shadowCount=0;geom=[];let dayLight=!night,angle=clockHour===6?1.1:clockHour===17?4.1:2.8,dx=Math.cos(angle),dz=Math.sin(angle),len=clockHour===12?.27:.85;
 if(dayLight){let nearby=new Set();for(let ix=Math.floor((player.x-70)/32);ix<=Math.floor((player.x+70)/32);ix++)for(let iz=Math.floor((player.z-70)/32);iz<=Math.floor((player.z+70)/32);iz++)for(let b of geoIndex.get(ix+','+iz)||[])nearby.add(b);for(let b of nearby){let [x,z]=b.center;if(Math.hypot(x-player.x,z-player.z)>70)continue;let radius=Math.min(7,Math.sqrt(b.sz)*.4);disk([x+dx*b.h*len,z+dz*b.h*len],radius,rgb('748566'),.04);if(Math.hypot(x-player.x,z-player.z)<45){for(let i=0;i<b.poly.length;i++){let p=b.poly[i],q=b.poly[(i+1)%b.poly.length],vx=q[0]-p[0],vz=q[1]-p[1],l=Math.hypot(vx,vz);if(l<.08)continue;let sign=area(b.poly)>0?1:-1,nx=sign*vz/l,nz=-sign*vx/l;strip([p[0]+nx*.21,p[1]+nz*.21],[q[0]+nx*.21,q[1]+nz*.21],.38,rgb('798771'),.055)}}}if(streetVisible)for(let c of vegetationChunks){if(Math.hypot(c.x-player.x,c.z-player.z)>95)continue;for(let p of c.items){if(p.kind!=='tree'||Math.hypot(p.x-player.x,p.z-player.z)>55)continue;let q=[p.x+dx*p.h*len*.55,p.z+dz*p.h*len*.55];if(!waterHit(...q)&&!roadContact(...q))disk(q,Math.min(2.6,p.w*.42),rgb('788864'),.035)}}}else if(streetVisible){for(let p of streetItems){if(p.kind==='lamp'&&Math.hypot(p.x-player.x,p.z-player.z)<65){let yaw=equipmentYaw(p),x=p.x+Math.cos(yaw)*.8,z=p.z-Math.sin(yaw)*.8,r=clamp((p.tags?.height||5)*.62,2,6);for(let i=0;i<16;i++){let a=i*Math.PI/8,b=(i+1)*Math.PI/8;roadDrape([[x,z],[x+r*Math.cos(a),z+r*Math.sin(a)],[x+r*Math.cos(b),z+r*Math.sin(b)]],rgb('827b61'),v=>(roadContact(...v)?.y??terrain(...v))+.006)}}}}
@@ -1031,7 +1507,7 @@ function terrainMesh(c,stride){geom=[];let step=groundStep()*stride;for(let z=c.
 for(let edge of [[[c.x0,c.z0],[c.x1,c.z0]],[[c.x1,c.z0],[c.x1,c.z1]],[[c.x1,c.z1],[c.x0,c.z1]],[[c.x0,c.z1],[c.x0,c.z0]]]){let a=edge[0],b=edge[1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/step));for(let i=0;i<n;i++){let p=a.map((v,k)=>v+(b[k]-v)*i/n),q=a.map((v,k)=>v+(b[k]-v)*(i+1)/n);if(!(c.waterCuts||[]).some(v=>waterOverlap(v.bounds,waterBounds([p,q]))))quad(ground(p),ground(q),ground(q,-3),ground(p,-3),rgb('839276'))}}
 let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);let count=geom.length/6;geom=[];return {buf,count,stride}}
 function drawTerrain(){let budget=2,range=quality==='high'?650:quality==='normal'?480:330;let sorted=nearChunks(terrainChunks,range+160);for(let {c,d} of sorted){if(d>range+c.r+60){if(c.mesh){gl.deleteBuffer(c.mesh.buf);c.mesh=null}continue}let roadRange=roadDrawRange()+85;let stride=terrainStride(c,d,roadRange);if((!c.mesh||c.mesh.stride!==stride)&&budget>0&&takeMeshSlot('terrain')){let v=terrainMesh(c,stride);if(c.mesh)gl.deleteBuffer(c.mesh.buf);c.mesh=v;budget--}if(c.mesh&&d<=range+c.r)draw(c.mesh.buf,c.mesh.count)}}
-function build(){boundaryAudit22=null;props=boundaryDedup22(props);$('boundarySummary22').textContent='未検査（地図更新後は再検査）';contactCache21=new WeakMap();contactAudit21=null;cameraGround21=null;$('contactSummary21').textContent='未検査（地図更新後は再検査）';parkedCarIndex=new Map();vegetationIndex=new Map();yardAreaIndex=new Map();yardLineIndex=new Map();roadDividerPieces=[];roadDividerIndex=new Map();shadowKey='';shadowCount=0;chunkCache=new WeakMap();geom=[];for(let c of terrainChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);terrainChunks=[];const step=groundStep(),chunk=step*16;for(let z=-WORLD;z<WORLD-.01;z+=chunk)for(let x=-WORLD;x<WORLD-.01;x+=chunk){let x1=Math.min(x+chunk,WORLD),z1=Math.min(z+chunk,WORLD);terrainChunks.push({x0:x,z0:z,x1,z1,x:(x+x1)/2,z:(z+z1)/2,r:Math.hypot(x1-x,z1-z)/2,mesh:null})}indexTerrainLandcover();prepareUrbanGround23();geom=[];prepareRoads();let stairGeom=geom;geom=[];prepareWaterways();prepareUrbanAprons23();refreshUrbanPavement23();prepareSlopeWalls();let near=terrainChunks.slice().sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,12);for(let c of near)c.mesh=terrainMesh(c,1);geom=stairGeom;prepareBuildingChunks();prepareStreet();gl.bindBuffer(gl.ARRAY_BUFFER,worldBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);worldCount=geom.length/6;geom=[];geoIndex=new Map();for(let b of buildings){let xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]);b.bounds=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];for(let x=Math.floor((b.bounds[0]-.5)/32);x<=Math.floor((b.bounds[1]+.5)/32);x++)for(let z=Math.floor((b.bounds[2]-.5)/32);z<=Math.floor((b.bounds[3]+.5)/32);z++){let k=x+','+z;if(!geoIndex.has(k))geoIndex.set(k,[]);geoIndex.get(k).push(b)}}prepareYards();prepareShops();prepareFacilities();prepareRoadDividers();prepareResidentialRails22();refreshResidentialRail22();prepareVegetation();prepareUtilityScenery();prepareParkedCars();let a=sidewalkAudit;$('sidewalkInfo').textContent='歩道登録 '+a.mapped+' 区間（幅タグ '+a.widthTagged+' / 舗装タグ '+a.surfaceTagged+'）、横断路 '+a.crossings+'、付随歩道 '+a.attached+' 道路、左右情報未確定 '+a.unknown+' 道路。形状・幅・外観の未測量部分は推定。橋・木道 '+bridgeAudit.mapped+' 区間（通行候補 '+bridgeAudit.walkable+'、通行対象外 '+bridgeAudit.restricted+'）。橋の高さ・欄干は推定。河川 '+waterAudit.lines+' 区間（地上 '+waterAudit.open+'、地下 '+waterAudit.underground+'）、池等 '+waterAudit.areas+'。幅・水位・護岸は推定。階段 '+stairAudit.ways+' 区間、擁壁 '+slopeAudit.walls+'、崖 '+slopeAudit.cliffs+'。段数・高さ・材質は未実測。駐車場 '+yardAudit.parking+' 区画、カーポート '+yardAudit.carport+'、車庫 '+yardAudit.garage+'。外構の詳細・敷地境界は未確認。'}
+function build(){boundaryAudit22=null;props=boundaryDedup22(props);$('boundarySummary22').textContent='未検査（地図更新後は再検査）';contactCache21=new WeakMap();contactAudit21=null;cameraGround21=null;$('contactSummary21').textContent='未検査（地図更新後は再検査）';parkedCarIndex=new Map();vegetationIndex=new Map();yardAreaIndex=new Map();yardLineIndex=new Map();roadDividerPieces=[];roadDividerIndex=new Map();shadowKey='';shadowCount=0;chunkCache=new WeakMap();geom=[];for(let c of terrainChunks)if(c.mesh)gl.deleteBuffer(c.mesh.buf);terrainChunks=[];const step=groundStep(),chunk=step*16;for(let z=-WORLD;z<WORLD-.01;z+=chunk)for(let x=-WORLD;x<WORLD-.01;x+=chunk){let x1=Math.min(x+chunk,WORLD),z1=Math.min(z+chunk,WORLD);terrainChunks.push({x0:x,z0:z,x1,z1,x:(x+x1)/2,z:(z+z1)/2,r:Math.hypot(x1-x,z1-z)/2,mesh:null})}indexTerrainLandcover();prepareUrbanGround23();geom=[];prepareRoads();let stairGeom=geom;geom=[];prepareWaterways();prepareUrbanAprons23();refreshUrbanPavement23();prepareSlopeWalls();let near=terrainChunks.slice().sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,12);for(let c of near)c.mesh=terrainMesh(c,1);geom=stairGeom;prepareBuildingChunks();prepareStreet();gl.bindBuffer(gl.ARRAY_BUFFER,worldBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);worldCount=geom.length/6;geom=[];geoIndex=new Map();for(let b of buildings){let xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]);b.bounds=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];for(let x=Math.floor((b.bounds[0]-.5)/32);x<=Math.floor((b.bounds[1]+.5)/32);x++)for(let z=Math.floor((b.bounds[2]-.5)/32);z<=Math.floor((b.bounds[3]+.5)/32);z++){let k=x+','+z;if(!geoIndex.has(k))geoIndex.set(k,[]);geoIndex.get(k).push(b)}}prepareYards();prepareShops();prepareFacilities();prepareRoadDividers();prepareResidentialRails22();refreshResidentialRail22();prepareVegetation();prepareUtilityScenery();prepareParkedCars();let a=sidewalkAudit;$('sidewalkInfo').textContent=(mode==='real'&&paths24.size?'実景照合区間のモデル　信号柱 '+signals24.length+' 本／防護柵 約'+Math.round(roadDividerPieces.filter(p=>p.source==='survey24').reduce((s,p)=>s+Math.hypot(p.a[0]-p.b[0],p.a[1]-p.b[1]),0))+' m（推定）｜':'')+'歩道登録 '+a.mapped+' 区間（幅タグ '+a.widthTagged+' / 舗装タグ '+a.surfaceTagged+'）、横断路 '+a.crossings+'、付随歩道 '+a.attached+' 道路、左右情報未確定 '+a.unknown+' 道路。形状・幅・外観の未測量部分は推定。橋・木道 '+bridgeAudit.mapped+' 区間（通行候補 '+bridgeAudit.walkable+'、通行対象外 '+bridgeAudit.restricted+'）。橋の高さ・欄干は推定。河川 '+waterAudit.lines+' 区間（地上 '+waterAudit.open+'、地下 '+waterAudit.underground+'）、池等 '+waterAudit.areas+'。幅・水位・護岸は推定。階段 '+stairAudit.ways+' 区間、擁壁 '+slopeAudit.walls+'、崖 '+slopeAudit.cliffs+'。段数・高さ・材質は未実測。駐車場 '+yardAudit.parking+' 区画、カーポート '+yardAudit.carport+'、車庫 '+yardAudit.garage+'。外構の詳細・敷地境界は未確認。'}
 
 let seed=42;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function sample(){extraEntrances=[];precisionDistricts=[];precisionBuildings=[];precisionReport=null;WORLD=380;mode='sample';dem=null;hasDEM=false;places=[];boundaries=[];roads=[];buildings=[];baseBuildings=[];extraBuildings=[];props=[];seed=42;for(let k=-300;k<=300;k+=60){roads.push({points:[[k,-360],[k,360]],w:k===0?9:4.8});roads.push({points:[[-360,k],[360,k]],w:k===0?8:4.8})}for(let x=-300;x<300;x+=60)for(let z=-300;z<300;z+=60){for(let a of [16,39])for(let b of [16,39]){if(rnd()<.13){props.push({x:x+a,z:z+b,kind:'tree'});continue}let w=8+rnd()*6,d=8+rnd()*6,cx=x+a,cz=z+b;buildings.push({poly:[[cx-w/2,cz-d/2],[cx+w/2,cz-d/2],[cx+w/2,cz+d/2],[cx-w/2,cz+d/2]],h:4+rnd()*6,color:rgb(['e1d9c8','c4c8c4','d4c2aa','d6d5cb'][Math.floor(rnd()*4)])})}}for(let k=-280;k<300;k+=28){props.push({x:6,z:k,kind:'lamp'},{x:k,z:6,kind:k%56===0?'tree':'lamp'})}props.push({x:6,z:12,kind:'bus'},{x:-6,z:-6,kind:'signal'},{x:0,z:-5,kind:'crossing'},{x:6,z:20,kind:'utility'},{x:6,z:48,kind:'utility'},{kind:'powerline',points:[[6,20],[6,48]]},{x:8,z:10,kind:'vending'},{x:8,z:15,kind:'postbox'},{x:8,z:20,kind:'bench'},{x:10,z:24,kind:'hydrant'},{x:0,z:15,kind:'manhole'},{x:-8,z:12,kind:'mirror'},{x:-8,z:20,kind:'stop'},{x:12,z:25,kind:'convenience',poi:true,name:'仮想コンビニ'},{x:15,z:30,kind:'playground'},{kind:'park',points:[[10,25],[20,25],[20,35],[10,35]]},{kind:'guardrail',points:[[-8,25],[-8,35]]});spawn=[0,0];build();reset();$('status').textContent='試作マップ（架空）';}
 function reset(){cameraGround21=null;player.bridgeId=null;player.x=spawn[0];player.z=spawn[1];player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;player.dist=0;player.run=false;player.crouch=false;syncActions()}
@@ -1139,6 +1615,6 @@ let renderFailed=false;
 function showFailure(e){renderFailed=true;$('panel').hidden=false;$('notice').textContent='描画エラー：'+String(e?.message||e).slice(0,120)+'。軽量モードで再起動、または旧版をお試しください。';$('status').textContent='描画停止';}
 function frame(t){if(renderFailed)return;try{renderFrame(t)}catch(e){showFailure(e)}}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();showFailure(Error('WebGLコンテキストが失われました'))});canvas.addEventListener('webglcontextrestored',()=>location.reload());
-try{sample();requestAnimationFrame(frame)}catch(e){showFailure(e)}
+try{setupRoutes24();sample();requestAnimationFrame(frame);startRoute24()}catch(e){showFailure(e)}
 
 </script></body></html>

@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.22\.3/);
+    assert.match(await page.title(),/v0\.5\.22\.4/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -121,6 +121,32 @@ const server=http.createServer((req,res)=>{
     const rails22=await page.evaluate(()=>({audit:residentialRailAudit22,items:residentialRails22.length,allEstimated:residentialRails22.every(p=>p.source.includes('実在未確認')),allOutside:residentialRails22.every(p=>p.points.every(v=>!roadContact(...v,false,true))),nonBlocking:residentialRails22.every(p=>!roadDividerPieces.includes(p)),toggle:document.getElementById('residentialRailToggle22').checked}));console.log(JSON.stringify({rails22}));assert.equal(rails22.audit.generated,rails22.items);assert(rails22.items>240&&rails22.items<=720&&rails22.audit.expanded>0&&rails22.audit.pipe>0&&rails22.allEstimated&&rails22.allOutside&&rails22.nonBlocking&&rails22.toggle);
     const pavement23=await page.evaluate(()=>{let records=roadChunks.flatMap(c=>c.segments.flatMap(s=>(s.apron23||[]).map(p=>({s,p}))));let a=records[0];let point=a?apronPoint23(a.s,(a.p.t0+a.p.t1)/2,a.p.sign,a.p.edge+a.p.w/2):null;let finite=point?Number.isFinite(apronGround23(...point)):false;let greenery=props.find(p=>['forest','park'].includes(p.kind)&&p.points?.length>3);let explicit=sideWidth({w:6,tags:{leftWidth:'2.1'}},1);return {audit:urbanPavementAudit23,count:records.length,finite,explicit,valid:records.every(({p})=>p.w>=.25&&p.w<=2.1),greenProtected:records.every(({s,p})=>urbanCoverKind23(...apronPoint23(s,(p.t0+p.t1)/2,p.sign,p.edge+p.w))!=='green'),greenery:!!greenery}});
     console.log(JSON.stringify({pavement23}));assert.equal(pavement23.count,pavement23.audit.segments);assert(pavement23.count>0&&pavement23.finite&&pavement23.valid&&pavement23.greenProtected&&pavement23.explicit===2.1);
+    const street24=await page.evaluate(()=>{
+      const rails=roadDividerPieces.filter(p=>p.source==='survey24');
+      const lights=signals24.filter(p=>p.scramble);
+      const clear=crossings24.every(c=>{
+        for(let i=0;i<=60;i++){
+          const x=c.a[0]+c.ux*c.L*i/60,z=c.a[1]+c.uz*c.L*i/60;
+          if(blocked(x,z)||!Number.isFinite(walkGround(x,z)))return false;
+        }
+        return true;
+      });
+      const phases=Array.from({length:48},(_,t)=>lights.map(p=>signalState24(p,t*1000)));
+      return {clear,count:crossings24.length,diagonals:crossings24.filter(c=>c.diagonal).length,
+        separate:phases.every(a=>!a.some(v=>v.walk)||a.every(v=>v.lamp===2))&&phases.some(a=>a.some(v=>v.walk)),
+        masts:lights.length,offRoad:signals24.every(p=>!roadContact(p.x,p.z,true)),
+        styles:new Set(rails.map(p=>p.style)).size,unique:new Set(rails.map(p=>JSON.stringify(p.points))).size===rails.length,
+        routes:document.getElementById('route24').options.length};
+    });
+    console.log(JSON.stringify({street24}));
+    assert(street24.clear&&street24.count===11&&street24.diagonals===2&&street24.separate);
+    assert(street24.masts===4&&street24.offRoad&&street24.styles===4&&street24.unique&&street24.routes===7);
+    await page.locator('#menu').click();
+    await page.locator('#roadScenes24 summary').click();
+    await page.locator('#route24').selectOption('0');
+    await page.locator('#visit24').click();
+    await page.waitForFunction(()=>player.z< -630&&signals24.filter(p=>p.scramble&&p.ready24).length===4,{},{timeout:30000});
+    assert(await page.evaluate(()=>!renderFailed&&!blocked(player.x,player.z)));
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
