@@ -981,7 +981,7 @@ function prepareSevenRetaining51(){
   const geo=[a.off(.12),b.off(.12),b.off(limit),a.off(limit)],inner=[a.p,b.p];
   const q={a,b,mid,geo,inner,limit};
   sevenRetaining51.push(q);
-  (roadGroup(mid).paint24??=[]).push(()=>drawSevenRetaining51(q));
+  (roadGroup(mid).paint24??=[]).push(detail=>drawSevenRetaining51(q,detail));
  }
 }
 function sevenRetainingHeight51(q,x,z){
@@ -1001,13 +1001,31 @@ function sevenRetainingHit51(x,z,r){
  if(!sevenRetaining51.length||Math.hypot(x-SEVEN_FRONT_ANCHOR38[0],z-SEVEN_FRONT_ANCHOR38[1])>45)return false;
  return sevenRetaining51.some(q=>segmentDist(x,z,...q.inner)<r+.105);
 }
-function drawSevenRetaining51(q){
+// Only the run above the independently checked lot retaining wall, not the separate W-beam by the road.
+function sevenLotFence55(q,detail=false){
+ const at=(t,y)=>{
+  const a=q.a.off(.075),b=q.b.off(.075),mix=(v,w)=>v+(w-v)*t;
+  return [mix(a[0],b[0]),mix(q.a.h,q.b.h)+y,mix(a[1],b[1])];
+ };
+ const pole=rgb('343836'),frame=rgb('363b37'),wire=rgb('424742'),top=1.30,bot=.15;
+ const axial=(s,y0,y1,w,c)=>beam(at(s,y0),at(s,y1),w,c);
+ const transverse=(y,w,c)=>beam(at(0,y),at(1,y),w,c);
+ axial(0,.025,top+.045,.047,pole);
+ if(sevenRetaining51.at(-1)===q)axial(1,.025,top+.045,.047,pole);
+ transverse(top,.032,frame);transverse(bot,.028,frame);
+ const length=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+ const cells=Math.max(2,Math.ceil(length/(detail?.137:.42))),rows=detail?8:3;
+ for(let i=1;i<cells;i++)axial(i/cells,bot,top,detail?.012:.017,wire);
+ for(let i=1;i<rows;i++)transverse(bot+(top-bot)*i/rows,detail?.012:.017,wire);
+}
+function drawSevenRetaining51(q,detail=false){
  const {a,b}=q,v=(p,y)=>[p[0],y,p[1]],col=rgb;
  quad(v(a.p,a.under),v(b.p,b.under),v(b.p,b.h-.065),v(a.p,a.h-.065),col('8b8a80'));
  quad(v(a.p,a.h-.065),v(b.p,b.h-.065),v(b.p,b.h),v(a.p,a.h),col('aead9e'));
  quad(v(a.p,a.h),v(b.p,b.h),v(b.off(.12),b.h),v(a.off(.12),a.h),col('b4b1a5'));
  // Tie the measured raised shoulder back into the existing lot mesh, never across the public sidewalk.
  roadDrape(q.geo,col('73736e'),p=>sevenRetainingHeight51(q,...p)+.006);
+ sevenLotFence55(q,detail);
 }
 // Store-side solid white core, independently read from the Kanagawa 25 cm ortho.
 const SEVEN_STORE_EDGE52=[

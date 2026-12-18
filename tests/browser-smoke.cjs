@@ -872,6 +872,23 @@ const server=http.createServer((req,res)=>{
     });
     assert(storeDashes54.ids.length>=5&&storeDashes54.paint>42&&storeDashes54.bad===0&&storeDashes54.gaps===storeDashes54.ids.length-1,JSON.stringify(storeDashes54));
     console.log(JSON.stringify({storeDashes54}));
+    const fence55=await page.evaluate(()=>{
+      const old=geom,runs=sevenRetaining51;
+      try{
+        const mode=detail=>runs.map(q=>{
+          geom=[];sevenLotFence55(q,detail);let bad=0,hi=-Infinity;
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);hi=Math.max(hi,y);
+            if(![x,y,z,r,g,b].every(Number.isFinite)||roadContact(x,z,true,true)||
+             sevenAccessGround43(x,z)!==null||segmentDist(x,z,...q.inner)>.19)bad++;
+          }
+          return {n:geom.length,bad,hi:hi-Math.max(q.a.h,q.b.h)};
+        });
+        return {lod0:mode(0),lod1:mode(1)};
+      }finally{geom=old}
+    });
+    assert(fence55.lod0.length===4&&fence55.lod1.every((p,i)=>p.n>fence55.lod0[i].n&&p.hi>1.22&&p.hi<1.44&&!p.bad&&!fence55.lod0[i].bad),JSON.stringify(fence55));
+    console.log(JSON.stringify({fence55}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
