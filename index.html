@@ -777,6 +777,35 @@ function sevenDrape39(seg,points,color,lift){
  const poly=points.map(([t,d])=>{const p=roadPoint(seg,t,d);return [p[0],p[2]]});
  roadDrape(poly,color,p=>roadHeight(seg.r,p[0],p[1],(p[0]-seg.a[0])*seg.nx+(p[1]-seg.a[1])*seg.nz)+lift);
 }
+// Individually digitized from Kanagawa's 2021 25 cm orthophoto 09MD7521.
+// Each row is two observed endpoints (lat,lon) and its orthophoto-estimated width.
+// The gaps in this table are intentionally unpainted: no periodic fill.
+const SEVEN_OBSERVED_HATCH45 = [
+ [35.2686224,139.6412467,35.2686167,139.6412572,.65],
+ [35.2686051,139.6412527,35.2685975,139.6412664,.65],
+ [35.2685882,139.6412587,35.2685800,139.6412717,.68],
+ [35.2685716,139.6412638,35.2685617,139.6412779,.68],
+ [35.2685463,139.6412665,35.2685355,139.6412863,.54],
+ [35.2685299,139.6412707,35.2685187,139.6412905,.55],
+ [35.2684230,139.6412907,35.2684091,139.6413166,.60]
+].map(([lat,lon,lat2,lon2,w],i)=>{
+ const a=toXZ(lat,lon),b=toXZ(lat2,lon2),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+ const nx=-dz*w/(2*l),nz=dx*w/(2*l);
+ return {id:i+1,a,b,w,poly:[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]]};
+});
+function sevenObservedHatchCuts45(seg,a,b,ga,gb){
+ if(mode!=='real'||+seg.r.id!==SEVEN_FRONT_ROAD38||seg.r.bridge)return [];
+ const half=seg.r.w/2, along=v=>((v[0]-seg.a[0])*seg.ux+(v[1]-seg.a[1])*seg.uz)/seg.l;
+ const across=v=>(v[0]-seg.a[0])*seg.nx+(v[1]-seg.a[1])*seg.nz;
+ const gapAt=v=>ga+(gb-ga)*clamp((along(v)-a)/(b-a),0,1),out=[];
+ for(const m of SEVEN_OBSERVED_HATCH45){
+  if(segmentDist(...m.a,seg.a,seg.b)>14)continue;
+  let p=m.poly;
+  for(const cut of [v=>along(v)-a,v=>b-along(v),v=>-half-.28-across(v),v=>across(v)+half+gapAt(v)-.025])p=clipRoadPoly(p,cut);
+  if(p.length>=3&&Math.abs(area(p))>.001)out.push({id:m.id,poly:p});
+ }
+ return out;
+}
 function sevenGapPaint40(seg,a,b,detail,hatch=true){
  // The gap is bounded by the two map-derived carriageways. The curb is a narrow visual strip, not lawn.
  const half=seg.r.w/2, ga=sevenMedianGap39(seg,a),gb=sevenMedianGap39(seg,b);
@@ -792,6 +821,10 @@ function sevenGapPaint40(seg,a,b,detail,hatch=true){
  const e=-half-.055, k=e-.205;
  edgeFace(seg,a,b,e,.014,.074,C('77746c'));
  roadBand(seg,a,b,k,e,C('9b988c'),.074);
+ // Restore only the independently observed paint, and only on the existing paved surface.
+ if(hatch)for(const item of sevenObservedHatchCuts45(seg,a,b,ga,gb)){
+  roadDrape(item.poly,C('e1e0d6'),v=>roadHeight(seg.r,...v,(v[0]-seg.a[0])*seg.nx+(v[1]-seg.a[1])*seg.nz)+.029);
+ }
  // Oblique shoulder marks occupy the paved space on the far side of the narrow curb, not a grass strip.
  const t0=seg.offset+a*seg.l,t1=seg.offset+b*seg.l;
  const widthAt=t=>ga+(gb-ga)*clamp((t-a)/(b-a),0,1);

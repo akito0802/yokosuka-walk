@@ -645,6 +645,38 @@ const server=http.createServer((req,res)=>{
     assert(north44.mid<north44.before-.09&&north44.after>north44.mid+.08,JSON.stringify(north44));
     assert(south44.len>16&&south44.len<20&&south44.after-south44.before>1&&south44.sample[3].y-south44.sample[0].y>.70,JSON.stringify(south44));
     console.log(JSON.stringify({retrofit43}));
+    const hatch45=await page.evaluate(()=>{
+      const old=geom,points=SEVEN_OBSERVED_HATCH45,parts=roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===SEVEN_FRONT_ROAD38);
+      let sampled=0,valid=true,draw={lo:0,hi:0},near=0,far=0;const ids=new Set();
+      try{
+        for(const s of parts){
+          if(!points.some(p=>segmentDist(...p.a,s.a,s.b)<14))continue;
+          for(const detail of [0,1]){
+            geom=[];sevenDetails40(s,detail);
+            for(let i=0;i<geom.length;i+=6){
+             const [x,y,z,r,g,b]=geom.slice(i,i+6);
+             if([r,g,b].map(v=>Math.round(v*255)).join(',')!=='225,224,214')continue;
+             if(![x,y,z].every(Number.isFinite)||roadContact(x,z,true,true))valid=false;
+             if(y<terrain(x,z)+.15||y>terrain(x,z)+.22)valid=false;
+             if(detail)draw.hi++;else draw.lo++;
+            }
+          }
+          const n=Math.ceil(s.l/1.35);
+          for(let i=0;i<n;i++)for(const h of sevenObservedHatchCuts45(s,i/n,(i+1)/n,sevenMedianGap39(s,i/n),sevenMedianGap39(s,(i+1)/n))){
+            ids.add(h.id);sampled++;
+          }
+        }
+        for(const s of parts.filter(s=>segmentDist(...points[0].a,s.a,s.b)>75)){
+          far+=sevenObservedHatchCuts45(s,0,1,sevenMedianGap39(s,0),sevenMedianGap39(s,1)).length;
+        }
+        const gaps=points.slice(1).map((p,i)=>Math.hypot(p.a[0]-points[i].a[0],p.a[1]-points[i].a[1]));
+        return {sampled,valid,draw,far,ids:[...ids].sort((a,b)=>a-b),regularized:Math.max(...gaps)-Math.min(...gaps)<.25};
+      }finally{geom=old;}
+    });
+    assert.deepEqual(hatch45.ids,[1,2,3,4,5,6,7]);
+    assert(hatch45.sampled>=7&&hatch45.valid&&hatch45.draw.hi>30&&hatch45.draw.lo>30&&hatch45.far===0&&!hatch45.regularized,JSON.stringify(hatch45));
+    console.log(JSON.stringify({hatch45}));
+
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
