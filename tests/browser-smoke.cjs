@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.29/);
+    assert.match(await page.title(),/v0\.5\.30/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -248,6 +248,29 @@ const server=http.createServer((req,res)=>{
     assert(rail28&&rail28.near>0&&rail28.drawn.every(x=>x[1]));
     assert(rail28.drawn[0][0]<rail28.drawn[1][0]&&rail28.drawn[1][0]<rail28.drawn[2][0]&&rail28.drawn[2][0]<900);
     await page.screenshot({path:'browser-smoke-west-mesh28.png'});
+    await page.locator('#menu').click();
+    if(!await page.locator('#route24').isVisible())await page.locator('#roadScenes24 summary').click();
+    await page.locator('#route24').selectOption('1');
+    await page.locator('#visit24').click();
+    await page.waitForFunction(()=>Math.hypot(player.x-89,player.z+43)<8&&!renderFailed);
+    const school30=await page.evaluate(()=>{
+      const school=(paths24.get(SCHOOL24)||[]).filter(s=>s.offset<369&&s.offset+s.l>325);
+      const old=geom;
+      const counts=[0,0], colors=[new Set(),new Set()];
+      try{
+        for(let q of [0,1])for(let seg of school){
+          geom=[];roadInk24(seg,q);
+          for(let i=0;i<geom.length;i+=6){
+            const v=geom.slice(i,i+6);
+            if(v.every(Number.isFinite)){counts[q]++;colors[q].add(v.slice(3).map(n=>Math.round(n*255)).join(','))}
+          }
+        }
+      }finally{geom=old}
+      return {roads:school.length,counts,low:colors[0].has('163,92,84'),edges:['144,80,75','166,93,85','152,84,76'].every(c=>colors[1].has(c)),clear:!blocked(player.x,player.z)};
+    });
+    assert(school30.roads>0&&school30.counts[0]>0&&school30.counts[1]>school30.counts[0]&&school30.low&&school30.edges&&school30.clear);
+    await page.screenshot({path:'browser-smoke-school-road30.png'});
+
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
