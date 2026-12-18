@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.35/);
+    assert.match(await page.title(),/v0\.5\.36/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -403,6 +403,34 @@ const server=http.createServer((req,res)=>{
     await page.keyboard.down('KeyW');
     try{await page.waitForFunction(()=>parkIn(facilityList.find(q=>q.id===IKEGAMI_PARK2_35),player.x,player.z),{},{timeout:10000})}
     finally{await page.keyboard.up('KeyW')}
+    await page.evaluate(()=>{history.replaceState(null,'','#ikegami7-east');startRoute24()});
+    await page.waitForFunction(()=>Math.hypot(player.x+208.72,player.z+876.99)<8&&!renderFailed);
+    const scenery36=await page.evaluate(()=>{
+      const p=roads.find(r=>+r.id===PARK_EAST_PATH36),seg=roadChunks.flatMap(c=>c.segments).find(s=>{if(+s.r.id!==PARK_EAST_PATH36)return false;const P=roadPoint(s,.5,0);return +roadContact(P[0],P[2])?.road.id===PARK_EAST_PATH36});
+      const rail=roadDividerPieces.filter(p=>p.source==='ikegami7-photo-wbeam');
+      if(!p||!seg||!rail.length)return null;
+      const old=geom,mid=roadPoint(seg,.5,0),snap=JSON.stringify([p.points,p.w,rail.map(r=>r.points)]),contact=roadContact(mid[0],mid[2])?.road.id;
+      function render(fn){geom=[];fn();const colors=new Set();for(let i=0;i<geom.length;i+=6)colors.add(geom.slice(i+3,i+6).map(x=>Math.round(x*255)).join(','));return {n:geom.length,finite:geom.every(Number.isFinite),edge:colors.has('146,145,138')&&colors.has('94,96,91'),brown:colors.has('70,59,52')&&colors.has('118,105,95'),fold:colors.has('136,121,107')};}
+      try{
+        const path0=render(()=>roadDetail(seg,0)),path1=render(()=>roadDetail(seg,1)),rail0=render(()=>drawRoadDivider(rail[0],0)),rail1=render(()=>drawRoadDivider(rail[0],1));
+        return {path0,path1,rail0,rail1,railCount:rail.length,contact,still:roadContact(mid[0],mid[2])?.road.id,positions:snap===JSON.stringify([p.points,p.w,rail.map(r=>r.points)])};
+      }finally{geom=old}
+    });
+    assert(scenery36&&scenery36.positions&&scenery36.contact===1015848931&&scenery36.still===1015848931);
+    assert(scenery36.path0.finite&&scenery36.path1.finite&&!scenery36.path0.edge&&scenery36.path1.edge);
+    assert(scenery36.rail0.finite&&scenery36.rail0.brown&&!scenery36.rail0.fold&&scenery36.rail1.fold&&scenery36.rail1.n>scenery36.rail0.n);
+    await page.screenshot({path:'browser-smoke-ikegami7-east-paving36.png'});
+    const railView36=await page.evaluate(()=>{
+      const list=roadDividerPieces.filter(v=>v.source==='ikegami7-photo-wbeam'),p=list[Math.floor(list.length/2)];
+      const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2,r=closestRoad({x,z});
+      if(!r||blocked(r.x,r.z,.35))return false;
+      Object.assign(player,{x:r.x,z:r.z,yaw:Math.atan2(x-r.x,-(z-r.z)),pitch:-.14,third:false,jump:0,vy:0,bridgeId:null});
+      cameraGround21=null;return true;
+    });
+    assert(railView36);
+    await page.waitForFunction(()=>streetChunks.some(c=>c.count>0&&Math.hypot(c.x-player.x,c.z-player.z)<55&&c.items.some(p=>p.source==='ikegami7-photo-wbeam'))&&!renderFailed);
+    await page.screenshot({path:'browser-smoke-ikegami7-west-rail36.png'});
+
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
