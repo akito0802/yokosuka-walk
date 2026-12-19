@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.47/);
+    assert.match(await page.title(),/v0\.5\.48/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1427,6 +1427,15 @@ const server=http.createServer((req,res)=>{
       marks62.curbs===3&&marks62.rim>6.8&&marks62.rim<7.6&&marks62.rimOk,JSON.stringify(marks62));
     console.log(JSON.stringify({marks62}));
 
+    const upper48=await page.evaluate(()=>{
+      const target=roadChunks.flatMap(c=>c.segments).filter(upperRoad48),old=geom;
+      let vertices=0,finite=true,scopes=UPPER_ROADS48.map(a=>target.filter(s=>a.ids.includes(+s.r.id)).length);
+      try{for(const s of target){geom=[];roadDetail(s,1);finite=finite&&geom.length>0&&geom.every(Number.isFinite)&&geom.length%18===0;vertices+=geom.length/6}}
+      finally{geom=old}
+      return {scopes,segments:target.length,vertices,finite,pads:pads47.length};
+    });
+    console.log(JSON.stringify({upper48}));
+    assert(upper48.scopes.every(n=>n>0)&&upper48.vertices>0&&upper48.finite&&upper48.pads===3);
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
