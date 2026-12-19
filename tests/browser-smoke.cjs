@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.49/);
+    assert.match(await page.title(),/v0\.5\.50/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1436,6 +1436,23 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({upper48}));
     assert(upper48.scopes.every(n=>n>0)&&upper48.vertices>0&&upper48.finite&&upper48.pads===3);
+    const upper50=await page.evaluate(()=>{
+      const p=pads47.find(q=>q.id===1012604096),mid=([a,b])=>a.map((v,i)=>(v+b[i])/2);
+      const passage=Array.from({length:35},(_,i)=>p.P(.4,i/10));
+      const old=geom;let finite=true;
+      try{
+        geom=[];
+        for(const c of covers50)cover50(c,0,roads.find(r=>r.id===207693514),2);
+        edge50(d=>p.P(2,d),d=>p.P(4,d),2.4,1,2,true);
+        finite=geom.length>0&&geom.every(Number.isFinite)&&geom.length%18===0;
+      }finally{geom=old}
+      return {finite,rails:rails50.length,covers:covers50.length,
+        unique:new Set(rails50.map(s=>JSON.stringify(mid(s)))).size,
+        protected:rails50.every(s=>blocked(...mid(s))),
+        clear:passage.every(v=>!blocked(...v)&&Number.isFinite(walkGround(...v)))};
+    });
+    console.log(JSON.stringify({upper50}));
+    assert(upper50.finite&&upper50.rails>0&&upper50.unique===upper50.rails&&upper50.covers===3&&upper50.protected&&upper50.clear,JSON.stringify(upper50));
     const seam49=await page.evaluate(()=>{
       const old=geom;let count=0,finite=true,ground=true;
       try{for(const w of landingSeams49){
