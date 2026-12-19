@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.51/);
+    assert.match(await page.title(),/v0\.5\.52/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1478,6 +1478,24 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({extension51}));
     assert(extension51.hits===0&&extension51.overlap===0&&extension51.crossfall<.13&&extension51.reach>142&&extension51.reach<144&&extension51.guard>68,JSON.stringify(extension51));
+    const outer52=await page.evaluate(()=>{
+      const parts=roadChunks.flatMap(c=>c.segments).filter(s=>s.outer52).sort((a,b)=>a.offset-b.offset);
+      let length=0,hits=0,gap=0,checks=0,maxTilt=0;
+      for(const s of parts){
+        gap=Math.max(gap,Math.abs(s.offset-length));
+        length+=s.l;
+        for(let m=0;m<s.l;m+=.5){
+          const at=d=>[s.a[0]+m*s.ux+d*s.nx,s.a[1]+m*s.uz+d*s.nz];
+          checks++;
+          if(blocked(...at(0))||!Number.isFinite(walkGround(...at(0))))hits++;
+          maxTilt=Math.max(maxTilt,Math.abs(terrain(...at(2.2))-terrain(...at(-2.2))));
+        }
+      }
+      return {length,hits,checks,gap,maxTilt,edges:new Set(parts.map(s=>s.outer52)).size,
+        valid:parts.every(s=>s.r.id===207693274&&s.outer52<=31&&!s.forkArm51&&upperRoad48(s))};
+    });
+    console.log(JSON.stringify({outer52}));
+    assert(outer52.valid&&outer52.edges===31&&outer52.length>849&&outer52.length<853&&outer52.hits===0&&outer52.gap<1e-5&&outer52.maxTilt<1,JSON.stringify(outer52));
     const seam49=await page.evaluate(()=>{
       const old=geom;let count=0,finite=true,ground=true;
       try{for(const w of landingSeams49){
