@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.50/);
+    assert.match(await page.title(),/v0\.5\.51/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1453,6 +1453,31 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({upper50}));
     assert(upper50.finite&&upper50.rails>0&&upper50.unique===upper50.rails&&upper50.covers===3&&upper50.protected&&upper50.clear,JSON.stringify(upper50));
+    const extension51=await page.evaluate(()=>{
+      const {east,north,next}=fork51;
+      let samples=0,hits=0,crossfall=0,overlap=0;
+      for(const s of [east,north,next]){
+        const at=(m,d)=>[s.a[0]+m*s.ux+d*s.nx,s.a[1]+m*s.uz+d*s.nz];
+        for(let m=0;m<s.l;m+=.5){
+          if(s===east&&m>=7&&m<s.l-7)crossfall=Math.max(crossfall,Math.abs(terrain(...at(m,2.2))-terrain(...at(m,-2.2))));
+          for(const d of [-1,0,1]){
+            samples++;
+            const v=at(m,d);
+            if(blocked(...v)||!Number.isFinite(walkGround(...v)))hits++;
+          }
+        }
+      }
+      for(const {a,b} of residentialRails22){
+        const m=a.map((x,i)=>(x+b[i])/2);
+        if(rails50.some(([p,q])=>segmentDist(...m,p,q)<.8))overlap++;
+      }
+      const arms=roadChunks.flatMap(c=>c.segments).filter(s=>s.forkArm51);
+      const reach=arms.reduce((l,s)=>l+s.l,0);
+      const guard=rails50.filter(([a])=>a[0]>east.a[0]+4).reduce((l,[a,b])=>l+Math.hypot(a[0]-b[0],a[1]-b[1]),0);
+      return {samples,hits,crossfall,overlap,reach,guard,arms:arms.length};
+    });
+    console.log(JSON.stringify({extension51}));
+    assert(extension51.hits===0&&extension51.overlap===0&&extension51.crossfall<.13&&extension51.reach>142&&extension51.reach<144&&extension51.guard>68,JSON.stringify(extension51));
     const seam49=await page.evaluate(()=>{
       const old=geom;let count=0,finite=true,ground=true;
       try{for(const w of landingSeams49){
