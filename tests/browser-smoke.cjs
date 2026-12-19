@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.55/);
+    assert.match(await page.title(),/v0\.5\.56/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1558,6 +1558,24 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({bends55}));
     assert(bends55.count>0&&bends55.finite&&bends55.error<1e-5);
+    const joins56=await page.evaluate(()=>{
+      const joins=[...junctionIndex.values()].filter(j=>j.mix56);
+      let error=0,arms=0,finite=true;
+      for(const j of joins){
+        const expect=outerAsphalt55(...j.p,0,j.mix56);
+        const parts=roadChunks.flatMap(c=>c.segments.filter(s=>s.junctions56?.includes(j)));
+        if(parts.length<3)throw Error('missing junction arms');
+        for(const s of parts){
+          arms++;
+          const col=upperSurface48(s,j.p,roadColor(s.r),[0,0,0]);
+          error=Math.max(error,...col.map((v,i)=>Math.abs(v-expect[i])));
+          finite=finite&&col.every(Number.isFinite);
+        }
+      }
+      return {count:joins.length,arms,error,finite};
+    });
+    console.log(JSON.stringify({joins56}));
+    assert(joins56.count>0&&joins56.error<1e-6&&joins56.finite);
     const seam49=await page.evaluate(()=>{
       const old=geom;let count=0,finite=true,ground=true;
       try{for(const w of landingSeams49){
