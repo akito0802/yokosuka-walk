@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.46/);
+    assert.match(await page.title(),/v0\.5\.47/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -408,7 +408,12 @@ const server=http.createServer((req,res)=>{
     const spans46=await page.evaluate(()=>{
       const segs=roadChunks.flatMap(c=>c.segments),stairs=[];
       for(const id of [1012604094,1012604095,1012604096]){
-        const r=roads.find(r=>r.id===id);
+        const pad=pads47.find(p=>p.id===id),original=roads.find(r=>r.id===id);
+        const r={...original,points:[original.points[0],...pad.route]};
+        if(pad.posts.length!==(id===1012604094?4:3)||!pad.posts.every(p=>blocked(...p,.33)))throw Error('landing posts '+id);
+        for(let u of [-1,0,1])for(let v=pad.front;v<pad.end;v+=.13)
+          if(Math.abs(walkGround(...pad.P(u,v))-pad.y)>.001)throw Error('landing surface '+id);
+        if(stairSurface(...original.points[0])!==null)throw Error('steps in carriageway '+id);
         let prev=null,max=0,hits=0,steps=0;
         for(let i=1;i<r.points.length;i++){
           const s=roadSeg(r,r.points[i-1],r.points[i],0);
