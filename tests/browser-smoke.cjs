@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   let browser;
   try{
-    browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,hasTouch:true,isMobile:true});
     const errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.44/);
+    assert.match(await page.title(),/v0\.5\.45/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -405,6 +405,20 @@ const server=http.createServer((req,res)=>{
     finally{await page.keyboard.up('KeyW')}
     await page.evaluate(()=>{history.replaceState(null,'','#ikegami7-east');startRoute24()});
     await page.waitForFunction(()=>Math.hypot(player.x+208.72,player.z+876.99)<8&&!renderFailed);
+    const gates45=await page.evaluate(()=>{
+      const f=facilityList.find(q=>q.id==='way:1007844056').photoFull,old=geom;
+      try{return f.gates.map(g=>{
+        freeShopLabels({photoFull:f});
+        if(!f.entrances.every(e=>e.signRender?.face&&!e.signRender.label&&!e.signRender.signBuffer))throw Error("gate label lifecycle");
+        const hit=(u,v)=>blocked(...gatePoint45(g,u,v),.35);
+        const mesh=d=>{geom=[];drawGate45(g,d);return geom.every(Number.isFinite)?geom.length:0};
+        return {id:g.wayId,posts:g.tees.filter(([u,v])=>hit(u,v)).length,arc:hit(...g.arc[10]),
+          clear:Array.from({length:41},(_,i)=>!hit(-.55+Math.max(0,Math.min(1.1,(i-19)*.37)),i*.1-1.5)).every(Boolean),
+          low:mesh(false),high:mesh(true)};
+      })}finally{geom=old}
+    });
+    assert.deepEqual(gates45.map(g=>g.id),[328814556,1015848931]);
+    assert(gates45.every(g=>g.posts===3&&g.arc&&g.clear&&g.low>0&&g.high>g.low),JSON.stringify(gates45));
     const scenery36=await page.evaluate(()=>{
       const p=roads.find(r=>+r.id===PARK_EAST_PATH36),seg=roadChunks.flatMap(c=>c.segments).find(s=>{if(+s.r.id!==PARK_EAST_PATH36)return false;const P=roadPoint(s,.5,0);return +roadContact(P[0],P[2])?.road.id===PARK_EAST_PATH36});
       const rail=roadDividerPieces.filter(p=>p.source==='ikegami7-photo-wbeam');
