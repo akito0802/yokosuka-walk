@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.48/);
+    assert.match(await page.title(),/v0\.5\.49/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1436,6 +1436,16 @@ const server=http.createServer((req,res)=>{
     });
     console.log(JSON.stringify({upper48}));
     assert(upper48.scopes.every(n=>n>0)&&upper48.vertices>0&&upper48.finite&&upper48.pads===3);
+    const seam49=await page.evaluate(()=>{
+      const old=geom;let count=0,finite=true,ground=true;
+      try{for(const w of landingSeams49){
+        geom=[];roadDrape(w.poly,rgb('606362'),v=>landingSeamHeight49(w,...v));count+=geom.length/6;finite=finite&&geom.every(Number.isFinite);
+        const p=w.poly.reduce((p,v)=>[p[0]+v[0]/3,p[1]+v[1]/3],[0,0]);ground=ground&&Math.abs(walkGround(...p)-landingSeamHeight49(w,...p))<.05;
+      }}finally{geom=old}
+      return {seams:landingSeams49.length,count,finite,ground};
+    });
+    console.log(JSON.stringify({seam49}));
+    assert(seam49.seams===1&&seam49.count>0&&seam49.finite&&seam49.ground,JSON.stringify(seam49));
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
   } finally {if(browser)await browser.close();server.close()}
