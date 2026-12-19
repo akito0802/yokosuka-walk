@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.43/);
+    assert.match(await page.title(),/v0\.5\.44/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -673,9 +673,114 @@ const server=http.createServer((req,res)=>{
     assert(north44.mid<north44.before-.09&&north44.after>north44.mid+.08,JSON.stringify(north44));
     assert(south44.len>16&&south44.len<20&&south44.after-south44.before>1&&south44.sample[3].y-south44.sample[0].y>.70,JSON.stringify(south44));
     console.log(JSON.stringify({retrofit43}));
+    const northSeam66=await page.evaluate(()=>{
+      const q=sevenAccess43.find(q=>q.kind==='entry'),exit=sevenAccess43.find(q=>q.kind==='exit');
+      if(!q||!exit)return null;
+      const at=(r,u,v)=>[r.a[0]+r.ux*u-r.uz*v,r.a[1]+r.uz*u+r.ux*v];
+      let n=0,step=0,lookOK=true;
+      for(const v of [-1.2,-.6,0,.6,1.2]){
+        const a=at(q,q.len-.025,v),b=at(q,q.len+.025,v);
+        const y=sevenAccessGround43(...a),z=sevenEntryParking66(...b);
+        if(y===null||z===null||!inside(...a,q.parkingPoly)||Math.abs(z-walkGround(...b))>.001||
+          Math.abs(y-walkGround(...a))>.001||blocked(...a,.18)||blocked(...b,.18))continue;
+        n++;step=Math.max(step,Math.abs(y-z));
+      }
+      const p=at(q,q.len+2,0),far=at(q,q.len+3.2,0),wide=at(q,q.len+2,q.half+.20),
+        exitPoint=at(exit,exit.len+.025,0);
+      const spot=(x,z,y)=>Math.abs(terrain(x,z)-y)<.001;
+      lookOK=spot(-415,-940,49.505)&&spot(-415,-935,49.16)&&spot(-410,-935,49.47);
+      return {n,step,lookOK,parking:sevenEntryParking66(...p)!==null,
+        scope:[far,wide,exitPoint].every(p=>sevenEntryParking66(...p)===null)};
+    });
+    assert(northSeam66?.n>=4&&northSeam66.step<.02&&northSeam66.lookOK&&northSeam66.parking&&northSeam66.scope,JSON.stringify(northSeam66));
+    console.log(JSON.stringify({northSeam66}));
+    const entryDrain67=await page.evaluate(()=>{
+      const saved=geom,q=sevenAccess43.find(q=>q.kind==='entry'),exit=sevenAccess43.find(q=>q.kind==='exit');
+      if(!q||!exit)return null;
+      const pieces=sevenEntryDrain67(q);
+      let bad=0,paint=0,span=0;
+      try{
+        const all=pieces.flat(),range=all.map(p=>sevenAccessLocal43(q,...p)[1]);
+        span=Math.max(...range)-Math.min(...range);
+        geom=[];drawSevenAccess43(q);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z,r,g,b]=geom.slice(i,i+6);
+          if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='94,96,93')continue;
+          paint++;const y0=sevenAccessGround43(x,z);
+          if(y0===null||Math.abs(y-y0-.019)>.001||roadContact(x,z,true,true)||
+            Math.abs(walkGround(x,z)-y0)>.001||blocked(x,z,.12))bad++;
+        }
+        return {n:pieces.length,paint,bad,span,onlyEntry:sevenEntryDrain67(exit).length===0};
+      }finally{geom=saved;}
+    });
+    assert(entryDrain67?.n>=2&&entryDrain67.paint>20&&entryDrain67.bad===0&&entryDrain67.onlyEntry&&
+      entryDrain67.span>3.5&&entryDrain67.span<6.3,JSON.stringify(entryDrain67));
+    console.log(JSON.stringify({entryDrain67}));
+    const northApron68=await page.evaluate(()=>{
+      const saved=geom,entry=sevenAccess43.find(q=>q.kind==='entry'),exit=sevenAccess43.find(q=>q.kind==='exit'),a=entry?.apron68;
+      if(!a||!exit)return null;
+      const c=centroid(a.poly);
+      let verified=0,outside=true,dz=0,n=0,bad=0;
+      for(const p of a.poly){
+        const i=p.map((v,j)=>v+(c[j]-v)*.22),o=p.map((v,j)=>v+(v-c[j])*.32),h=sevenNorthApron68(...i);
+        if(h!==null&&Math.abs(walkGround(...i)-h)<.001&&!blocked(...i,.12)&&
+         !roadContact(...i,false,true)&&sevenAccessGround43(...i)===null)verified++;
+        outside&&=sevenNorthApron68(...o)===null;
+      }
+      for(let i=0;i<a.poly.length;i++)dz=Math.max(dz,Math.abs(sevenApronHeight68(...a.poly[i])-SEVEN_NORTH_APRON68[i][2]));
+      try{
+        geom=[];drawSevenNorthApron68(entry);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z]=geom.slice(i,i+3);
+          n++;if(Math.abs(y-sevenApronHeight68(x,z))>.001)bad++;
+        }
+        geom=[];drawSevenNorthApron68(exit);
+        return {verified,outside,dz,n,bad,onlyEntry:geom.length===0,area:Math.abs(area(a.poly))};
+      }finally{geom=saved;}
+    });
+    assert(northApron68?.verified===4&&northApron68.outside&&northApron68.dz<.10&&northApron68.n>=6&&
+      northApron68.bad===0&&northApron68.onlyEntry&&northApron68.area>.8&&northApron68.area<1.3,JSON.stringify(northApron68));
+    console.log(JSON.stringify({northApron68}));
+    const mouthGrade68=await page.evaluate(()=>{
+      const q=sevenAccess43.find(q=>q.kind==='entry');
+      if(!q?.apron68)return null;
+      const point=(u,v)=>[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
+      let oldError=0,newError=0,n=0,worse=0,clear=true;
+      for(let i=0;i<SEVEN_MOUTH_GRADE68.length;i++)for(const off of [2.7,3.149]){
+        const k=off<3?1:2,p=point(4+i*.6,off),target=SEVEN_MOUTH_GRADE68[i][k],
+         old=sevenAccessBase43(q,...p,true),now=sevenAccessHeight43(q,...p);
+        oldError+=Math.abs(old-target);newError+=Math.abs(now-target);n++;
+        if(Math.abs(now-target)>Math.abs(old-target)+.04)worse++;
+        clear&&=now>=terrain(...p)+.008;
+      }
+      const unaffected=[[3,2.8],[8,2.8],[5.8,0],[5.8,-3]].every(([u,v])=>{
+        const p=point(u,v);
+        return Math.abs(sevenAccessHeight43(q,...p)-sevenAccessBase43(q,...p,true))<.001;
+      });
+      return {old:oldError/n,now:newError/n,n,worse,clear,unaffected};
+    });
+    assert(mouthGrade68?.n===12&&mouthGrade68.now<mouthGrade68.old*.80&&mouthGrade68.worse<=3&&
+      mouthGrade68.clear&&mouthGrade68.unaffected,JSON.stringify(mouthGrade68));
+    console.log(JSON.stringify({mouthGrade68}));
+    const entryPlayer66=await page.evaluate(()=>{
+      const old={...player},q=sevenAccess43.find(v=>v.kind==='entry'),u=q.len-.42;
+      Object.assign(player,{x:q.a[0]+q.ux*u,z:q.a[1]+q.uz*u,yaw:Math.atan2(q.ux,-q.uz),
+        pitch:-.21,third:false,jump:0,vy:0,bridgeId:null,run:false,crouch:false});
+      cameraGround21=null;
+      return old;
+    });
+    try{
+      await page.keyboard.down('KeyW');
+      try{await page.waitForFunction(()=>sevenEntryParking66(player.x,player.z)!==null,{},{timeout:10000});}
+      finally{await page.keyboard.up('KeyW');}
+      await page.screenshot({path:'browser-smoke-seven-north-entry-seam.png'});
+    }finally{
+      await page.evaluate(old=>{Object.assign(player,old);cameraGround21=null;},entryPlayer66);
+    }
+
     const hatch45=await page.evaluate(()=>{
       const old=geom,points=SEVEN_OBSERVED_HATCH45,parts=roadChunks.flatMap(c=>c.segments).filter(s=>+s.r.id===SEVEN_FRONT_ROAD38);
-      let sampled=0,valid=true,draw={lo:0,hi:0},near=0,far=0;const ids=new Set();
+      let sampled=0,valid=true,draw={lo:0,hi:0},near=0,far=0;const ids=new Set(),byLod=[new Set(),new Set()];
       try{
         for(const s of parts){
           if(!points.some(p=>segmentDist(...p.a,s.a,s.b)<14))continue;
@@ -687,6 +792,10 @@ const server=http.createServer((req,res)=>{
              if(![x,y,z].every(Number.isFinite)||roadContact(x,z,true,true))valid=false;
              if(y<terrain(x,z)+.15||y>terrain(x,z)+.22)valid=false;
              if(detail)draw.hi++;else draw.lo++;
+             if(i%18===0&&i+17<geom.length){
+               const mx=(x+geom[i+6]+geom[i+12])/3,mz=(z+geom[i+8]+geom[i+14])/3;
+               for(const p of points)if(inside(mx,mz,p.poly))byLod[detail].add(p.id);
+             }
             }
           }
           const n=Math.ceil(s.l/1.35);
@@ -698,16 +807,18 @@ const server=http.createServer((req,res)=>{
           far+=sevenObservedHatchCuts45(s,0,1,sevenMedianGap39(s,0),sevenMedianGap39(s,1)).length;
         }
         const gaps=points.slice(1).map((p,i)=>Math.hypot(p.a[0]-points[i].a[0],p.a[1]-points[i].a[1]));
-        return {sampled,valid,draw,far,ids:[...ids].sort((a,b)=>a-b),regularized:Math.max(...gaps)-Math.min(...gaps)<.25};
+        return {sampled,valid,draw,far,byLod:byLod.map(v=>[...v].sort((a,b)=>a-b)),ids:[...ids].sort((a,b)=>a-b),regularized:Math.max(...gaps)-Math.min(...gaps)<.25};
       }finally{geom=old;}
     });
-    assert.deepEqual(hatch45.ids,[1,2,3,4,5,6,7]);
+    const knownHatches=[1,2,3,4,5,6,7,8,9,10,11];
+    assert.deepEqual(hatch45.ids,knownHatches);
+    for(const ids of hatch45.byLod)assert.deepEqual(ids,knownHatches);
     assert(hatch45.sampled>=7&&hatch45.valid&&hatch45.draw.hi>30&&hatch45.draw.lo>30&&hatch45.far===0&&!hatch45.regularized,JSON.stringify(hatch45));
     console.log(JSON.stringify({hatch45}));
     const outside46=await page.evaluate(()=>{
       const old=geom;let drawn=0,bad=0,ground=0,oldRoad=0,newEdge=0,forbidden=0;
       try{
-        for(const q of sevenOuter46){
+        for(const q of sevenOuter46.filter(v=>v.key<=7)){
           geom=[];drawSevenOuter46(q);
           for(let i=0;i<geom.length;i+=6){
             const [x,y,z,r,g,b]=geom.slice(i,i+6);
@@ -728,7 +839,7 @@ const server=http.createServer((req,res)=>{
             if(sevenOuterGround46(...outside)!==null)forbidden++;
           }
         }
-        return {pieces:sevenOuter46.length,drawn,bad,ground,oldRoad,newEdge,forbidden};
+        return {pieces:sevenOuter46.filter(v=>v.key<=7).length,drawn,bad,ground,oldRoad,newEdge,forbidden};
       }finally{geom=old;}
     });
     assert(outside46.pieces===7&&outside46.drawn>80&&outside46.bad===0&&outside46.oldRoad>=25&&outside46.ground===28&&outside46.newEdge>=20&&outside46.forbidden===0,JSON.stringify(outside46));
@@ -747,16 +858,42 @@ const server=http.createServer((req,res)=>{
           const [x,y,z,r,g,b]=geom.slice(i,i+6);
           if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='227,226,215')continue;
           count++;
-          if(!Number.isFinite(y)||Math.abs(y-terrain(x,z)-.057)>.001)bad++;
+          if(!Number.isFinite(y)||Math.abs(y-(sevenRetainingGround51(x,z)??terrain(x,z)+.043)-.014)>.001)bad++;
         }
         return {count,bad};
       });
       geom=old;
-      return {lines:marks.length,other:other.length,touches,both};
+      return {lines:marks.length,other:other.length,touches,both,lengths:marks.map((q)=>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]))};
     });
-    assert(parking48?.lines===2&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
+    assert(parking48?.lines===3&&parking48.lengths.filter(l=>l>9&&l<10).length===1&&parking48.other===0&&!parking48.touches&&parking48.both.every(o=>o.count>0&&o.bad===0),JSON.stringify(parking48));
     console.log(JSON.stringify({parking48}));
 
+    const lotFrame69=await page.evaluate(()=>{
+      const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43),saved=geom;
+      if(!lot)return null;
+      const b=sevenLotFrame69(lot),center=centroid(SEVEN_LOT_FRAME69);
+      const noFill=b.every(p=>!inside(...center,p));
+      const lengths=SEVEN_LOT_FRAME69.map((q,i)=>Math.hypot(q[0]-SEVEN_LOT_FRAME69[(i+1)%4][0],q[1]-SEVEN_LOT_FRAME69[(i+1)%4][1]));
+      try{
+        const visibility=[0,1].map(detail=>{
+          geom=[];mappedParkingModel(lot,detail);
+          let n=0,bad=0;
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='226,224,212')continue;
+            n++;
+            if(!inside(x,z,lot.points)||sevenAccessGround43(x,z)!==null||roadContact(x,z,false,true)||
+               Math.abs(y-(sevenRetainingGround51(x,z)??terrain(x,z)+.043)-.014)>.001)bad++;
+          }
+          return {n,bad};
+        });
+        return {faces:b.length,noFill,lengths,visibility,other:sevenLotFrame69({...lot,osmId:123}).length};
+      }finally{geom=saved;}
+    });
+    assert(lotFrame69?.faces===4&&lotFrame69.noFill&&lotFrame69.other===0&&
+      lotFrame69.lengths.filter(l=>l>15&&l<17).length===2&&lotFrame69.lengths.filter(l=>l>3.7&&l<4.2).length===2&&
+      lotFrame69.visibility.every(x=>x.n>70&&x.bad===0),JSON.stringify(lotFrame69));
+    console.log(JSON.stringify({lotFrame69}));
     const exit49=await page.evaluate(()=>{
       const q=sevenAccess43.find(r=>r.kind==='exit'),entry=sevenAccess43.find(r=>r.kind==='entry'),old=geom;
       if(!q?.side49||!entry)return null;
@@ -817,22 +954,156 @@ const server=http.createServer((req,res)=>{
     });
     assert(retaining51?.tests.length>=3&&retaining51.entries&&retaining51.tests.every(t=>Object.values(t).every(Boolean)),JSON.stringify(retaining51));
 
+    const retainingGrade63=await page.evaluate(()=>{
+      const old=geom;
+      let n=0,maxError=0,coupled=true,ends=true,draw=0,accurate=true,peak=0;
+      const lot=props.find(p=>p.kind==='parking'&&+p.osmId===SEVEN_PARKING43);
+      try{
+        for(const q of sevenRetaining51){
+          const at=(t,d)=>q.a.off(d).map((v,j)=>v+(q.b.off(d)[j]-v)*t);
+          for(const t of [.36,.50,.64]){
+            const p=at(t,1.5),h=sevenRetainingGround51(...p),want=q.a.grade[1]+(q.b.grade[1]-q.a.grade[1])*t;
+            if(h!==null){
+              n++;maxError=Math.max(maxError,Math.abs(h-want));
+              coupled&&=inside(...p,lot.points)&&Math.abs(walkGround(...p)-h)<.001&&
+                Math.abs(carGround({lot:{id:'OSM-way:'+SEVEN_PARKING43}},...p)-h)<.001;
+            }
+            const left=at(t,-.15),end=at(t,2.4),outside=at(t,2.42);
+            ends&&=sevenRetainingGround51(...left)===null&&Math.abs(sevenRetainingHeight51(q,...end)-terrain(...end)-.046)<.015&&
+              sevenRetainingGround51(...outside)===null;
+            for(let d=.6;d<=2.3;d+=.1){
+              const a=at(t,d),b=at(t,d+.1);
+              peak=Math.max(peak,Math.abs(sevenRetainingHeight51(q,...a)-sevenRetainingHeight51(q,...b))/.1);
+            }
+          }
+          geom=[];drawSevenRetaining51(q,false);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(c*255)).join(',')!=='115,115,110')continue;
+            draw++;accurate&&=Math.abs(y-sevenRetainingHeight51(q,x,z)-.006)<.001;
+          }
+        }
+        return {n,maxError,coupled,ends,draw,accurate,peak};
+      }finally{geom=old;}
+    });
+    assert(retainingGrade63.n===12&&retainingGrade63.maxError<.11&&retainingGrade63.coupled&&retainingGrade63.ends&&
+      retainingGrade63.draw>150&&retainingGrade63.accurate&&retainingGrade63.peak<.75,JSON.stringify(retainingGrade63));
+    console.log(JSON.stringify({retainingGrade63}));
+
+    const exitWall71=await page.evaluate(()=>{
+      const saved=geom,q=sevenAccess43.find(v=>v.kind==='exit');
+      if(!q)return null;
+      let len=0,draw=0,bad=0,solid=0,safe=true,above=0;
+      try{
+        for(const s of sevenExitWall71){
+          len+=Math.hypot(s.b.p[0]-s.a.p[0],s.b.p[1]-s.a.p[1]);
+          geom=[];drawSevenExitWall71(s);
+          for(let i=0;i<geom.length;i+=6){
+            const p=geom.slice(i,i+6);
+            draw++;if(!p.every(Number.isFinite)||sevenAccessGround43(p[0],p[2])!==null||
+              roadContact(p[0],p[2],false,true))bad++;
+            if(p[1]>terrain(p[0],p[2])+.17)above++;
+          }
+          for(const t of [.15,.5,.85]){
+            const p=s.at(t,s.w/2),[u]=sevenAccessLocal43(q,...p);
+            if(sevenExitWallHit71(...p,.08)&&blocked(...p,.18))solid++;
+            for(const v of [0,2.4]){
+              const lane=[q.a[0]+q.ux*u-q.uz*v,q.a[1]+q.uz*u+q.ux*v];
+              safe&&=sevenAccessGround43(...lane)!==null&&!sevenExitWallHit71(...lane,.32)&&!blocked(...lane,.22);
+            }
+          }
+        }
+        return {n:sevenExitWall71.length,len,draw,bad,solid,safe,above};
+      }finally{geom=saved;}
+    });
+    assert(exitWall71?.n===5&&exitWall71.len>5.1&&exitWall71.len<5.45&&exitWall71.draw>90&&exitWall71.bad===0&&
+      exitWall71.solid===15&&exitWall71.safe&&exitWall71.above>12,JSON.stringify(exitWall71));
+    console.log(JSON.stringify({exitWall71}));
+
+    const exitGrade73=await page.evaluate(()=>{
+      const a=sevenExitFloor73,saved=geom;
+      if(!a)return null;
+      const q=a.q;
+      let yBefore=0,yNow=0,m=0,edgeGap=0,safe=true,n=0,cut=true,paint=0,base=0,bad=0;
+      for(const [u,v,want] of [[8.6,4.1,47.030],[8.6,4.5,46.980],[9.5,3.7,47.125],[9.5,4.1,47.110],
+        [9.5,4.5,47.060],[10.4,3.7,47.200],[10.4,4.1,47.170],[10.4,4.5,47.140]]){
+        const p=exitPos73(q,u,v),h=sevenExitFloorGround73(...p);
+        if(h===null)continue;
+        m++;yBefore+=Math.abs(terrain(...p)-want);yNow+=Math.abs(h-want);
+        safe&&=!blocked(...p,.16)&&Math.abs(walkGround(...p)-h)<.001;
+      }
+      for(const c of a.cells){
+        const u=(c.u+c.v)/2,e=sevenExitSide49(q,u)[0],p=exitPos73(q,u,e-.002),r=exitPos73(q,u,e+.002),
+          stop=exitWallToe73(a,u).v,d=exitPos73(q,u,stop+.32);
+        cut&&=terrainChunks.some(t=>t.footCuts57?.includes(c))&&sevenExitFloorGround73(...d)===null&&
+          sevenAccessGround43(...d)===null&&!roadContact(...d,false,true);
+        edgeGap=Math.max(edgeGap,Math.abs(walkGround(...r)-walkGround(...p)));
+        safe&&=!blocked(...p,.18)&&!blocked(...r,.18);
+      }
+      try{
+        geom=[];drawSevenExitFloor73(a);
+        for(let i=0;i<geom.length;i+=6){
+          const [x,y,z,r,g,b]=geom.slice(i,i+6),[u,v]=sevenAccessLocal43(q,x,z),
+           w=exitWallToe73(a,u),col=[r,g,b].map(k=>Math.round(k*255)).join(',');
+          n++;if(!w||v>w.v+.002||Math.abs(y-exitFloorSkin73(a,u,v,x,z))>.001)bad++;
+          if(col==='106,106,98')paint++;
+          if(col==='119,116,107')base++;
+        }
+        return {m,old:yBefore/m,now:yNow/m,edgeGap,safe,cut,n,paint,base,bad};
+      }finally{geom=saved}
+    });
+    assert(exitGrade73?.m===8&&exitGrade73.old>.4&&exitGrade73.now<.08&&exitGrade73.edgeGap<.04&&
+      exitGrade73.safe&&exitGrade73.cut&&exitGrade73.n>120&&exitGrade73.paint>30&&exitGrade73.base>30&&exitGrade73.bad===0,
+      JSON.stringify(exitGrade73));
+    console.log(JSON.stringify({exitGrade73}));
+    const beforeExitWalk73=await page.evaluate(()=>{
+      const old={...player},q=sevenExitFloor73.q;
+      const [x,z]=exitPos73(q,9.6,3.10);
+      Object.assign(player,{x,z,yaw:Math.atan2(-q.uz,-q.ux),pitch:-.23,third:false,jump:0,vy:0,
+        bridgeId:null,run:false,crouch:false});
+      cameraGround21=null;
+      return old;
+    });
+    try{
+      await page.keyboard.down('KeyW');
+      try{await page.waitForFunction(()=>{
+        const a=sevenExitFloor73,q=a.q,[u,v]=sevenAccessLocal43(q,player.x,player.z);
+        return u>9.3&&u<9.9&&v>3.75&&sevenExitFloorGround73(player.x,player.z)!==null&&!renderFailed;
+      },{},{timeout:10000});}
+      finally{await page.keyboard.up('KeyW');}
+      await page.screenshot({path:'browser-smoke-seven-south-exit-floor.png'});
+    }finally{await page.evaluate(old=>{Object.assign(player,old);cameraGround21=null;},beforeExitWalk73);}
+
+
     const storeEdge52=await page.evaluate(()=>{
       const old=geom,refs=sevenStoreEdge52;
       try{
-        let n=0,bad=0,length=0;
+        let n=0,bad=0,length=0,joined=0;
         for(const q of refs){
           geom=[];drawSevenStoreEdge52(q);length+=Math.hypot(q.a[0]-q.b[0],q.a[1]-q.b[1]);
           for(let i=0;i<geom.length;i+=6){
-            const [x,y,z,r,g,b]=geom.slice(i,i+6),hit=roadContact(x,z,true,true);
-            if(![x,y,z,r,g,b].every(Number.isFinite)||hit?.road.id!==324180785||Math.abs(y-hit?.y-.021)>.001||nearJunction(x,z))bad++;
+            const [x,y,z,r,g,b]=geom.slice(i,i+6),p=[x,z],road=storeEdgeRoad52(p),join=storeEdgeJoin59(p);
+            if(![x,y,z,r,g,b].every(Number.isFinite)||(!road&&join===null)||
+                Math.abs(y-storeEdgePaintHeight59(p))>.001||nearJunction(x,z))bad++;
+            if(!road&&join!==null&&y>join+.008)joined++;
             n++;
           }
         }
-        return {pieces:refs.length,length,n,bad};
+        const missed=SEVEN_STORE_EDGE52.slice(1).reduce((c,r,i)=>{
+          const l=SEVEN_STORE_EDGE52[i].p;
+          for(let j=1;j<12;j++){
+            const p=l.map((v,k)=>v+(r.p[k]-v)*j/12);
+            const drawn=refs.some(x=>inside(...p,x.poly));
+            if(!drawn)c++;
+            else if(!storeEdgeRoad52(p)&&storeEdgeJoin59(p)!==null&&storeEdgePaintHeight59(p)>storeEdgeJoin59(p)+.008)joined++;
+          }
+          return c;
+        },0);
+        return {pieces:refs.length,length,n,bad,joined,missed};
       }finally{geom=old;}
     });
-    assert(storeEdge52.pieces>=8&&storeEdge52.pieces<=12&&storeEdge52.length>16&&storeEdge52.length<20&&storeEdge52.n>45&&storeEdge52.bad===0,JSON.stringify(storeEdge52));
+    assert(storeEdge52.pieces>=16&&storeEdge52.length>28&&storeEdge52.length<34&&
+      storeEdge52.n>45&&storeEdge52.bad===0&&storeEdge52.joined>0&&storeEdge52.missed===0,JSON.stringify(storeEdge52));
     console.log(JSON.stringify({storeEdge52}));
     const entryInk53=await page.evaluate(()=>{
       const en=sevenAccess43.find(r=>r.kind==='entry'),ex=sevenAccess43.find(r=>r.kind==='exit'),
@@ -870,7 +1141,7 @@ const server=http.createServer((req,res)=>{
         return {ids:d.map(x=>x.id),paint,bad,gaps};
       }finally{geom=old;}
     });
-    assert(storeDashes54.ids.length>=5&&storeDashes54.paint>42&&storeDashes54.bad===0&&storeDashes54.gaps===storeDashes54.ids.length-1,JSON.stringify(storeDashes54));
+    assert(storeDashes54.ids.length===13&&storeDashes54.paint>70&&storeDashes54.bad===0&&storeDashes54.gaps===storeDashes54.ids.length-1,JSON.stringify(storeDashes54));
     console.log(JSON.stringify({storeDashes54}));
     const fence55=await page.evaluate(()=>{
       const old=geom,runs=sevenRetaining51;
@@ -908,7 +1179,7 @@ const server=http.createServer((req,res)=>{
     assert(inner56.ids.join(",")==="0,2,3"&&inner56.count>12&&inner56.bad===0,JSON.stringify(inner56));
     console.log(JSON.stringify({inner56}));
     const foot57=await page.evaluate(()=>{
-      const old=geom,q=sevenFoot57,rows=[];
+      const old=geom,q=sevenFoot57.filter(s=>s.i>=4),rows=[];
       try{
         for(const s of q){
           const walk=[.15,.4,.7,.88].map(t=>{
@@ -928,6 +1199,195 @@ const server=http.createServer((req,res)=>{
     });
     assert(foot57.rows.length===3&&foot57.rows.every(r=>r.ok)&&foot57.rows[2].h<foot57.rows[0].h-.13&&foot57.rows.some(r=>r.nominal>.10)&&!foot57.atEntries,JSON.stringify(foot57));
     console.log(JSON.stringify({foot57}));
+    const foot58=await page.evaluate(()=>{
+      const q=sevenFoot57;
+      if(q.length!==6)return {count:q.length};
+      const cap=q[0],join=q[2],old=q[3];
+      const n=q.slice(0,3),path=n.every(s=>[.2,.5,.8].every(t=>{
+        const p=foot57Point(s,t,.5),g=sevenFootGround57(...p);
+        return g!==null&&!blocked(...p,.30)&&!roadContact(...p,true,true)&&
+           Math.abs(walkGround(...p)-g)<.001;
+      }));
+      const p=foot57Point(join,.38,.5),last=foot57Point(old,.53,.5),
+       a=foot57Point(join,1,.5),b=foot57Point(old,0,.5),
+       yaw=Math.atan2(last[0]-p[0],-(last[1]-p[1]));
+      return {count:q.length,path,gap:Math.hypot(a[0]-b[0],a[1]-b[1]),
+        heightGap:Math.abs(foot57Height(join,...a)-foot57Height(old,...b)),
+        p,last,yaw,boundaryZ:a[1],clipped:terrainChunks.some(c=>c.footCuts57?.includes(cap))};
+    });
+    assert(foot58.count===6&&foot58.path&&foot58.clipped&&foot58.gap<.02&&foot58.heightGap<.015,JSON.stringify(foot58));
+    await page.evaluate(({p,yaw})=>{
+      Object.assign(player,{x:p[0],z:p[1],yaw,pitch:-.27,third:false,jump:0,vy:0,bridgeId:null,run:false,crouch:false});
+      cameraGround21=null;
+    },foot58);
+    await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(({boundaryZ})=>player.z>boundaryZ+.16&&sevenFootGround57(player.x,player.z)!==null,foot58,{timeout:10000})}
+    finally{await page.keyboard.up('KeyW')}
+    await page.screenshot({path:'browser-smoke-seven-footway-connection.png'});
+    console.log(JSON.stringify({foot58}));
+    const junction60=await page.evaluate(()=>{
+      const points=[[35.269192369,139.640680684],[35.269185621,139.640688944],[35.269178847,139.640680716]].map(p=>toXZ(...p)),
+       saved=geom,p=northAsphalt60;
+      if(!p)return null;
+      const covered=points.every(([x,z])=>{
+        const g=northAsphaltGround60(x,z);
+        return g!==null&&Math.abs(walkGround(x,z)-g)<.001&&!roadContact(x,z,true,true)&&
+           roadJointGround(x,z)===null&&!blocked(x,z,.24);
+      });
+      const [x,z]=toXZ(35.269207,139.640635);
+      try{
+        geom=[];drawNorthAsphalt60();
+        return {covered,outside:northAsphaltGround60(x,z)===null,area:Math.abs(area(p.poly)),
+          n:geom.length,finite:geom.every(Number.isFinite),paintOnKnownVertices:geom[1]>terrain(geom[0],geom[2])+.15};
+      }finally{geom=saved;}
+    });
+    assert(junction60?.covered&&junction60.outside&&junction60.area>10&&junction60.area<25&&junction60.n>30&&junction60.finite&&junction60.paintOnKnownVertices,JSON.stringify(junction60));
+    console.log(JSON.stringify({junction60}));
+    const ground61=await page.evaluate(()=>{
+      const old=geom,extension=sevenOuter46.filter(q=>q.key>7&&q.key<=15),p=northEastAsphalt61;
+      try{
+        let n=0,gap=0,bad=0,paint=0,m=0;
+        for(const q of extension){
+          m+=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+          geom=[];drawSevenOuter46(q);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(255*c)).join(',')==='230,229,220'){
+              paint++;if(!Number.isFinite(y)||Math.abs(y-terrain(x,z)-.181)>.001)bad++;
+            }
+          }
+          for(const t of [.20,.40,.60,.80]){
+            const at=(a,b)=>a.map((v,j)=>v+(b[j]-v)*t),p=at(q.a.p,q.b.p),edge=at(q.a.out,q.b.out);
+            const outside=p.map((v,j)=>v+(edge[j]-v)*3);
+            n++;if(sevenOuterGround46(...p)===null||sevenOuterGround46(...outside)!==null)gap++;
+          }
+        }
+        const east=p?.mid,existing=east&&!!(roadContact(...east,false,true)||roadJointGround(...east)!==null),
+          low=east&&northAsphaltGround60(...east);
+        geom=[];if(p)drawNorthAsphalt60(p);
+        const patch=!!(p&&!existing&&low!==null&&!blocked(...east,.28)&&Math.abs(walkGround(...east)-low)<.001&&geom.length>20&&
+          northAsphaltGround60(...toXZ(35.269217,139.640886))===null);
+        return {pieces:extension.length,m,n,gap,bad,paint,patch,area:p?Math.abs(area(p.poly)):0};
+      }finally{geom=old;}
+    });
+    assert(ground61.pieces>=7&&ground61.m>13.5&&ground61.m<17&&ground61.n>=28&&ground61.gap===0&&ground61.bad===0&&ground61.paint>60&&
+      ground61.patch&&ground61.area>1.5&&ground61.area<4,JSON.stringify(ground61));
+    console.log(JSON.stringify({ground61}));
+    const edge63=await page.evaluate(()=>{
+      const saved=geom,extension=sevenOuter46.filter(q=>q.key>15);
+      let length=0,bad=0,samples=0,ink=0,checks=0,seam=0;
+      try{
+        const last=sevenOuter46.find(q=>q.key===15);
+        if(last&&extension.length)seam=Math.hypot(last.b.p[0]-extension[0].a.p[0],last.b.p[1]-extension[0].a.p[1]);
+        for(const q of extension){
+          length+=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+          for(const t of [.10,.35,.65,.90]){
+            const at=(p,r)=>p.map((v,j)=>v+(r[j]-v)*t);
+            const center=at(q.a.p,q.b.p),outer=at(q.a.out,q.b.out);
+            const outside=center.map((v,j)=>v+4*(outer[j]-v));
+            const road=roadContact(...center,true,true),y=sevenOuterGround46(...center);
+            samples++;
+            if(y===null||sevenOuterGround46(...outside)!==null||blocked(...center,.18)
+              ||Math.abs(walkGround(...center)-(road?.y??y))>.015)bad++;
+          }
+          geom=[];drawSevenOuter46(q);
+          for(let i=0;i<geom.length;i+=6){
+            const [x,y,z,r,g,b]=geom.slice(i,i+6);
+            if([r,g,b].map(c=>Math.round(255*c)).join(',')!=='230,229,220')continue;
+            ink++;if(Math.abs(y-terrain(x,z)-.181)<.001)checks++;
+          }
+        }
+        return {n:extension.length,length,bad,samples,ink,checks,seam};
+      }finally{geom=saved;}
+    });
+    assert(edge63.n===10&&edge63.length>16&&edge63.length<18&&edge63.bad===0&&edge63.samples===40&&
+      edge63.ink>65&&edge63.checks===edge63.ink&&edge63.seam<.001,JSON.stringify(edge63));
+    console.log(JSON.stringify({edge63}));
+    const streetGrade64=await page.evaluate(()=>{
+      const half=TOTAL=>Math.round((TOTAL+WORLD)/dem.step);
+      const before=(x,z)=>{
+        const i=Math.floor((x+WORLD)/5), j=Math.floor((z+WORLD)/5),
+          u=(x+WORLD)/5-i,v=(z+WORLD)/5-j,y=(p,q)=>dem.data[q*dem.n+p];
+        const a=y(i,j),b=y(i+1,j),c=y(i+1,j+1),d=y(i,j+1);
+        return u>=v?a+(b-a)*u+(c-b)*v:a+(c-d)*u+(d-a)*v;
+      };
+      const node=[46.395,46.110,45.665,45.150,44.760,44.390];
+      const mapping=node.every((h,k)=>Math.abs(terrain(-405,-890+k*5)-h)<.001&&
+        dem.data[half(-890+k*5)*dem.n+half(-405)]>h+.08);
+      let road=0,walk=0,changed=0,outside=true,jump=0;
+      for(let z=-896;z<=-860;z+=.5){
+        for(const x of [-411,-410,-400,-399])outside&&=Math.abs(terrain(x,z)-before(x,z))<1e-7;
+        for(let x=-410;x<=-400;x+=.25){
+          const y=terrain(x,z),r=roadContact(x,z,false,true),d=y-before(x,z);
+          if(d<-.03){
+            changed++;
+            if(r?.road.id===324180785&&Math.abs(walkGround(x,z)-r.y)<.001){
+              if(r.surface==='sidewalk')walk++;else road++;
+            }
+          }
+          jump=Math.max(jump,Math.abs(y-before(x,z)-terrain(x+.25,z)+before(x+.25,z)));
+        }
+      }
+      const measured=[
+        [35.268351767,139.641379254,45.09],[35.268351802,139.641401237,45.12],
+        [35.268351837,139.641423220,45.24],[35.268351854,139.641434211,45.37],
+        [35.268351872,139.641445202,45.40],[35.268387824,139.641379169,45.39],
+        [35.268387859,139.641401152,45.41],[35.268387894,139.641423135,45.64],
+        [35.268387911,139.641434126,45.67],[35.268387929,139.641445117,45.77],
+        [35.268423881,139.641379084,45.64],[35.268423916,139.641401067,45.70],
+        [35.268423951,139.641423050,45.97]
+      ];
+      let oldError=0,newError=0;
+      for(const [lat,lon,want] of measured){
+        const [x,z]=toXZ(lat,lon),newY=walkGround(x,z),oldY=newY+before(x,z)-terrain(x,z);
+        oldError+=Math.abs(oldY-want)/measured.length;newError+=Math.abs(newY-want)/measured.length;
+      }
+      return {mapping,outside,road,walk,changed,jump,oldError,newError,sampleFallback:sevenTerrainNode64(207,110,39)===39};
+    });
+    assert(streetGrade64.mapping&&streetGrade64.outside&&streetGrade64.sampleFallback&&streetGrade64.road>10&&
+      streetGrade64.walk>10&&streetGrade64.changed>200&&streetGrade64.jump<.025&&streetGrade64.newError<streetGrade64.oldError*.80,JSON.stringify(streetGrade64));
+    console.log(JSON.stringify({streetGrade64}));
+
+    const apron61=await page.evaluate(()=>{
+      const values=[
+        [35.268599747,139.641433627,47.170],[35.268599799,139.641466601,47.265],[35.268599834,139.641488584,47.450],
+        [35.268586226,139.641433658,47.025],[35.268586278,139.641466633,47.290],[35.268586313,139.641488615,47.440],
+        [35.268577211,139.641433680,47.030],[35.268577264,139.641466653,47.230],[35.268577299,139.641488636,47.390]
+      ];
+      let matched=0,err=0;
+      for(const [lat,lon,h] of values){
+        const p=toXZ(lat,lon),g=sevenAccessGround43(...p);
+        if(g!==null&&Math.abs(walkGround(...p)-g)<.001&&!blocked(...p,.22)){matched++;err=Math.max(err,Math.abs(h-g));}
+      }
+      return {matched,err};
+    });
+    assert(apron61.matched===9&&apron61.err<.075,JSON.stringify(apron61));
+    console.log(JSON.stringify({apron61}));
+    const marks62=await page.evaluate(()=>{
+      const old=geom,ink=sevenNbMarks62,curb=sevenCurb62;
+      let points=0,bad=0,length=0;
+      try{
+        for(const q of ink){
+          geom=[];drawNorthboundMark62(q);length+=Math.hypot(q.a[0]-q.b[0],q.a[1]-q.b[1]);
+          for(let i=0;i<geom.length;i+=6){
+           const [x,y,z]=geom.slice(i,i+3),hit=roadContact(x,z,true,true);
+           if(+hit?.road.id!==675827190||Math.abs(y-hit?.y-.020)>.001)bad++;
+           points++;
+          }
+        }
+        let rim=0,rimOk=true;
+        for(const q of curb){
+          geom=[];drawSevenCurb62(q);
+          const mid=q.a.p.map((v,j)=>(v+q.b.p[j])/2),g=sevenCurbStep62(...mid);
+          rim+=Math.hypot(q.a.p[0]-q.b.p[0],q.a.p[1]-q.b.p[1]);
+          if(g===null||Math.abs(walkGround(...mid)-g)>.001||geom.length<36||!geom.every(Number.isFinite))rimOk=false;
+        }
+        return {lines:ink.length,length,points,bad,curbs:curb.length,rim,rimOk};
+      }finally{geom=old}
+    });
+    assert(marks62.lines===2&&marks62.length>7.4&&marks62.length<8.5&&marks62.points>18&&marks62.bad===0&&
+      marks62.curbs===3&&marks62.rim>6.8&&marks62.rim<7.6&&marks62.rimOk,JSON.stringify(marks62));
+    console.log(JSON.stringify({marks62}));
 
     assert.deepEqual(errors,[]);
     console.log('Chromium smoke passed; software-rendered WebGL, not physical iPhone FPS.');
