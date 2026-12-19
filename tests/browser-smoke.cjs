@@ -21,10 +21,34 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.52/);
+    assert.match(await page.title(),/v0\.5\.53/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
+    // Test actual driving, braking, model rendering, and restoration of walking in the demo map.
+    const rides53=await page.evaluate(()=>{
+      const old={...player};const result={};let target=null;
+      for(let x of [0,60,-60])for(let z of [18,25,-18,-25]){
+        if(!target&&rideClear53(x,z,0,'car')&&rideClear53(x,z-12,0,'car'))target=[x,z];
+      }
+      if(!target)return {error:'No suitable demo road'};
+      try{
+        for(let kind of ['bike','car']){
+          Object.assign(player,{x:target[0],z:target[1],yaw:0,ride:'walk',rideSpeed:0,bridgeId:null,jump:0,vy:0});
+          const entered=setRide53(kind);keys.add('KeyW');
+          for(let i=0;i<90;i++)update(1/60);
+          keys.delete('KeyW');
+          const distance=Math.hypot(player.x-target[0],player.z-target[1]),speed=player.rideSpeed,vertices=rideMesh53();
+          keys.add('Space');for(let i=0;i<120;i++)update(1/60);keys.delete('Space');
+          result[kind]={entered,distance,speed,vertices,stopped:player.rideSpeed===0};
+        }
+        setRide53('walk');result.walk=player.ride==='walk'&&!document.getElementById('jump').disabled;
+        return result;
+      }finally{keys.delete('KeyW');keys.delete('Space');Object.assign(player,old);syncRide53();syncActions()}
+    });
+    console.log(JSON.stringify({rides53}));
+    assert(rides53.bike?.entered&&rides53.car?.entered&&rides53.bike.distance>1&&rides53.car.distance>1&&rides53.bike.vertices>0&&rides53.car.vertices>0&&rides53.bike.stopped&&rides53.car.stopped&&rides53.walk,JSON.stringify(rides53));
+
     const miniMode=page.locator('#miniMode31');
     assert.equal(await miniMode.getAttribute('aria-pressed'),'false');
     await miniMode.tap();
