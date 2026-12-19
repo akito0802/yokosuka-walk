@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.53/);
+    assert.match(await page.title(),/v0\.5\.54/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1519,7 +1519,28 @@ const server=http.createServer((req,res)=>{
         valid:parts.every(s=>s.r.id===207693274&&s.outer52<=31&&!s.forkArm51&&upperRoad48(s))};
     });
     console.log(JSON.stringify({outer52}));
-    assert(outer52.valid&&outer52.edges===31&&outer52.length>849&&outer52.length<853&&outer52.hits===0&&outer52.gap<1e-5&&outer52.maxTilt<1,JSON.stringify(outer52));
+    assert(outer52.valid&&outer52.edges===31&&outer52.length>849&&outer52.length<853&&outer52.hits===0&&outer52.gap<1e-5&&outer52.maxTilt<.26,JSON.stringify(outer52));
+    const links53=await page.evaluate(()=>{
+      const west=roads.find(r=>r.id===207693645);
+      if(!cutCell34(...west.points[0]))throw Error("West approach missing from terrain grid");
+      const segs=roadChunks.flatMap(c=>c.segments).filter(s=>s.link53);
+      let samples=0,hits=0,length=0,finite=true;
+      const ids=new Set(),old=geom;
+      try{for(const s of segs){
+        ids.add(s.r.id);length+=s.l;
+        if(s.outer52||s.forkArm51||s.r.bridge||!upperRoad48(s))throw Error('link scope '+s.r.id);
+        geom=[];roadDetail(s,1);
+        finite=finite&&geom.length>0&&geom.every(Number.isFinite)&&geom.length%18===0;
+        for(let m=0;m<s.l;m+=.5){
+          const x=s.a[0]+s.ux*m,z=s.a[1]+s.uz*m;
+          samples++;if(blocked(x,z)||!Number.isFinite(walkGround(x,z)))hits++;
+        }
+      }}finally{geom=old}
+      return {ids:[...ids].sort((a,b)=>a-b),length,samples,hits,finite};
+    });
+    console.log(JSON.stringify({links53}));
+    assert.deepEqual(links53.ids,[207693274,207693370,207693430,207693604,207693645,1008985823]);
+    assert(links53.finite&&links53.length>1600&&links53.length<1750&&links53.hits===0,JSON.stringify(links53));
     const seam49=await page.evaluate(()=>{
       const old=geom;let count=0,finite=true,ground=true;
       try{for(const w of landingSeams49){
