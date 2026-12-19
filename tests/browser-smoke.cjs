@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.45/);
+    assert.match(await page.title(),/v0\.5\.46/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -405,6 +405,25 @@ const server=http.createServer((req,res)=>{
     finally{await page.keyboard.up('KeyW')}
     await page.evaluate(()=>{history.replaceState(null,'','#ikegami7-east');startRoute24()});
     await page.waitForFunction(()=>Math.hypot(player.x+208.72,player.z+876.99)<8&&!renderFailed);
+    const spans46=await page.evaluate(()=>{
+      const segs=roadChunks.flatMap(c=>c.segments),stairs=[];
+      for(const id of [1012604094,1012604095,1012604096]){
+        const r=roads.find(r=>r.id===id);
+        let prev=null,max=0,hits=0,steps=0;
+        for(let i=1;i<r.points.length;i++){
+          const s=roadSeg(r,r.points[i-1],r.points[i],0);
+          for(let m=0;m<s.l;m+=.08){
+            const x=s.a[0]+m*s.ux,z=s.a[1]+m*s.uz,y=walkGround(x,z);
+            max=Math.max(max,Math.abs(y-(prev??y)));prev=y;
+            hits+=Number(blocked(x,z,.33));steps+=Number(stairSurface(x,z)!==null);
+          }
+        }
+        stairs.push({id,hits,max,steps});
+      }
+      return {stairs,portals:new Set(segs.filter(s=>s.portal7).map(s=>s.r.id)).size,roads:segs.filter(s=>s.r.span46).length};
+    });
+    console.log(JSON.stringify({spans46}));
+    assert(spans46.portals===2&&spans46.roads>=9&&spans46.stairs.every(s=>s.hits===0&&s.steps>200&&s.max<.24));
     const gates45=await page.evaluate(()=>{
       const f=facilityList.find(q=>q.id==='way:1007844056').photoFull,old=geom;
       try{return f.gates.map(g=>{
