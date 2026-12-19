@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
     await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof frameNo!=='undefined'&&frameNo>12,{},{timeout:30000});
-    assert.match(await page.title(),/v0\.5\.54/);
+    assert.match(await page.title(),/v0\.5\.55/);
     await page.locator('#quality').selectOption('low');
     await page.locator('#start').click();
     assert(await page.locator('#panel').isHidden());
@@ -1541,6 +1541,23 @@ const server=http.createServer((req,res)=>{
     console.log(JSON.stringify({links53}));
     assert.deepEqual(links53.ids,[207693274,207693370,207693430,207693604,207693645,1008985823]);
     assert(links53.finite&&links53.length>1600&&links53.length<1750&&links53.hits===0,JSON.stringify(links53));
+    const bends55=await page.evaluate(()=>{
+      const bends=[...junctionIndex.values()].filter(j=>outerBend55(j)&&j.pieces?.length);
+      let error=0,finite=true,old=geom;
+      try{for(const j of bends){
+        for(const detail of [0,1]){
+          geom=[];jointMesh(j,detail);
+          finite=finite&&geom.length>0&&geom.every(Number.isFinite);
+          for(let i=0;i<geom.length;i+=6){
+            const x=geom[i],z=geom[i+2],d=Math.hypot(x-j.p[0],z-j.p[1]);
+            error=Math.max(error,Math.abs(geom[i+1]-roadHeight(j.r,x,z,d)));
+          }
+        }
+      }}finally{geom=old}
+      return {count:bends.length,error,finite};
+    });
+    console.log(JSON.stringify({bends55}));
+    assert(bends55.count>0&&bends55.finite&&bends55.error<1e-5);
     const seam49=await page.evaluate(()=>{
       const old=geom;let count=0,finite=true,ground=true;
       try{for(const w of landingSeams49){
