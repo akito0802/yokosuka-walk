@@ -1,0 +1,23 @@
+name: JARVIS 3D benchmark
+on:
+  pull_request:
+    paths: ['tools/3d-benchmark/**', '.github/workflows/jarvis-3d-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tools/3d-benchmark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:browser

@@ -1,0 +1,1 @@
+比較ラボ（本編非接続）。npm install / npm test / npm run build / npx vite で検証。WebGL対応端末で同じ建物数・解像度の簡易街区を順次描画。GPUやブラウザ、発熱の影響があるため繰り返し測定する。実地図は含まない。
