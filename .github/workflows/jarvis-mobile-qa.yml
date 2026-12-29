@@ -1,0 +1,34 @@
+name: JARVIS mobile QA
+on:
+  pull_request:
+    paths:
+      - 'tools/mobile-qa/**'
+      - '.github/workflows/jarvis-mobile-qa.yml'
+      - 'index.html'
+      - 'app.js'
+      - 'data/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/mobile-qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps webkit
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: mobile-qa-traces
+          path: tools/mobile-qa/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
