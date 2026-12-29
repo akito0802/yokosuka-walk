@@ -19,10 +19,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
-      - run: npm run build -- --base ./ --outDir ../../lab-public/3d-benchmark --emptyOutDir
+      - run: bash stage-public.sh
       - uses: actions/upload-artifact@v4
         with:
           name: compiled-lab
