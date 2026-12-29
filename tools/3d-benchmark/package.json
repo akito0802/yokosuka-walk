@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "test": "node --test"
+    "test": "node --test metrics.test.js",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "three": "0.180.0",
     "@babylonjs/core": "8.56.2"
   },
   "devDependencies": {
-    "vite": "6.4.6"
+    "vite": "6.4.6",
+    "@playwright/test": "1.55.1"
   }
 }
