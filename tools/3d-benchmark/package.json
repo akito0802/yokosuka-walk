@@ -1,0 +1,16 @@
+{
+  "name": "yokosuka-3d-benchmark",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@babylonjs/core": "8.56.2"
+  },
+  "devDependencies": {
+    "vite": "6.4.6"
+  }
+}
