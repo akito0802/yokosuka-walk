@@ -1,7 +1,7 @@
 name: JARVIS 3D benchmark
 on:
   pull_request:
-    paths: ['tools/3d-benchmark/**', '.github/workflows/jarvis-3d-benchmark.yml']
+    paths: ['tools/3d-benchmark/**', 'lab-public/3d-benchmark/**', '.github/workflows/jarvis-3d-benchmark.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,8 +16,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps webkit
       - run: npm run test:browser
+      - name: Verify committed bundle and license files reproduce exactly
+        run: |
+          bash stage-public.sh
+          git diff --exit-code -- package.json package-lock.json ../../lab-public/3d-benchmark
+          test -z "$(git status --porcelain --untracked-files=all -- ../../lab-public/3d-benchmark)"
