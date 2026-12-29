@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "test": "node --test metrics.test.js",
+    "test": "node --test metrics.test.js compare.test.js",
     "test:browser": "playwright test"
   },
   "dependencies": {
