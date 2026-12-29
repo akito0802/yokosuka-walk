@@ -1,0 +1,54 @@
+name: Stage locked lab bundle
+on:
+  push:
+    branches: ['feat/benchmark-run-report']
+    paths: ['.github/workflows/jarvis-stage-next-lab.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/3d-benchmark
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: bash stage-public.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle
+          path: lab-public/3d-benchmark/
+          if-no-files-found: error
+          retention-days: 7
+  stage:
+    needs: build
+    if: github.ref == 'refs/heads/feat/benchmark-run-report'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - run: rm -rf lab-public/3d-benchmark
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundle
+          path: lab-public/3d-benchmark
+      - run: |
+          test -f lab-public/3d-benchmark/index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- lab-public/3d-benchmark
+          git diff --cached --quiet && exit 0
+          git commit -m 'Stage locked lab bundle'
+          git push origin HEAD:refs/heads/feat/benchmark-run-report
