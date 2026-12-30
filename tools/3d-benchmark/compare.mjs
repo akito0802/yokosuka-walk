@@ -6,3 +6,5 @@ export function validateReport(report){
  return report;
 }
 export function compareReports(a,b){validateReport(a);validateReport(b);if(a.count!==b.count)throw Error('建物数が異なるため比較できません');return engines.map(engine=>{const x=a.results.find(r=>r.engine===engine),y=b.results.find(r=>r.engine===engine);return x.status==='ok'&&y.status==='ok'?{engine,before:x.fps,after:y.fps,fpsChange:(y.fps/x.fps-1)*100,p95Before:x.p95Ms,p95After:y.p95Ms}:{engine,unavailable:true};});}
+
+export function comparisonReport(a,b){const results=compareReports(a,b);return {format:'yokosuka-render-comparison',version:1,count:a.count,resolution:[...a.resolution],beforeMode:a.mode,afterMode:b.mode,results:results.map(r=>{if(r.unavailable)return {engine:r.engine,status:'unavailable'};const x=a.results.find(v=>v.engine===r.engine),y=b.results.find(v=>v.engine===r.engine);const p95Change=(y.p95Ms/x.p95Ms-1)*100;if(!Number.isFinite(r.fpsChange)||!Number.isFinite(p95Change))throw Error('比較値が範囲外');return {...r,status:'ok',framesBefore:x.frames,framesAfter:y.frames,p95Change};}),note:'測定端末・温度・ブラウザの同一性は未確認。実地図の性能保証ではない。'};}
